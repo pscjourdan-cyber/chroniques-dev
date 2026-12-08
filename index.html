@@ -409,6 +409,13 @@ textarea.fi{min-height:84px;resize:vertical}
 .quote::before{content:"❝";position:absolute;left:12px;top:4px;font-size:34px;color:var(--wax);font-family:Georgia,serif}
 .quote q{display:block;font-style:italic;font-size:16px;line-height:1.35;quotes:none}
 .quote cite{display:block;text-align:right;margin-top:4px;font-size:13px;font-style:normal;font-family:var(--fd);color:var(--soft)}
+.qmodal{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,6,3,.7)}
+.qmodal[hidden]{display:none}
+.qbox{width:min(100%,520px);background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #000}
+.qbox h3{margin:0;font-family:var(--fd)}
+.qhelp{margin:0;font-size:14px;color:var(--soft)}
+.qhelp:empty{display:none}
+.qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qfoot .sp{flex:1}
 .foot button{background:none;border:0;color:#c9a96a;text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -505,7 +512,15 @@ textarea.fi{min-height:84px;resize:vertical}
   </form>
 </div>
 
-<footer class="foot"><span id="who"></span><button type="button" id="btnOut" hidden>Se déconnecter</button></footer>
+<div class="qmodal" id="qm" hidden role="dialog" aria-modal="true" aria-labelledby="qm_t"><div class="qbox">
+  <h3 id="qm_t">Citations</h3>
+  <p class="qhelp" id="qm_n"></p>
+  <p class="qhelp">Importe ton fichier : un .xlsx (la colonne dont l'en-tête contient « Citation », dans tous les onglets) ou un .txt (une citation par ligne). Il remplace la liste actuelle. Les citations restent dans tes données privées et ne sont jamais publiées.</p>
+  <input type="file" id="qm_file" accept=".xlsx,.txt" hidden>
+  <p class="qhelp" id="qm_msg" role="status"></p>
+  <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Tout effacer</button><span class="sp"></span><button type="button" class="ghost" id="qm_x">Fermer</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
+</div></div>
+<footer class="foot"><button type="button" id="btnQuotes">Citations</button><span id="who"></span><button type="button" id="btnOut" hidden>Se déconnecter</button></footer>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -670,7 +685,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       let migrated = false;
       unsub = c.onSnapshot(snap => {
         const wasReady = ready; synced = true; ready = true; banner("");
-        const next = norm(snap.docs.map(d => Object.assign({id:d.id}, d.data())));
+        const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? (qd.data().liste||[]) : []);
+        const next = norm(snap.docs.filter(d => d.id!==QDOC).map(d => Object.assign({id:d.id}, d.data())));
         try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch(e){}
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
@@ -997,65 +1013,71 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       } }, at);
     burst(400, st.conf[0]); burst(2300, st.conf[1]); if(rk>=5) burst(3300, 50);
   }
-  // ---------- Citations du barde, affichées à chaque chronique accomplie ----------
-  const BARDE = [
-    "Une quête de faite, c'est une de moins à faire. Les maths, c'est beau.",
-    "J'avais un plan. Le plan m'a abandonné, mais j'ai fini quand même.",
-    "Le courage, c'est de commencer. Le génie, c'est de finir avant le souper.",
-    "Même le dragon trouvait que ça traînait.",
-    "On dit que la patience est une vertu. La procrastination aussi, mais moins.",
-    "Bravo ! Le tavernier offre la tournée. Enfin, il y pense.",
-    "Ton cheval est fier de toi. Il ne le montre pas, c'est un cheval.",
-    "Le barde composera une chanson. Courte. Il a d'autres quêtes.",
-    "Tu as vaincu la tâche. Elle n'avait aucune chance, elle était sur une liste.",
-    "Quête terminée. Ta bourse sonne, ton dos craque.",
-    "Ce n'est pas la taille de la quête qui compte, c'est le nombre de pièces.",
-    "La légende raconte que tu as réussi. La légende a raison, pour une fois.",
-    "L'aubergiste a noté ton nom. Au crayon, quand même.",
-    "Mission accomplie. Le dragon de la paperasse rentre chez sa mère.",
-    "Tu as fait ça comme un chevalier. Un chevalier pressé, mais un chevalier.",
-    "Même ton armure est impressionnée, et pourtant elle en a vu d'autres.",
-    "Encore une ! À ce rythme, le parchemin va manquer d'encre.",
-    "Le plus dur, c'était de commencer. Le plus facile, c'est de s'en vanter.",
-    "Les trompettes sont en retard. Fais semblant de les entendre.",
-    "Ta liste vient de perdre un membre. Repose en paix, petite tâche.",
-    "On ne sait pas comment tu as fait. Toi non plus. C'est ça, la magie.",
-    "Le sage dit : « Fini, c'est fini. » Le sage n'est pas très bavard.",
-    "Quelque part, un troubadour vient d'avoir une idée de couplet.",
-    "Tu mérites une pause. Une petite. Le tableau te regarde.",
-    "La taverne applaudit. Sauf le gars du fond, il dort.",
-    "Le destin avait prévu autre chose. Le destin s'est fait doubler.",
-    "Réussite critique ! Lance un dé pour fêter, n'importe lequel.",
-    "Les anciens parleront de ce jour. Remarque, les anciens parlent de tout.",
-    "Tu viens de rendre fier un ancêtre, choisi au hasard.",
-    "La quête est finie, mais l'histoire continue. Surtout la vaisselle.",
-    "Même le corbeau du donjon a hoché la tête.",
-    "Accomplie ! Tu peux maintenant oublier pourquoi tu l'avais notée.",
-    "Victoire ! Le grand perdant, c'est le canapé.",
-    "Un petit pas pour toi, un grand pas pour ta liste.",
-    "L'épée est rangée, le bouclier aussi. Par contre, où sont les clés ?",
-    "Le chroniqueur a dû tailler une nouvelle plume.",
-    "Si la flemme était un monstre, tu viens de lui marcher sur la queue.",
-    "Ce qui est fait n'est plus à faire. Ce qui reste, on verra demain.",
-    "Ta bourse est plus lourde, ton cœur plus léger, tes chaussettes inchangées.",
-    "On grave ton nom sur la table de la taverne. Au couteau à beurre.",
-    "Les bardes se battent pour raconter ça. Enfin, ils se chamaillent.",
-    "Tu as tenu parole. La parole est soulagée.",
-    "Le roi a entendu parler de toi. Il a dit « qui ? », mais il a entendu.",
-    "Ta quête est accomplie. Ton chat, lui, n'a rien accompli. Comme d'habitude.",
-    "Héros du jour ! Demain, on verra, mais aujourd'hui, héros.",
-    "Le donjon est propre, le trésor est compté, le héros a faim.",
-    "Tu as accompli l'impossible. Bon, le faisable, mais avec panache.",
-    "Les gobelins du retard ont pris la fuite. Ils reviendront lundi.",
-    "Une chronique de plus au grand livre. Le livre commence à peser.",
-    "Le mage voulait t'aider. Trop tard, c'est fait. Il range sa baguette."
-  ];
+  // ---------- Citations importées par l'utilisateur (gardées dans ses données privées, jamais dans le dépôt) ----------
+  const QDOC = "_citations", QCACHE = "pq-citations";
+  let quotes = []; try { quotes = JSON.parse(localStorage.getItem(QCACHE)||"[]"); if(!Array.isArray(quotes)) quotes = []; } catch(e){ quotes = []; }
+  function setQuotes(l){ quotes = l; try { localStorage.setItem(QCACHE, JSON.stringify(l)); } catch(e){} const n = $("#btnQuotes"); if(n) n.textContent = `Citations (${l.length})`; }
+  async function saveQuotes(l){ setQuotes(l); if(col && !local){ try { await col.doc(QDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
+  const cleanQ = t => String(t||"").replace(/\s+/g," ").trim().replace(/^[«"“\s]+|[»"”\s]+$/g,"").trim();
+  // Lecture d'un .xlsx sans bibliothèque : on dézippe et on prend la colonne dont l'en-tête contient « citation »
+  async function unzip(buf){
+    const v = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+    let e = buf.byteLength-22; while(e>=0 && v.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw new Error("fichier illisible");
+    let n = v.getUint16(e+10,true), p = v.getUint32(e+16,true);
+    for(let i=0;i<n;i++){
+      const meth = v.getUint16(p+10,true), csz = v.getUint32(p+20,true), fl = v.getUint16(p+28,true), xl = v.getUint16(p+30,true), cl = v.getUint16(p+32,true), off = v.getUint32(p+42,true);
+      const name = new TextDecoder().decode(u8.subarray(p+46, p+46+fl)); p += 46+fl+xl+cl;
+      if(!/^xl\/(sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(name)) continue;
+      const ds = off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true), data = u8.subarray(ds, ds+csz);
+      out[name] = meth===0 ? new TextDecoder().decode(data) : await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    }
+    return out;
+  }
+  async function quotesFromXlsx(buf){
+    const z = await unzip(buf), P = x => new DOMParser().parseFromString(x, "application/xml");
+    const ss = z["xl/sharedStrings.xml"] ? [...P(z["xl/sharedStrings.xml"]).getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].map(t=>t.textContent).join("")) : [];
+    const res = [];
+    Object.keys(z).filter(k=>k.includes("worksheets")).sort().forEach(k=>{
+      let colQ = null;
+      [...P(z[k]).getElementsByTagName("row")].forEach(r=>{
+        [...r.getElementsByTagName("c")].forEach(c=>{
+          const ref = c.getAttribute("r")||"", colL = ref.replace(/\d+/g,""), t = c.getAttribute("t");
+          const vEl = c.getElementsByTagName("v")[0], txt = t==="s" ? (ss[+(vEl&&vEl.textContent)]||"") : t==="inlineStr" ? [...c.getElementsByTagName("t")].map(x=>x.textContent).join("") : (vEl?vEl.textContent:"");
+          if(r.getAttribute("r")==="1"){ if(colQ===null && txt.length<60 && /citation/i.test(txt)) colQ = colL; return; }
+          if(colQ===null) return;
+          if(colL===colQ && cleanQ(txt)) res.push(cleanQ(txt));
+        });
+      });
+    });
+    return res;
+  }
+  async function importQuotes(file){
+    let l = [];
+    if(/\.xlsx$/i.test(file.name)) l = await quotesFromXlsx(await file.arrayBuffer());
+    else l = (await file.text()).split(/\r?\n/).map(cleanQ).filter(Boolean);
+    l = [...new Set(l)];
+    if(!l.length) throw new Error("aucune citation trouvée (il faut une colonne dont l'en-tête contient « Citation », ou un .txt avec une citation par ligne)");
+    await saveQuotes(l); return l.length;
+  }
   let lastQ = "", quoteTimer = null;
+  setQuotes(quotes);
+  const qmCount = () => { $("#qm_n").textContent = quotes.length ? `${quotes.length} citations en réserve. Une s'affiche au hasard à chaque chronique accomplie.` : "Aucune citation pour l'instant."; };
+  $("#btnQuotes").addEventListener("click", ()=>{ qmCount(); $("#qm_msg").textContent = ""; $("#qm").hidden = false; $("#qm_imp").focus(); });
+  $("#qm_x").addEventListener("click", ()=>{ $("#qm").hidden = true; });
+  $("#qm").addEventListener("click", e=>{ if(e.target.id==="qm") $("#qm").hidden = true; });
+  $("#qm_imp").addEventListener("click", ()=>$("#qm_file").click());
+  $("#qm_file").addEventListener("change", async e=>{ const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+    $("#qm_msg").textContent = "Lecture…";
+    try { const n = await importQuotes(f); $("#qm_msg").textContent = `${n} citations importées.`; qmCount(); }
+    catch(err){ $("#qm_msg").textContent = "Import impossible : "+((err&&err.message)||err); } });
+  $("#qm_clear").addEventListener("click", async e=>{ const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer l'effacement"; setTimeout(()=>{ delete b.dataset.c; b.textContent = "Tout effacer"; }, 4000); return; }
+    delete b.dataset.c; b.textContent = "Tout effacer"; await saveQuotes([]); qmCount(); $("#qm_msg").textContent = "Citations effacées."; });
   function showQuote(){
-    const pool = BARDE; let line = pool[Math.floor(Math.random()*pool.length)];
+    const pool = quotes; if(!pool.length) return;
+    let line = pool[Math.floor(Math.random()*pool.length)];
     if(line===lastQ && pool.length>1) line = pool[(pool.indexOf(line)+1)%pool.length];
     lastQ = line;
-    const q = {t:line, a:"Le barde de la taverne"};
+    const q = {t:line, a:"François Pérusse"};
     let el = $("#quote");
     if(!el){ el = document.createElement("div"); el.id = "quote"; el.className = "quote"; el.setAttribute("role","status"); document.body.appendChild(el); el.addEventListener("click", ()=>{ el.hidden = true; }); }
     el.innerHTML = `<q>${esc(q.t)}</q>${q.a?`<cite>— ${esc(q.a)}</cite>`:""}`;
