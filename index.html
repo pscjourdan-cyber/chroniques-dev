@@ -726,12 +726,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; undo = null; }, 5500);
   }
   $("#toastUndo").addEventListener("click", ()=>{ if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
-  // Pièces qui volent vers la bourse : métal de la récompense, nombre selon le gain
+  // Pièces d'or qui volent vers la bourse, nombre selon le gain
   let purseFly = 0;
-  function fly(r, n, metal){
+  function fly(r, n){
     if(!motion()) return;
     const purse = $("#purse"), pn = $("#purseN"), p = purse.getBoundingClientRect();
-    const m = ["cuivre","argent","or"].includes(metal) ? metal : "cuivre";
     const k = Math.max(2, Math.min(10, Math.ceil(n/3)));
     const x0 = r.left+r.width/2, y0 = r.top+r.height/2;
     const x1 = p.left+16, y1 = Math.max(16, p.top+p.height/2);
@@ -743,7 +742,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     let landed = 0;
     const done = () => { if(purseFly>0) purseFly--; if(!purseFly) pn.textContent = purseTotal(); };
     for(let i=0;i<k;i++){
-      const c = document.createElement("span"); c.className = "coin flycoin "+m;
+      const c = document.createElement("span"); c.className = "coin flycoin or";
       const sx = x0+(Math.random()-.5)*36, sy = y0+(Math.random()-.5)*18;
       const ax = sx+(Math.random()-.5)*70, ay = sy-50-Math.random()*40;       // éclat vers le haut
       const cx = (ax+x1)/2+(Math.random()-.5)*60, cy = Math.min(ay, y1)-60;     // sommet de la courbe
@@ -804,7 +803,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         if(to==="termine"){
           const s = document.createElement("span"); s.className = "bigseal"; s.innerHTML = SEAL; wrap.querySelector(".row").appendChild(s);
           const btn = wrap.querySelector(".act");
-          setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g, out.recompense), 250);
+          setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g), 250);
           await wait(750);
         }
         wrap.style.height = wrap.offsetHeight+"px"; void wrap.offsetHeight; wrap.classList.add("leaving");
@@ -900,7 +899,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const accomplished = st==="termine" && (isNew || stOf(it)!=="termine");
     const r0 = rankIdx(purseTotal());
     closeSheet();
-    if(accomplished) fly(centerRect(), gainOf(out), out.recompense);
+    if(accomplished) fly(centerRect(), gainOf(out));
     else if(st==="encours" && (isNew || stOf(it)!=="encours")) gallop(null);
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" ? out.id : null; }
     save(out);
