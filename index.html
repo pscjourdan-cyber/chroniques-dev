@@ -288,7 +288,8 @@ textarea.fi{min-height:84px;resize:vertical}
   .grab{display:block;width:44px;height:5px;border-radius:3px;background:#b9a274;margin:8px auto 0;flex:none}
   /* Fiche compacte : tout tient sur l'écran du téléphone */
   .sheet{max-height:calc(100dvh - 8px)}
-  .grab{margin:6px auto 0}
+  .grab{margin:6px auto 0;position:relative}
+  .grab::before{content:"";position:absolute;left:-40px;right:-40px;top:-10px;bottom:-10px}
   .sh-head{padding:4px 6px 2px 14px}
   .sh-body{gap:9px;padding:2px 14px 8px}
   .sh-body .fl{font-size:12.5px;margin:0 0 3px}
@@ -1424,6 +1425,41 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_close").addEventListener("click", closeSheet);
   $("#e_x").addEventListener("click", closeSheet);
   $("#m").addEventListener("click", e=>{ if(e.target.id==="m") closeSheet(); });
+  // Téléphone : glisser la fiche vers le bas pour la refermer
+  (()=>{
+    const sheet = $("#editForm"), body = $("#shBody"), m = $("#m"), phone = matchMedia("(max-width:600px)");
+    let g = null;
+    sheet.addEventListener("touchstart", e=>{
+      if(!phone.matches || e.touches.length!==1 || npOpen()) return;
+      const t = e.target;
+      if(t.closest("input,textarea,select,.pop,.np")) return;
+      const inBody = !!t.closest("#shBody");
+      if(inBody && body.scrollTop > 0) return;
+      g = {y0:e.touches[0].clientY, x0:e.touches[0].clientX, t0:Date.now(), dy:0, on:false, inBody};
+    }, {passive:true});
+    sheet.addEventListener("touchmove", e=>{
+      if(!g) return;
+      const dy = e.touches[0].clientY - g.y0, dx = e.touches[0].clientX - g.x0;
+      if(!g.on){
+        if(Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)){ g = null; return; }   // défilement horizontal des pastilles
+        if(dy < 6){ if(dy < -6) g = null; return; }                                  // geste vers le haut : on laisse défiler
+        if(g.inBody && body.scrollTop > 0){ g = null; return; }
+        g.on = true; sheet.style.transition = "none"; closePops();
+      }
+      e.preventDefault();
+      g.dy = Math.max(0, dy);
+      sheet.style.transform = `translateY(${g.dy}px)`;
+      m.style.background = `rgba(10,6,3,${.72 * Math.max(0, 1 - g.dy / sheet.offsetHeight)})`;
+    }, {passive:false});
+    const end = ()=>{
+      if(!g) return; const d = g; g = null; if(!d.on) return;
+      const v = d.dy / Math.max(1, Date.now() - d.t0);
+      sheet.style.transition = ""; m.style.background = "";
+      if(d.dy > Math.min(140, sheet.offsetHeight * .25) || (v > .6 && d.dy > 40)){ sheet.style.transform = ""; closeSheet(); }
+      else sheet.style.transform = "";
+    };
+    sheet.addEventListener("touchend", end); sheet.addEventListener("touchcancel", end);
+  })();
   document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || $("#m").hidden) return; if([...document.querySelectorAll(".pop")].some(p=>!p.hidden)) return closePops(true); if(npOpen()) closeNotes(); else closeSheet(); });
 
   // ---------- Interactions ----------
