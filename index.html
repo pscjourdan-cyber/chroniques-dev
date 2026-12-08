@@ -130,6 +130,10 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .act{cursor:pointer;border:1px solid var(--soft);background:#fbf4e1;color:var(--ink);border-radius:6px;padding:4px 10px;font-size:14px;font-weight:700;min-height:38px;white-space:nowrap}
 .act.go{border-color:#2f6aa3;color:#2f6aa3}.act.ok{border-color:#3d7a3a;color:#3d7a3a}
 .act:hover{background:#fff}
+.act{display:inline-flex;align-items:center;gap:6px}
+.act .aic{width:24px;height:22px;flex:none;overflow:visible}
+.act .aic *{transform-box:view-box}
+.act .ink{opacity:0}
 .due{display:inline-block;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;border-radius:999px;padding:1px 8px}
 .due.soon{color:#7d5206;background:rgba(176,122,18,.16)}
 .due.late{color:#fff;background:var(--wax)}
@@ -863,7 +867,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       <span class="c-r">${coinH(i.recompense)||'<span class="nil">—</span>'}</span>
       <span class="c-d">${cransH(i.difficulte)||'<span class="nil">—</span>'}</span>
       <span class="c-w">${dateCell(i)}</span>
-      <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}">${esc(n.l)}</button></span></div></div>`;
+      <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}">${ACT_IC[n.to]||""}<span>${esc(n.l)}</span></button></span></div></div>`;
   }
   const ev = i => `<button type="button" class="ev ${isLate(i)?"late":""}" data-id="${esc(i.id)}" style="border-left-color:${catOf(i.cat).c}" title="${esc(i.titre)}">${esc(i.titre)}</button>`;
   function byDay(list){ const m={}; list.filter(i=>i.echeance).sort(base).forEach(i=>{(m[i.echeance]=m[i.echeance]||[]).push(i)}); return m; }
@@ -1210,6 +1214,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(motion() && wrap){
       hold++;
       try {
+        const pause = animAct(wrap.querySelector(".act"), to);
+        if(pause) await wait(pause);
         if(to==="termine"){
           const row = wrap.querySelector(".row");
           const mt = metalOf(out.recompense);
@@ -1229,6 +1235,33 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(to==="termine") quoteAfter(350);
     save(out);
     toast(to==="termine" ? `« ${it.titre} » accomplie · +${plural(g)}${rankMsg(r0)}` : moveMsg(it,to), it);
+  }
+
+  // ---------- Icônes animées des boutons Partir / Accomplir / Rouvrir ----------
+  const ACT_IC = {
+    encours:`<svg class="aic ic-ane" viewBox="0 0 40 30" aria-hidden="true"><g class="sil" fill="#2a1d12" opacity=".85"><ellipse cx="16" cy="16" rx="11" ry="6"/><rect x="8" y="19" width="2.4" height="9" rx="1"/><rect x="11.5" y="19" width="2.4" height="9" rx="1"/><rect x="20" y="19" width="2.4" height="9" rx="1"/><rect x="23.5" y="19" width="2.4" height="9" rx="1"/><path d="M6 14 q-4 3 -3 9 l1.5 0 q0 -5 3 -7z"/><path d="M23 13 L29 5 L33 8 L27 17 Z"/><ellipse cx="33" cy="10" rx="5.5" ry="3.6" transform="rotate(25 33 10)"/><g class="ears"><path d="M29.5 6 L27 -3 L31.5 5 Z"/><path d="M31.5 5 L35.5 -2 L33.5 6 Z"/></g></g></svg>`,
+    termine:`<svg class="aic ic-tampon" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="ink" cx="12" cy="22" rx="9" ry="1.8" fill="#9b2c1f"/><g class="stp"><circle cx="12" cy="4" r="3.2" fill="#6e4320" stroke="#2a1d12" stroke-width="1.2"/><rect x="10.3" y="6.5" width="3.4" height="5" fill="#8a5a2b" stroke="#2a1d12" stroke-width="1"/><rect x="5" y="11" width="14" height="4.2" rx="1" fill="#6e4320" stroke="#2a1d12" stroke-width="1.2"/><rect x="4" y="15.2" width="16" height="3.4" rx=".8" fill="#9b2c1f" stroke="#2a1d12" stroke-width="1"/></g></svg>`,
+    backlog:`<svg class="aic ic-livre" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="1" fill="#f4e7c8" stroke="#2a1d12" stroke-width="1.2"/><path d="M7 8 h10 M7 11 h10 M7 14 h8 M7 17 h9" stroke="#b39b72" stroke-width="1"/><g class="cov"><rect x="4" y="3.5" width="16" height="18" rx="1.2" fill="#7a3b1c" stroke="#2a1d12" stroke-width="1.2"/><rect x="4" y="3.5" width="2.4" height="18" fill="#5a2a12"/><path d="M10 9 h7 M10 12 h5" stroke="#e0ac33" stroke-width="1.2"/></g></svg>`
+  };
+  function animAct(btn, to){
+    if(!btn || !motion()) return 0;
+    if(to==="encours"){ const ic = btn.querySelector(".ic-ane"); if(!ic) return 0;
+      ic.animate([{transform:"none"},{transform:"rotate(-9deg) translateX(-1px)"},{transform:"rotate(8deg) translateX(1px)"},{transform:"rotate(-7deg)"},{transform:"rotate(6deg)"},{transform:"rotate(-3deg)"},{transform:"none"}], {duration:520, easing:"ease-in-out"});
+      ic.querySelector(".ears").animate([{transform:"none"},{transform:"rotate(-25deg)"},{transform:"rotate(20deg)"},{transform:"rotate(-15deg)"},{transform:"none"}], {duration:520});
+      ic.querySelector(".ears").style.transformOrigin = "31px 6px";
+      return 450; }
+    if(to==="termine"){ const ic = btn.querySelector(".ic-tampon"); if(!ic) return 0;
+      const st = ic.querySelector(".stp"); st.style.transformOrigin = "12px 18px";
+      st.animate([{transform:"none"},{transform:"translateY(-6px) rotate(-8deg)",offset:.35},{transform:"translateY(2px) scaleY(.82)",offset:.5},{transform:"translateY(1px) scaleY(.9)",offset:.62},{transform:"none"}], {duration:620, easing:"ease-in-out"});
+      ic.querySelector(".ink").animate([{opacity:0},{opacity:0,offset:.48},{opacity:1,transform:"scaleX(1.15)",offset:.55},{opacity:.9}], {duration:620, fill:"forwards"});
+      btn.animate([{transform:"none"},{transform:"none",offset:.48},{transform:"translateY(1px)",offset:.52},{transform:"none",offset:.6}], {duration:620});
+      return 0; }
+    if(to==="backlog"){ const ic = btn.querySelector(".ic-livre"); if(!ic) return 0;
+      const cv = ic.querySelector(".cov"); cv.style.transformOrigin = "4px 12px";
+      cv.animate([{transform:"none"},{transform:"scaleX(.55)",offset:.2},{transform:"scaleX(.9)",offset:.33},{transform:"scaleX(.45)",offset:.5},{transform:"scaleX(.75)",offset:.6},{transform:"scaleX(.1)",offset:.78},{transform:"scaleX(-.95)"}], {duration:1000, easing:"ease-in-out", fill:"forwards"});
+      ic.animate([{transform:"none"},{transform:"translateX(-1px) rotate(-3deg)",offset:.25},{transform:"translateX(1px) rotate(2deg)",offset:.45},{transform:"translateX(-1px) rotate(-2deg)",offset:.65},{transform:"none"}], {duration:1000});
+      return 1000; }
+    return 0;
   }
 
   // ---------- Fiche ----------
