@@ -215,6 +215,28 @@ textarea.fi{min-height:84px;resize:vertical}
 }
 .modal.open .sheet{opacity:1;transform:none}
 
+/* Parchemin des notes */
+.notes-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notes-row .fl{margin:0}
+.scroll-btn{cursor:pointer;flex:1 1 180px;min-width:0;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:5px 12px 5px 8px;border:1px dashed #9c845a;border-radius:8px;background:rgba(251,244,225,.6);color:var(--soft);font:italic 15px var(--fb);text-align:left}
+.scroll-btn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.scroll-btn.has{color:var(--ink);font-style:normal;border-style:solid}
+.scroll-ic{flex:none;position:relative;width:26px;height:22px;border-radius:3px;background:linear-gradient(#f6ead0,#e2c98f);border:1px solid #8a6a3a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.scroll-ic::before,.scroll-ic::after{content:"";position:absolute;left:-3px;right:-3px;height:5px;border-radius:3px;background:#8a5a2b}
+.scroll-ic::before{top:-3px}.scroll-ic::after{bottom:-3px}
+.np{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,6,.55);border-radius:inherit}
+.np[hidden]{display:none}
+.np-scroll{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:stretch;animation:unroll .32s cubic-bezier(.2,.9,.3,1);transform-origin:50% 0}
+.np-rod{height:14px;margin:0 -10px;border-radius:7px;background:linear-gradient(#b07a3e,#6e4320 60%,#4a2a12);box-shadow:0 3px 6px rgba(0,0,0,.45);position:relative;z-index:1}
+.np-paper{background:radial-gradient(ellipse at 30% 20%,#fbf1d6,#ecd9a8 70%,#dcc28a);color:var(--ink);padding:10px 16px 12px;margin:-4px 0;box-shadow:inset 0 0 18px rgba(120,80,30,.35);display:flex;flex-direction:column;gap:8px}
+.np-head{display:flex;align-items:center}
+.np-head h3{flex:1;margin:0;font-family:var(--fd);font-size:18px}
+.np textarea{width:100%;min-height:200px;max-height:50vh;resize:vertical;background:repeating-linear-gradient(transparent 0 27px,rgba(106,86,64,.25) 27px 28px);border:none;border-radius:4px;padding:2px 4px;font:17px/28px var(--fb);color:var(--ink);outline:none}
+.np textarea:focus-visible{box-shadow:0 0 0 2px rgba(124,33,23,.35)}
+.np-foot{display:flex;justify-content:flex-end}
+@keyframes unroll{from{transform:scaleY(.15);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.np-scroll{animation:none}}
+
 /* Couleurs des crans (après les règles de pastilles, pour rester visibles) */
 .crans.l1 i:nth-child(-n+1){background:#3d7a3a}
 .crans.l2 i:nth-child(-n+2){background:#c08a1c}
@@ -336,19 +358,30 @@ textarea.fi{min-height:84px;resize:vertical}
     <div class="sh-head"><h2 id="mt">Fiche de chronique</h2><button type="button" class="x" id="e_x" aria-label="Fermer">×</button></div>
     <div class="sh-body" id="shBody">
       <div><label class="fl" for="e_t">Titre</label><input class="fi" id="e_t" maxlength="140"></div>
+      <div><span class="fl">Statut</span><div class="pills" id="p_st"></div></div>
+      <div class="notes-row"><span class="fl">Notes</span><button type="button" class="scroll-btn" id="e_nb" aria-haspopup="dialog" aria-controls="np"><span class="scroll-ic" aria-hidden="true"></span><span id="e_nprev">Dérouler le parchemin</span></button></div>
       <div><span class="fl">Récompense</span><div class="pills" id="p_rw"></div></div>
       <div><span class="fl">Difficulté</span><div class="pills" id="p_dif"></div></div>
       <p class="gain" id="e_gain"></p>
-      <div><label class="fl" for="e_d">Date prévue</label><input class="fi" type="date" id="e_d"><div class="pills sm" id="p_date" style="margin-top:6px"></div></div>
-      <div><span class="fl">Statut</span><div class="pills" id="p_st"></div></div>
+      <div><label class="fl" for="e_d">Date prévue</label><div class="pills sm" id="p_date" style="margin-bottom:6px"></div><input class="fi" type="date" id="e_d" aria-label="Jour précis"></div>
       <div><span class="fl">Catégorie</span><div class="pills" id="p_cat"></div></div>
       <div class="row2">
         <div><label class="fl" for="e_p">Budget estimé</label><input class="fi" id="e_p" placeholder="ex. 80 €"></div>
         <div><label class="fl" for="e_l">Lien</label><input class="fi" id="e_l" inputmode="url" placeholder="https://"></div>
       </div>
-      <div><label class="fl" for="e_n">Notes</label><textarea class="fi" id="e_n" placeholder="Idées, auteur, réalisateur, matériel à prévoir…"></textarea></div>
       <p class="meta" id="e_link"></p>
       <p class="meta" id="e_date"></p>
+    </div>
+    <div class="np" id="np" hidden role="dialog" aria-modal="true" aria-labelledby="np_t">
+      <div class="np-scroll">
+        <div class="np-rod" aria-hidden="true"></div>
+        <div class="np-paper">
+          <div class="np-head"><h3 id="np_t">Notes</h3><button type="button" class="x" id="np_x" aria-label="Fermer les notes">×</button></div>
+          <textarea id="e_n" aria-labelledby="np_t" placeholder="Idées, auteur, réalisateur, matériel à prévoir…"></textarea>
+          <div class="np-foot"><button class="btn" type="button" id="np_ok">Refermer le parchemin</button></div>
+        </div>
+        <div class="np-rod" aria-hidden="true"></div>
+      </div>
     </div>
     <div class="sh-foot">
       <button class="del" type="button" id="e_del">Retirer</button>
@@ -402,7 +435,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
   const MOISL = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   const JOURS = ["lun.","mar.","mer.","jeu.","ven.","sam.","dim."];
-  const DCH = [{id:"today",l:"Aujourd'hui"},{id:"tomorrow",l:"Demain"},{id:"weekend",l:"Ce week-end"},{id:"week",l:"+1 semaine"},{id:"none",l:"Aucune"}];
+  const DCH = [{id:"today",l:"Aujourd'hui"},{id:"tomorrow",l:"Demain"},{id:"weekend",l:"Ce week-end"},{id:"week",l:"Cette semaine"},{id:"month",l:"Ce mois"},{id:"none",l:"Aucune"}];
 
   // ---------- Outils ----------
   const $ = s => document.querySelector(s);
@@ -733,7 +766,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#p_date").innerHTML = pillsH(DCH,"date");
   const setPill = (id,v) => document.querySelectorAll(`#${id} .pill`).forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
   const getPill = id => { const b = document.querySelector(`#${id} .pill[aria-pressed="true"]`); return b ? b.dataset.v : ""; };
-  const dateFor = k => { const t=new Date(); if(k==="today") return ymd(t); if(k==="tomorrow") return ymd(addDays(t,1)); if(k==="weekend"){ const g=t.getDay(); return ymd(g===6||g===0 ? t : addDays(t,6-g)); } if(k==="week") return ymd(addDays(t,7)); return ""; };
+  const dateFor = k => { const t=new Date(); if(k==="today") return ymd(t); if(k==="tomorrow") return ymd(addDays(t,1)); if(k==="weekend"){ const g=t.getDay(); return ymd(g===6||g===0 ? t : addDays(t,6-g)); } if(k==="week"){ const g=t.getDay(); return ymd(addDays(t, g===0 ? 0 : 7-g)); } if(k==="month") return ymd(new Date(t.getFullYear(), t.getMonth()+1, 0)); return ""; };
   function syncDateChips(){ const v = $("#e_d").value; const hit = DCH.find(o=>o.id!=="none" && dateFor(o.id)===v); setPill("p_date", hit ? hit.id : (v ? "" : "none")); }
   function updGain(){
     if(!editing) return;
@@ -746,6 +779,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_d").addEventListener("input", syncDateChips);
   $("#e_d").addEventListener("change", syncDateChips);
 
+  // Parchemin des notes
+  function notesPrev(){ const v = $("#e_n").value.trim(), b = $("#e_nb"); b.classList.toggle("has", !!v); $("#e_nprev").textContent = v ? v.replace(/\s+/g," ") : "Dérouler le parchemin"; }
+  const npOpen = () => !$("#np").hidden;
+  function openNotes(){ $("#np").hidden = false; setTimeout(()=>{ const t=$("#e_n"); t.focus(); t.setSelectionRange(t.value.length,t.value.length); }, 60); }
+  function closeNotes(){ if(!npOpen()) return; $("#np").hidden = true; notesPrev(); $("#e_nb").focus(); }
+  $("#e_nb").addEventListener("click", openNotes);
+  $("#np_x").addEventListener("click", closeNotes);
+  $("#np_ok").addEventListener("click", closeNotes);
+  $("#np").addEventListener("click", e=>{ if(e.target.id==="np") closeNotes(); });
+
   function openSheet(it, isNew){
     editing = {it, isNew};
     $("#mt").textContent = isNew ? "Nouvelle chronique" : "Fiche de chronique";
@@ -753,7 +796,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#e_t").value = it.titre||"";
     setPill("p_rw", it.recompense||""); setPill("p_dif", it.difficulte||""); setPill("p_st", stOf(it)); setPill("p_cat", it.cat||"autre");
     $("#e_d").value = it.echeance||""; syncDateChips();
-    $("#e_p").value = it.prix||""; $("#e_l").value = it.lien||""; $("#e_n").value = it.notes||"";
+    $("#e_p").value = it.prix||""; $("#e_l").value = it.lien||""; $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
     const u = safeUrl(it.lien);
     $("#e_link").innerHTML = u ? `<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le lien ↗</a>` : "";
     $("#e_date").textContent = isNew ? "" : (it.cree ? "Créée le "+fmt(it.cree) : "") + (it.fini ? ` · ${stOf(it)==="termine"?"accomplie":"abandonnée"} le ${fmt(it.fini)}` : "");
@@ -798,7 +841,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_close").addEventListener("click", closeSheet);
   $("#e_x").addEventListener("click", closeSheet);
   $("#m").addEventListener("click", e=>{ if(e.target.id==="m") closeSheet(); });
-  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#m").hidden) closeSheet(); });
+  document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || $("#m").hidden) return; if(npOpen()) closeNotes(); else closeSheet(); });
 
   // ---------- Interactions ----------
   $("#addForm").addEventListener("submit", e=>{
