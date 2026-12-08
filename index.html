@@ -69,9 +69,13 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .coin.argent{background:radial-gradient(circle at 35% 30%,#ffffff,#b9bcc0 55%,#6f7378)}
 .coin.or{background:radial-gradient(circle at 35% 30%,#fff1b8,#e0ac33 55%,#94650e)}
 .coin.big{width:24px;height:24px}
-.crans{display:inline-flex;align-items:flex-end;gap:2px;height:16px;vertical-align:middle}
-.crans i{width:5px;border-radius:1px;background:rgba(42,29,18,.18)}
-.crans i:nth-child(1){height:6px}.crans i:nth-child(2){height:9px}.crans i:nth-child(3){height:12px}.crans i:nth-child(4){height:16px}
+.crans{display:inline-flex;align-items:flex-end;gap:1px;height:18px;vertical-align:middle;--sk:#6a5640;--hole:#fbf4e1}
+.crans .sk{width:15px;height:15px;flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.crans .sk.king{width:16px;height:21px;margin-top:-3px}
+.crans .bone{fill:var(--sk)}
+.crans .hole{fill:var(--hole)}
+.crans .teeth{stroke:var(--hole);stroke-width:.75;fill:none}
+.crans .crown{fill:#e7b23a;stroke:#8a5a0a;stroke-width:.5;stroke-linejoin:round}
 .nil{color:#b3a07c}
 
 /* Saisie */
@@ -280,7 +284,7 @@ textarea.fi{min-height:84px;resize:vertical}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{cursor:pointer;border:1px solid #b9a274;background:#fbf4e1;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;font-size:15px;display:inline-flex;align-items:center;gap:7px;transition:background .15s,color .15s}
 .pill[aria-pressed="true"]{background:var(--ink);color:var(--parch);border-color:var(--ink);font-weight:700}
-.pill[aria-pressed="true"] .crans i{background:rgba(255,255,255,.22)}
+.pill[aria-pressed="true"] .crans{--hole:var(--ink)}
 .pills.sm .pill{min-height:34px;padding:4px 10px;font-size:14px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row2 .wide{grid-column:1/-1}
@@ -361,10 +365,14 @@ textarea.fi{min-height:84px;resize:vertical}
 .np-foot{display:flex;justify-content:flex-end}
 
 /* Couleurs des crans (après les règles de pastilles, pour rester visibles) */
-.crans.l1 i:nth-child(-n+1){background:#3d7a3a}
-.crans.l2 i:nth-child(-n+2){background:#c08a1c}
-.crans.l3 i:nth-child(-n+3){background:#b8392a}
-.crans.l4 i{background:#8d4cb5}
+.crans.l1{--sk:#3d7a3a}
+.crans.l2{--sk:#c08a1c}
+.crans.l3{--sk:#b8392a}
+.crans.l4{--sk:#7a3fa8}
+.pill[aria-pressed="true"] .crans.l1{--sk:#8fd18a}
+.pill[aria-pressed="true"] .crans.l2{--sk:#f0c25a}
+.pill[aria-pressed="true"] .crans.l3{--sk:#f08a7a}
+.pill[aria-pressed="true"] .crans.l4{--sk:#c99af0}
 
 /* Animations */
 @keyframes stamp{0%{transform:scale(2.6) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:1}}
@@ -721,7 +729,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
   }
   const coinH = id => RW[id] ? `<span class="coin ${id}" role="img" aria-label="Récompense ${esc(lbl(REW,id))}" title="Récompense : ${esc(lbl(REW,id))}"></span>` : "";
-  const cransH = id => DL[id] ? `<span class="crans l${DL[id]}" role="img" aria-label="Difficulté ${esc(lbl(DIF,id))}" title="Difficulté : ${esc(lbl(DIF,id))}"><i></i><i></i><i></i><i></i></span>` : "";
+  // Difficulté : 1 à 3 petits crânes, crâne couronné pour le Parcours du combattant
+  const SKULL = '<path class="bone" d="M8 1.5C4.4 1.5 2 4 2 7.2c0 1.9.9 3.2 2.2 3.9V13a1 1 0 0 0 1 1h5.6a1 1 0 0 0 1-1v-1.9C13.1 10.4 14 9.1 14 7.2 14 4 11.6 1.5 8 1.5Z"/><circle class="hole" cx="5.6" cy="7.5" r="1.65"/><circle class="hole" cx="10.4" cy="7.5" r="1.65"/><path class="hole" d="M8 9.4l-.9 1.5h1.8Z"/><path class="teeth" d="M6.6 12.1v1.9M8 12.1v1.9M9.4 12.1v1.9"/>';
+  const skullSvg = () => `<svg class="sk" viewBox="0 0 16 16" aria-hidden="true">${SKULL}</svg>`;
+  const crownSvg = () => `<svg class="sk king" viewBox="0 -5 16 21" aria-hidden="true"><path class="crown" d="M3.3 .6 3.8-4l2.3 2.2L8-5l1.9 3.2L12.2-4l.5 4.6Z"/>${SKULL}</svg>`;
+  const cransH = id => DL[id] ? `<span class="crans l${DL[id]}" role="img" aria-label="Difficulté ${esc(lbl(DIF,id))}" title="Difficulté : ${esc(lbl(DIF,id))}">${DL[id]===4 ? crownSvg() : skullSvg().repeat(DL[id])}</span>` : "";
 
   // ---------- État ----------
   let items = [], tab = "backlog", view = "list", anchor = new Date(), editing = null;
