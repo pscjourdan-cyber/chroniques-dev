@@ -222,17 +222,11 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .hbtn::after{content:"▾";font-size:11px;opacity:.75}
 .stbtn{color:#fff}
 .stbtn[data-v="backlog"]{background:#8a6420}.stbtn[data-v="encours"]{background:#2f6aa3}.stbtn[data-v="termine"]{background:#3d7a3a}.stbtn[data-v="annule"]{background:#7f7468}
-.rwbtn{background:#fbf4e1;color:var(--ink);border-color:#b9a274;padding-left:6px}
-.rwbtn .coin{width:22px;height:22px}
-.rwbtn .nocoin{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px dashed #b9a274}
-.sheet.rw-cuivre .rwbtn{background:linear-gradient(#e7a57a,#a9572a);color:#fff;border-color:#7d3c17}
-.sheet.rw-argent .rwbtn{background:linear-gradient(#ffffff,#b9bec4);color:#2f363d;border-color:#6f7378}
-.sheet.rw-or .rwbtn{background:linear-gradient(#ffe9a0,#d9a02a);color:#5a3a04;border-color:#94650e;box-shadow:0 0 10px rgba(255,205,80,.6)}
 .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:190px;background:linear-gradient(170deg,var(--parch),var(--parch-2));border:1px solid #b9a274;border-radius:10px;padding:10px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 .pop[hidden]{display:none}
 .pop .pills{flex-direction:column;align-items:stretch}
 .pop .pill{justify-content:flex-start}
-@media(max-width:520px){.sh-head h2{font-size:17px}.rwbtn .lab{display:none}.hbtn{padding:4px 8px 4px 10px;font-size:13px}.rwbtn{padding-left:5px}}
+@media(max-width:520px){.sh-head h2{font-size:17px}.hbtn{padding:4px 8px 4px 10px;font-size:13px}}
 .sh-coin{display:none;width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.4)}
 .sh-rw{display:none;font-family:var(--fd);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .sheet.rw-cuivre,.sheet.rw-argent,.sheet.rw-or{transition:background .3s ease,transform .26s cubic-bezier(.2,.9,.3,1),opacity .2s ease}
@@ -269,6 +263,7 @@ textarea.fi{min-height:84px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row2 .wide{grid-column:1/-1}
 .row2:empty{display:none}
+.gain:empty{display:none}
 .gain{margin:-4px 0 0;font-size:15px;color:var(--soft);display:flex;align-items:center;gap:7px}
 .gain b{color:#7d5206}
 .meta{margin:0;font-size:14px;color:var(--soft)}
@@ -290,9 +285,10 @@ textarea.fi{min-height:84px;resize:vertical}
   .sh-body .fl{font-size:12.5px;margin:0 0 3px}
   .sh-body .fi{min-height:38px;padding:6px 9px}
   .sh-body .pills .pill{min-height:34px;padding:3px 10px;font-size:14px;gap:5px}
-  #p_cat,#p_dif,#p_date{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px;margin-right:-14px}
-  #p_cat::-webkit-scrollbar,#p_dif::-webkit-scrollbar,#p_date::-webkit-scrollbar{display:none}
-  #p_cat .pill,#p_dif .pill,#p_date .pill{flex:none}
+  .sec+.sec{padding-top:8px}
+  #p_cat,#p_dif,#p_date,#p_rw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px;margin-right:-14px}
+  #p_cat::-webkit-scrollbar,#p_dif::-webkit-scrollbar,#p_date::-webkit-scrollbar,#p_rw::-webkit-scrollbar{display:none}
+  #p_cat .pill,#p_dif .pill,#p_date .pill,#p_rw .pill{flex:none}
   .dateline{display:flex;flex-direction:column;gap:6px}
   .scroll-btn{min-height:36px}
   .gain{font-size:14px;margin:-2px 0 0}
@@ -305,6 +301,14 @@ textarea.fi{min-height:84px;resize:vertical}
 
 /* Parchemin des notes */
 .notes-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sec{display:flex;flex-direction:column;gap:inherit}
+.sec+.sec{border-top:1px dashed rgba(106,86,64,.45);padding-top:12px}
+.req{color:var(--wax)}
+.err{margin:0;color:var(--wax);font-weight:700;font-size:14px}
+.err[hidden]{display:none}
+.missing .pills{border-radius:12px;box-shadow:0 0 0 2px var(--wax);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#e_d[hidden]{display:none}
 .notes-row .fl{margin:0}
 .scroll-btn{cursor:pointer;flex:1 1 180px;min-width:0;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:5px 12px 5px 8px;border:1px dashed #9c845a;border-radius:8px;background:rgba(251,244,225,.6);color:var(--soft);font:italic 15px var(--fb);text-align:left}
 .scroll-btn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -515,17 +519,25 @@ textarea.fi{min-height:84px;resize:vertical}
 <div class="modal" id="m" hidden>
   <form class="sheet" id="editForm" role="dialog" aria-modal="true" aria-labelledby="mt" novalidate>
     <div class="grab" aria-hidden="true"></div>
-    <div class="sh-head"><h2 id="mt">Fiche de chronique</h2><div class="sh-tools"><div class="dd"><button type="button" class="hbtn stbtn" id="b_st" aria-haspopup="true" aria-expanded="false" aria-controls="pop_st"></button><div class="pop" id="pop_st" hidden><span class="fl">Statut</span><div class="pills" id="p_st"></div></div></div><div class="dd"><button type="button" class="hbtn rwbtn" id="b_rw" aria-haspopup="true" aria-expanded="false" aria-controls="pop_rw"></button><div class="pop" id="pop_rw" hidden><span class="fl">Récompense</span><div class="pills" id="p_rw"></div></div></div></div><button type="button" class="x" id="e_x" aria-label="Fermer">×</button></div>
+    <div class="sh-head"><h2 id="mt">Fiche de chronique</h2><div class="sh-tools"><div class="dd"><button type="button" class="hbtn stbtn" id="b_st" aria-haspopup="true" aria-expanded="false" aria-controls="pop_st"></button><div class="pop" id="pop_st" hidden><span class="fl">Statut</span><div class="pills" id="p_st"></div></div></div></div><button type="button" class="x" id="e_x" aria-label="Fermer">×</button></div>
     <div class="sh-body" id="shBody">
-      <div><label class="fl" for="e_t">Titre</label><input class="fi" id="e_t" maxlength="140"></div>
-      <div><span class="fl">Catégorie</span><div class="pills" id="p_cat"></div></div>
-      <div class="notes-row"><span class="fl">Notes</span><button type="button" class="scroll-btn" id="e_nb" aria-haspopup="dialog" aria-controls="np"><span class="scroll-ic" aria-hidden="true"></span><span id="e_nprev">Dérouler le parchemin</span></button></div>
-      <div><span class="fl">Difficulté</span><div class="pills" id="p_dif"></div></div>
-      <p class="gain" id="e_gain"></p>
-      <div><label class="fl" for="e_d">Date prévue</label><div class="pills sm" id="p_date" style="margin-bottom:6px"></div><input class="fi" type="date" id="e_d" aria-label="Jour précis"></div>
-      <div class="row2" id="catFields"></div>
+      <section class="sec">
+        <div><label class="fl" for="e_t">Titre</label><input class="fi" id="e_t" maxlength="140"></div>
+        <div id="w_rw"><span class="fl">Récompense <span class="req" aria-hidden="true">*</span></span><div class="pills" id="p_rw" role="group" aria-label="Récompense (obligatoire)"></div></div>
+        <div id="w_dif"><span class="fl">Difficulté <span class="req" aria-hidden="true">*</span></span><div class="pills" id="p_dif" role="group" aria-label="Difficulté (obligatoire)"></div></div>
+        <p class="gain" id="e_gain"></p>
+        <p class="err" id="e_err" role="alert" hidden></p>
+        <div class="notes-row"><span class="fl">Notes</span><button type="button" class="scroll-btn" id="e_nb" aria-haspopup="dialog" aria-controls="np"><span class="scroll-ic" aria-hidden="true"></span><span id="e_nprev">Dérouler le parchemin</span></button></div>
+      </section>
+      <section class="sec">
+        <div><span class="fl">Date prévue</span><div class="pills sm" id="p_date"></div><input class="fi" type="date" id="e_d" aria-label="Date précise" hidden style="margin-top:6px"></div>
+      </section>
+      <section class="sec">
+        <div><span class="fl">Catégorie</span><div class="pills" id="p_cat"></div></div>
+        <div class="row2" id="catFields"></div>
       <p class="meta" id="e_link"></p>
       <p class="meta" id="e_date"></p>
+      </section>
     </div>
     <div class="np" id="np" hidden role="dialog" aria-modal="true" aria-labelledby="np_t">
       <div class="np-scroll">
@@ -636,7 +648,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
   const MOISL = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   const JOURS = ["lun.","mar.","mer.","jeu.","ven.","sam.","dim."];
-  const DCH = [{id:"today",l:"Aujourd'hui"},{id:"tomorrow",l:"Demain"},{id:"weekend",l:"Ce week-end"},{id:"week",l:"Cette semaine"},{id:"month",l:"Ce mois"},{id:"none",l:"Aucune"}];
+  const DCH = [{id:"none",l:"Aucune"},{id:"precise",l:"Date précise"},{id:"today",l:"Aujourd'hui"},{id:"tomorrow",l:"Demain"},{id:"weekend",l:"Ce week-end"},{id:"week",l:"Cette semaine"},{id:"month",l:"Ce mois"}];
 
   // ---------- Outils ----------
   const $ = s => document.querySelector(s);
@@ -1221,37 +1233,46 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 
   // ---------- Fiche ----------
   const pillsH = (arr, kind) => arr.map(o=>`<button type="button" class="pill" data-v="${o.id}" aria-pressed="false">${kind==="rw"?coinH(o.id):kind==="dif"?cransH(o.id):kind==="cat"?`<span class="dot" style="background:${o.c}"></span>`:""}${esc(o.l)}</button>`).join("");
-  $("#p_rw").innerHTML = pillsH(REW,"rw"); $("#p_dif").innerHTML = pillsH(DIF,"dif");
+  $("#p_rw").innerHTML = pillsH(REW.filter(o=>o.id),"rw"); $("#p_dif").innerHTML = pillsH(DIF.filter(o=>o.id),"dif");
   $("#p_st").innerHTML = pillsH(STAT,"st"); $("#p_cat").innerHTML = pillsH(CATS,"cat");
   $("#p_date").innerHTML = pillsH(DCH,"date");
   const setPill = (id,v) => document.querySelectorAll(`#${id} .pill`).forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
   const getPill = id => { const b = document.querySelector(`#${id} .pill[aria-pressed="true"]`); return b ? b.dataset.v : ""; };
   const dateFor = k => { const t=new Date(); if(k==="today") return ymd(t); if(k==="tomorrow") return ymd(addDays(t,1)); if(k==="weekend"){ const g=t.getDay(); return ymd(g===6||g===0 ? t : addDays(t,6-g)); } if(k==="week"){ const g=t.getDay(); return ymd(addDays(t, g===0 ? 0 : 7-g)); } if(k==="month") return ymd(new Date(t.getFullYear(), t.getMonth()+1, 0)); return ""; };
-  function syncDateChips(){ const v = $("#e_d").value; const hit = DCH.find(o=>o.id!=="none" && dateFor(o.id)===v); setPill("p_date", hit ? hit.id : (v ? "" : "none")); }
+  let datePrecise = false;
+  function syncDateChips(){
+    const v = $("#e_d").value, hit = DCH.find(o=>!["none","precise"].includes(o.id) && dateFor(o.id)===v);
+    if(!datePrecise && v && !hit) datePrecise = true;
+    setPill("p_date", datePrecise ? "precise" : hit ? hit.id : "none");
+    $("#e_d").hidden = !datePrecise;
+  }
   function sheetRw(){
     const r = metalOf(getPill("p_rw")), f = $("#editForm");
     f.classList.remove("rw-cuivre","rw-argent","rw-or"); if(r) f.classList.add("rw-"+r);
-    $("#b_rw").innerHTML = r ? `<span class="coin ${r}"></span><span class="lab">${{cuivre:"Cuivre", argent:"Argent", or:"Or"}[r]}</span>` : `<span class="nocoin"></span><span class="lab">Récompense</span>`;
-    $("#b_rw").setAttribute("aria-label", "Récompense : "+(r ? lbl(REW,r) : "aucune"));
     const st = getPill("p_st") || "backlog", sb = $("#b_st"); sb.dataset.v = st; sb.textContent = lbl(STAT, st); sb.setAttribute("aria-label", "Statut : "+lbl(STAT, st));
   }
   function updGain(){
     sheetRw();
     if(!editing) return;
+    if(!getPill("p_rw") || !getPill("p_dif")){ $("#e_gain").innerHTML = ""; return; }
     const g = gainOf({recompense:getPill("p_rw"), difficulte:getPill("p_dif")});
     const was = stOf(editing.it)==="termine" && !editing.isNew;
     $("#e_gain").innerHTML = `<span class="coin or"></span>${was ? "A rapporté" : "Rapportera"} <b>${plural(g)}</b>${was ? "" : " une fois accomplie"}`;
   }
-  ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); if(id==="p_rw"||id==="p_st") closePops(true); }));
+  ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); if(id==="p_st") closePops(true); if(id==="p_rw"||id==="p_dif") clearMissing(); }));
+  function clearMissing(){ ["w_rw","w_dif"].forEach(w=>{ if(getPill(w==="w_rw"?"p_rw":"p_dif")) $("#"+w).classList.remove("missing"); }); if(getPill("p_rw") && getPill("p_dif")) $("#e_err").hidden = true; }
   // Menus du statut et de la récompense (en haut de la fiche)
   function closePops(focus){ document.querySelectorAll(".pop").forEach(p=>{ if(p.hidden) return; p.hidden = true; const b = p.previousElementSibling; b.setAttribute("aria-expanded","false"); if(focus) b.focus(); }); }
-  [["b_st","pop_st"],["b_rw","pop_rw"]].forEach(([b,p])=>$("#"+b).addEventListener("click", e=>{
+  [["b_st","pop_st"]].forEach(([b,p])=>$("#"+b).addEventListener("click", e=>{
     e.stopPropagation(); const pop = $("#"+p), open = pop.hidden; closePops(); if(!open) return;
     pop.hidden = false; $("#"+b).setAttribute("aria-expanded","true");
     const on = pop.querySelector('.pill[aria-pressed="true"]') || pop.querySelector(".pill"); if(on) on.focus();
   }));
   document.addEventListener("click", e=>{ if(!e.target.closest(".dd")) closePops(); });
-  $("#p_date").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; $("#e_d").value = dateFor(b.dataset.v); syncDateChips(); });
+  $("#p_date").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return;
+    const k = b.dataset.v, d = $("#e_d");
+    if(k==="precise"){ datePrecise = true; if(!d.value) d.value = today(); syncDateChips(); d.focus(); try{ d.showPicker(); }catch(err){} return; }
+    datePrecise = false; d.value = dateFor(k); syncDateChips(); });
   $("#e_d").addEventListener("input", syncDateChips);
   $("#e_d").addEventListener("change", syncDateChips);
 
@@ -1300,7 +1321,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#e_ok").textContent = isNew ? "Épingler" : "Enregistrer";
     $("#e_t").value = it.titre||"";
     setPill("p_rw", it.recompense||""); setPill("p_dif", it.difficulte||""); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id);
-    $("#e_d").value = it.echeance||""; syncDateChips();
+    $("#e_d").value = it.echeance||""; datePrecise = false; syncDateChips();
+    $("#w_rw").classList.remove("missing"); $("#w_dif").classList.remove("missing"); $("#e_err").hidden = true;
     draft = {}; FKEYS.forEach(k=>{ draft[k] = it[k]||""; }); renderFields(catOf(it.cat).id);
     $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
     $("#e_date").textContent = isNew ? "" : (it.cree ? "Créée le "+fmt(it.cree) : "") + (it.fini ? ` · ${stOf(it)==="termine"?"accomplie":"abandonnée"} le ${fmt(it.fini)}` : "");
@@ -1321,6 +1343,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     e.preventDefault(); if(!editing) return;
     const {it, isNew} = editing;
     const t = $("#e_t").value.trim(); if(!t){ $("#e_t").focus(); $("#e_t").placeholder = "Donne un titre à ta chronique"; return; }
+    const miss = [["p_rw","w_rw","la récompense"],["p_dif","w_dif","la difficulté"]].filter(([p])=>!getPill(p));
+    if(miss.length){
+      miss.forEach(([,w])=>{ const el=$("#"+w); el.classList.remove("missing"); void el.offsetWidth; el.classList.add("missing"); });
+      const er = $("#e_err"); er.textContent = "Choisis " + miss.map(m=>m[2]).join(" et ") + " pour enregistrer."; er.hidden = false;
+      $("#"+miss[0][1]).scrollIntoView({block:"center", behavior: motion() ? "smooth" : "auto"}); return;
+    }
     const st = getPill("p_st") || "backlog";
     readFields(); const cat = getPill("p_cat")||DEF_CAT, fields = {};
     (CF[cat]||[]).forEach(n=>{ const k=FL[n].k; fields[k] = FL[n].url ? normUrl(draft[k]) : (draft[k]||"").trim(); });
