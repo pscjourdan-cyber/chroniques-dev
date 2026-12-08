@@ -403,12 +403,11 @@ textarea.fi{min-height:84px;resize:vertical}
 #login button{font:700 1rem Alegreya,Georgia,serif;padding:12px 22px;border-radius:10px;border:1px solid #e6b94d;background:#e6b94d;color:#2a1306;cursor:pointer}
 #login .err{color:#ff9d8a;font-size:.9rem;min-height:1.2em}
 .foot{display:flex;gap:14px;justify-content:center;align-items:center;margin:22px 0 10px;font:.85rem Alegreya,Georgia,serif;color:#a98f66}
-.qup{--m1:#f0c35a}
-.q-scroll{width:min(92vw,500px);display:flex;flex-direction:column;filter:drop-shadow(0 12px 20px rgba(0,0,0,.6))}
-.q-paper{position:relative;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#fbf1d6,#ecd9a8 70%,#dcc28a);color:var(--ink);padding:22px 26px 18px;margin:-4px 0;box-shadow:inset 0 0 22px rgba(120,80,30,.4);text-align:center}
-.q-mark{display:block;font-size:46px;line-height:.8;color:var(--wax);font-family:Georgia,serif}
-.q-paper q{display:block;quotes:none;font-style:italic;font-size:clamp(19px,5vw,24px);line-height:1.4;margin-top:6px}
-.q-paper cite{display:block;margin-top:12px;font-style:normal;font-family:var(--fd);font-size:14px;letter-spacing:.06em;color:var(--soft)}
+.qup{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,2,.88);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.q-box{margin:0;max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.q-box blockquote{margin:0;font-style:italic;font-size:clamp(21px,5.6vw,28px);line-height:1.45;color:#f8ecd0;text-shadow:0 2px 6px #000;overflow-wrap:anywhere}
+.q-box figcaption{margin-top:14px;font-family:var(--fd);font-size:14px;letter-spacing:.08em;color:#c9a96a}
+.q-box .rk-go{--m1:#f0c35a}
 .qmodal{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,6,3,.7)}
 .qmodal[hidden]{display:none}
 .qbox{width:min(100%,520px);background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #000}
@@ -748,7 +747,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     document.querySelectorAll(".tab").forEach(b=>{ b.setAttribute("aria-selected", b.dataset.tab===tab); const n=b.querySelector(".n"); n.textContent = nb(b.dataset.tab); bump(n, "t"+b.dataset.tab, n.textContent); });
     const tot = purseTotal(), rk = rankIdx(tot), cur = RANKS[rk], nxt = RANKS[rk+1];
     if(purseFly) prev.purse = tot; else { $("#purseN").textContent = tot; bump($("#purseN"), "purse", tot); }
-    if(ready && "rank" in prev && rk > prev.rank && Date.now()-lastAct < 5000){ const lvl = rk; setTimeout(()=>queueOv(d=>rankUp(lvl, d)), purseFly ? 1100 : 250); }
+    if(ready && "rank" in prev && rk > prev.rank && Date.now()-lastAct < 5000){ const lvl = rk; if(quoteDue) pendingRank = lvl; else setTimeout(()=>queueOv(d=>rankUp(lvl, d)), purseFly ? 1100 : 250); }
     $("#rankName").textContent = cur[1]; bump($("#rankName"), "rank", rk);
     $("#xpBar").style.width = nxt ? Math.round((tot-cur[0])/(nxt[0]-cur[0])*100)+"%" : "100%";
     $("#xpTxt").textContent = nxt ? `${tot} / ${nxt[0]} pièces` : `${tot} pièces · rang suprême`;
@@ -1076,33 +1075,27 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     catch(err){ $("#qm_msg").textContent = "Import impossible : "+((err&&err.message)||err); } });
   $("#qm_clear").addEventListener("click", async e=>{ const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer l'effacement"; setTimeout(()=>{ delete b.dataset.c; b.textContent = "Tout effacer"; }, 4000); return; }
     delete b.dataset.c; b.textContent = "Tout effacer"; await saveQuotes([]); qmCount(); $("#qm_msg").textContent = "Citations effacées."; });
+  // Ordre : la citation d'abord, puis l'éventuelle montée en rang
+  let quoteDue = false, pendingRank = null;
+  function flushRank(){ quoteDue = false; if(pendingRank!==null){ const lvl = pendingRank; pendingRank = null; queueOv(d=>rankUp(lvl, d)); } }
+  function quoteAfter(ms){ quoteDue = true; setTimeout(showQuote, ms); }
   function showQuote(){
-    const pool = quotes; if(!pool.length) return;
+    const pool = quotes; if(!pool.length) return flushRank();
     let line = pool[Math.floor(Math.random()*pool.length)];
     if(line===lastQ && pool.length>1) line = pool[(pool.indexOf(line)+1)%pool.length];
     lastQ = line;
-    queueOv(done => quoteScreen(line, "François Pérusse", done));
+    queueOv(done => quoteScreen(line, "François Pérusse", done)); flushRank();
   }
   function quoteScreen(text, author, done){
-    const b = document.createElement("div"); b.className = "rankup qup"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
-    b.innerHTML = `<div class="rk-stage"><div class="rk-rays"></div><div class="q-scroll"><div class="np-rod"></div><div class="q-paper"><span class="q-mark" aria-hidden="true">❝</span><q>${esc(text)}</q><cite>— ${esc(author)}</cite></div><div class="np-rod"></div></div><button type="button" class="btn rk-go">Continuer ⚔</button></div>`;
+    const b = document.createElement("div"); b.className = "qup"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
+    b.innerHTML = `<figure class="q-box"><blockquote>${esc(text)}</blockquote><figcaption>— ${esc(author)}</figcaption><button type="button" class="btn rk-go">Continuer ⚔</button></figure>`;
     document.body.appendChild(b);
     const mo = motion(); let gone = false;
-    const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = end; else end(); };
+    const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{opacity:1},{opacity:0}], {duration:300, fill:"forwards"}).onfinish = end; else end(); };
     const go = b.querySelector(".rk-go"); go.addEventListener("click", bye); setTimeout(()=>go.focus({preventScroll:true}), 50);
     if(!mo) return;
-    b.animate([{opacity:0},{opacity:1}], {duration:300});
-    b.querySelector(".rk-rays").animate([{opacity:0},{opacity:1}], {duration:800, easing:"ease-out"});
-    const paper = b.querySelector(".q-paper"), h = paper.offsetHeight;
-    b.querySelectorAll(".np-rod").forEach(r=>r.classList.add("spin"));
-    b.querySelector(".q-scroll").animate([{transform:"scale(.4)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.6},{transform:"none"}], {duration:450, delay:100, easing:"ease-out", fill:"backwards"});
-    paper.animate([{height:"0px",paddingTop:"0px",paddingBottom:"0px"},{height:h+"px"}], {duration:700, delay:450, easing:"cubic-bezier(.25,.8,.3,1)", fill:"backwards"}).finished.then(()=>b.querySelectorAll(".np-rod").forEach(r=>r.classList.remove("spin"))).catch(()=>{});
-    [...paper.children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}], {duration:400, delay:950+i*180, fill:"backwards"}));
-    go.animate([{opacity:0},{opacity:1}], {duration:400, delay:1500, fill:"backwards"});
-    setTimeout(()=>{ if(gone) return; const cx = innerWidth/2, cy = innerHeight*.42;
-      for(let i=0;i<18;i++){ const sp = document.createElement("i"); b.appendChild(sp); const a = Math.random()*Math.PI*2, r = 120+Math.random()*160;
-        sp.style.left = cx+"px"; sp.style.top = cy+"px";
-        sp.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*r}px,${Math.sin(a)*r+60}px)`,opacity:0}], {duration:1300+Math.random()*500, easing:"cubic-bezier(.2,.7,.4,1)", fill:"forwards"}).onfinish = () => sp.remove(); } }, 1100);
+    b.animate([{opacity:0},{opacity:1}], {duration:350});
+    [...b.querySelector(".q-box").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}], {duration:450, delay:200+i*250, easing:"ease-out", fill:"backwards"}));
   }
   const centerRect = () => ({left:innerWidth/2, top:innerHeight/2, width:0, height:0});
   const rankMsg = r0 => { const r1 = rankIdx(purseTotal()); return r1>r0 ? ` · Nouveau rang : ${RANKS[r1][1]} !` : ""; };
@@ -1156,8 +1149,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       } finally { hold--; }
     }
     busy.delete(id);
+    if(to==="termine") quoteAfter(1100);
     save(out);
-    if(to==="termine") setTimeout(showQuote, 1500);
     toast(to==="termine" ? `« ${it.titre} » accomplie · +${plural(g)}${rankMsg(r0)}` : moveMsg(it,to), it);
   }
 
@@ -1278,8 +1271,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out)), 380); }
     else if(st==="encours" && (isNew || stOf(it)!=="encours")) gallop(null);
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" ? out.id : null; }
+    if(accomplished) quoteAfter(1900);
     save(out);
-    if(accomplished) setTimeout(showQuote, 2400);
     if(accomplished) toast(`« ${out.titre} » accomplie · +${plural(gainOf(out))}${rankMsg(r0)}`, isNew ? null : it);
     else if(!isNew && stOf(it)!==st) toast(moveMsg(out, st), it);
   });
