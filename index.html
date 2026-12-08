@@ -1531,13 +1531,22 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const box = document.createElement("div"); box.className = "hammer";
     // repère : la pointe du clou en (40,70) dans la boîte
     box.style.left = (cx-40)+"px"; box.style.top = (base-70)+"px";
-    box.innerHTML = `<svg viewBox="0 0 120 90" width="120" height="90" overflow="visible"><defs><radialGradient id="nh" cx=".35" cy=".3"><stop offset="0" stop-color="#d8d2c6"/><stop offset=".55" stop-color="#6b635a"/><stop offset="1" stop-color="#2a241e"/></radialGradient><linearGradient id="hs" x1="0" x2="1"><stop offset="0" stop-color="#8d8a85"/><stop offset=".5" stop-color="#d9d6cf"/><stop offset="1" stop-color="#6d6a65"/></linearGradient></defs>
+    box.innerHTML = `<svg viewBox="0 0 120 90" width="120" height="90" overflow="visible"><defs><radialGradient id="nh" cx=".35" cy=".3"><stop offset="0" stop-color="#d8d2c6"/><stop offset=".55" stop-color="#6b635a"/><stop offset="1" stop-color="#2a241e"/></radialGradient><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0a96a"/><stop offset=".35" stop-color="#b57a40"/><stop offset="1" stop-color="#6b4220"/></linearGradient><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a3b2a"/><stop offset=".4" stop-color="#5e2216"/><stop offset="1" stop-color="#2e0f08"/></linearGradient><linearGradient id="hm" x1="0" x2="1"><stop offset="0" stop-color="#3a3936"/><stop offset=".3" stop-color="#c9c6c0"/><stop offset=".55" stop-color="#8b8984"/><stop offset="1" stop-color="#2f2e2b"/></linearGradient><linearGradient id="hc" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9c9a95"/><stop offset="1" stop-color="#3b3a37"/></linearGradient><radialGradient id="ht" cx=".4" cy=".4"><stop offset="0" stop-color="#e6e3dc"/><stop offset="1" stop-color="#77756f"/></radialGradient><linearGradient id="hs" x1="0" x2="1"><stop offset="0" stop-color="#8d8a85"/><stop offset=".5" stop-color="#d9d6cf"/><stop offset="1" stop-color="#6d6a65"/></linearGradient></defs>
       <ellipse class="hole" cx="40" cy="70" rx="5" ry="1.6" fill="rgba(40,25,10,.35)"/>
       <g class="nl"><rect class="shaft" x="38.6" y="54" width="2.8" height="16" fill="url(#hs)" stroke="#3a342d" stroke-width=".6"/><ellipse class="head" cx="40" cy="54" rx="5.2" ry="2.2" fill="url(#nh)" stroke="#2a241e" stroke-width=".6"/></g>
-      <g class="hm"><rect x="-1" y="-6.5" width="74" height="5" rx="2.2" fill="#9a6a38" stroke="#2a1d12" stroke-width="1"/><path d="M6 -5 h60" stroke="#c48a4e" stroke-width="1" stroke-linecap="round"/><rect x="62" y="-7.5" width="12" height="7" rx="2" fill="#6e4320" stroke="#2a1d12" stroke-width="1"/>
-        <path d="M-9 -13 h17 v13 h-17z" fill="#5b5a58" stroke="#1e1c1a" stroke-width="1.1" stroke-linejoin="round"/><path d="M-9 -13 h17 v3 h-17z" fill="#8c8a86"/><path d="M-11 -1.5 h21 v1.5 h-21z" fill="#3c3a37"/></g></svg>`;
+      <ellipse class="hsh" cx="44" cy="70.5" rx="9" ry="2" fill="rgba(30,18,8,.35)" opacity="0"/>
+      <g class="hm">
+        <rect x="5" y="-8.6" width="50" height="5.2" rx="2.6" fill="url(#hw)" stroke="#3a2410" stroke-width=".7"/>
+        <rect x="44" y="-9.2" width="13" height="6.4" rx="3" fill="url(#hg)" stroke="#1e1208" stroke-width=".7"/><path d="M46.5 -9 v6 M49.5 -9 v6 M52.5 -9 v6" stroke="rgba(0,0,0,.35)" stroke-width=".7"/>
+        <ellipse cx="57" cy="-6" rx="1.2" ry="3.2" fill="#4a2e14" stroke="#1e1208" stroke-width=".5"/>
+        <path d="M-5.5 -13.6 h11 v11 h-11z" fill="url(#hm)" stroke="#1a1917" stroke-width=".7"/>
+        <path d="M5.5 -12.6 q6 -.6 9.5 -5.4 q-1.2 4.8 -9.5 8.4z" fill="url(#hc)" stroke="#1a1917" stroke-width=".6"/>
+        <ellipse cx="0" cy="-13.6" rx="5.5" ry="1.7" fill="url(#ht)" stroke="#1a1917" stroke-width=".6"/>
+        <path d="M-6.6 -2.6 h13.2 l-.4 2.6 h-12.4z" fill="url(#hm)" stroke="#1a1917" stroke-width=".7"/>
+        <ellipse cx="0" cy="-.1" rx="6.2" ry="1.2" fill="#9d9a94" stroke="#1a1917" stroke-width=".5"/>
+        <path d="M-3.8 -12.2 v9" stroke="rgba(255,255,255,.55)" stroke-width="1.1" stroke-linecap="round"/></g></svg>`;
     document.body.appendChild(box);
-    const hm = box.querySelector(".hm"), shaft = box.querySelector(".shaft"), head = box.querySelector(".head"), row = wrap.querySelector(".row");
+    const hsh = box.querySelector(".hsh"), hm = box.querySelector(".hm"), shaft = box.querySelector(".shaft"), head = box.querySelector(".head"), row = wrap.querySelector(".row");
     const LEN = [16, 9, 3.5, 0], HIT = [260, 560, 880], D = 1150, t0 = performance.now();
     let k = 0, len = LEN[0];
     const setNail = L => { shaft.setAttribute("y", (70-L).toFixed(2)); shaft.setAttribute("height", L.toFixed(2)); head.setAttribute("cy", (70-L-.4).toFixed(2)); };
@@ -1553,7 +1562,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         sparks(cx, base-len-2, k===HIT.length?7:3, k===HIT.length?34:20);
         if(k===HIT.length){ (document.querySelector(`.rowwrap[data-id="${CSS.escape(wrap.dataset.id)}"]`)||wrap).classList.add("nailed"); box.querySelector(".nl").style.opacity = 0; } }
       const y = 70-len-2.2, a = ang(t);
-      hm.setAttribute("transform", `translate(40 ${y.toFixed(2)}) rotate(${a.toFixed(2)} 70 -4)`);
+      hm.setAttribute("transform", `translate(40 ${y.toFixed(2)}) rotate(${a.toFixed(2)} 56 -6)`);
+      const near = Math.max(0, 1-a/60); hsh.setAttribute("opacity", (near*.9).toFixed(2)); hsh.setAttribute("rx", (4+6*near).toFixed(2)); hsh.setAttribute("cx", (40+10*(1-near)).toFixed(2));
       if(t > HIT[2]+60) box.style.opacity = Math.max(0, 1-(t-HIT[2]-60)/200).toFixed(2);
       if(t < D) requestAnimationFrame(step); else box.remove(); };
     requestAnimationFrame(step);
