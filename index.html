@@ -403,6 +403,12 @@ textarea.fi{min-height:84px;resize:vertical}
 #login button{font:700 1rem Alegreya,Georgia,serif;padding:12px 22px;border-radius:10px;border:1px solid #e6b94d;background:#e6b94d;color:#2a1306;cursor:pointer}
 #login .err{color:#ff9d8a;font-size:.9rem;min-height:1.2em}
 .foot{display:flex;gap:14px;justify-content:center;align-items:center;margin:22px 0 10px;font:.85rem Alegreya,Georgia,serif;color:#a98f66}
+.quote{position:fixed;left:50%;bottom:86px;z-index:21;width:min(92vw,480px);transform:translateX(-50%);cursor:pointer;background:radial-gradient(ellipse at 30% 20%,#fbf1d6,#ecd9a8 70%,#dcc28a);color:var(--ink);border-radius:8px;padding:12px 16px 10px 46px;box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 0 14px rgba(120,80,30,.3);border:1px solid #b9a274}
+.quote[hidden]{display:none}
+@media(max-width:600px){.quote{bottom:104px}}
+.quote::before{content:"❝";position:absolute;left:12px;top:4px;font-size:34px;color:var(--wax);font-family:Georgia,serif}
+.quote q{display:block;font-style:italic;font-size:16px;line-height:1.35;quotes:none}
+.quote cite{display:block;text-align:right;margin-top:4px;font-size:13px;font-style:normal;font-family:var(--fd);color:var(--soft)}
 .foot button{background:none;border:0;color:#c9a96a;text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -991,6 +997,72 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       } }, at);
     burst(400, st.conf[0]); burst(2300, st.conf[1]); if(rk>=5) burst(3300, 50);
   }
+  // ---------- Citations du barde, affichées à chaque chronique accomplie ----------
+  const BARDE = [
+    "Une quête de faite, c'est une de moins à faire. Les maths, c'est beau.",
+    "J'avais un plan. Le plan m'a abandonné, mais j'ai fini quand même.",
+    "Le courage, c'est de commencer. Le génie, c'est de finir avant le souper.",
+    "Même le dragon trouvait que ça traînait.",
+    "On dit que la patience est une vertu. La procrastination aussi, mais moins.",
+    "Bravo ! Le tavernier offre la tournée. Enfin, il y pense.",
+    "Ton cheval est fier de toi. Il ne le montre pas, c'est un cheval.",
+    "Le barde composera une chanson. Courte. Il a d'autres quêtes.",
+    "Tu as vaincu la tâche. Elle n'avait aucune chance, elle était sur une liste.",
+    "Quête terminée. Ta bourse sonne, ton dos craque.",
+    "Ce n'est pas la taille de la quête qui compte, c'est le nombre de pièces.",
+    "La légende raconte que tu as réussi. La légende a raison, pour une fois.",
+    "L'aubergiste a noté ton nom. Au crayon, quand même.",
+    "Mission accomplie. Le dragon de la paperasse rentre chez sa mère.",
+    "Tu as fait ça comme un chevalier. Un chevalier pressé, mais un chevalier.",
+    "Même ton armure est impressionnée, et pourtant elle en a vu d'autres.",
+    "Encore une ! À ce rythme, le parchemin va manquer d'encre.",
+    "Le plus dur, c'était de commencer. Le plus facile, c'est de s'en vanter.",
+    "Les trompettes sont en retard. Fais semblant de les entendre.",
+    "Ta liste vient de perdre un membre. Repose en paix, petite tâche.",
+    "On ne sait pas comment tu as fait. Toi non plus. C'est ça, la magie.",
+    "Le sage dit : « Fini, c'est fini. » Le sage n'est pas très bavard.",
+    "Quelque part, un troubadour vient d'avoir une idée de couplet.",
+    "Tu mérites une pause. Une petite. Le tableau te regarde.",
+    "La taverne applaudit. Sauf le gars du fond, il dort.",
+    "Le destin avait prévu autre chose. Le destin s'est fait doubler.",
+    "Réussite critique ! Lance un dé pour fêter, n'importe lequel.",
+    "Les anciens parleront de ce jour. Remarque, les anciens parlent de tout.",
+    "Tu viens de rendre fier un ancêtre, choisi au hasard.",
+    "La quête est finie, mais l'histoire continue. Surtout la vaisselle.",
+    "Même le corbeau du donjon a hoché la tête.",
+    "Accomplie ! Tu peux maintenant oublier pourquoi tu l'avais notée.",
+    "Victoire ! Le grand perdant, c'est le canapé.",
+    "Un petit pas pour toi, un grand pas pour ta liste.",
+    "L'épée est rangée, le bouclier aussi. Par contre, où sont les clés ?",
+    "Le chroniqueur a dû tailler une nouvelle plume.",
+    "Si la flemme était un monstre, tu viens de lui marcher sur la queue.",
+    "Ce qui est fait n'est plus à faire. Ce qui reste, on verra demain.",
+    "Ta bourse est plus lourde, ton cœur plus léger, tes chaussettes inchangées.",
+    "On grave ton nom sur la table de la taverne. Au couteau à beurre.",
+    "Les bardes se battent pour raconter ça. Enfin, ils se chamaillent.",
+    "Tu as tenu parole. La parole est soulagée.",
+    "Le roi a entendu parler de toi. Il a dit « qui ? », mais il a entendu.",
+    "Ta quête est accomplie. Ton chat, lui, n'a rien accompli. Comme d'habitude.",
+    "Héros du jour ! Demain, on verra, mais aujourd'hui, héros.",
+    "Le donjon est propre, le trésor est compté, le héros a faim.",
+    "Tu as accompli l'impossible. Bon, le faisable, mais avec panache.",
+    "Les gobelins du retard ont pris la fuite. Ils reviendront lundi.",
+    "Une chronique de plus au grand livre. Le livre commence à peser.",
+    "Le mage voulait t'aider. Trop tard, c'est fait. Il range sa baguette."
+  ];
+  let lastQ = "", quoteTimer = null;
+  function showQuote(){
+    const pool = BARDE; let line = pool[Math.floor(Math.random()*pool.length)];
+    if(line===lastQ && pool.length>1) line = pool[(pool.indexOf(line)+1)%pool.length];
+    lastQ = line;
+    const q = {t:line, a:"Le barde de la taverne"};
+    let el = $("#quote");
+    if(!el){ el = document.createElement("div"); el.id = "quote"; el.className = "quote"; el.setAttribute("role","status"); document.body.appendChild(el); el.addEventListener("click", ()=>{ el.hidden = true; }); }
+    el.innerHTML = `<q>${esc(q.t)}</q>${q.a?`<cite>— ${esc(q.a)}</cite>`:""}`;
+    el.hidden = false;
+    if(motion()) el.animate([{opacity:0,transform:"translateX(-50%) translateY(14px) scaleY(.6)"},{opacity:1,transform:"translateX(-50%)"}], {duration:400, easing:"cubic-bezier(.2,.9,.3,1)"});
+    clearTimeout(quoteTimer); quoteTimer = setTimeout(()=>{ el.hidden = true; }, 8000);
+  }
   const centerRect = () => ({left:innerWidth/2, top:innerHeight/2, width:0, height:0});
   const rankMsg = r0 => { const r1 = rankIdx(purseTotal()); return r1>r0 ? ` · Nouveau rang : ${RANKS[r1][1]} !` : ""; };
   const plural = n => `${n} pièce${n>1?"s":""}`;
@@ -1044,6 +1116,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
     busy.delete(id);
     save(out);
+    if(to==="termine") setTimeout(showQuote, 400);
     toast(to==="termine" ? `« ${it.titre} » accomplie · +${plural(g)}${rankMsg(r0)}` : moveMsg(it,to), it);
   }
 
@@ -1165,6 +1238,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     else if(st==="encours" && (isNew || stOf(it)!=="encours")) gallop(null);
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" ? out.id : null; }
     save(out);
+    if(accomplished) setTimeout(showQuote, 1200);
     if(accomplished) toast(`« ${out.titre} » accomplie · +${plural(gainOf(out))}${rankMsg(r0)}`, isNew ? null : it);
     else if(!isNew && stOf(it)!==st) toast(moveMsg(out, st), it);
   });
