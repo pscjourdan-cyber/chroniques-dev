@@ -557,6 +557,71 @@ textarea.fi{min-height:84px;resize:vertical}
   .views button{padding:4px 10px}
   .sheet:not(.is-new) #e_close{display:none}
 }
+
+/* Lot 2 : son, animations */
+#searchBtn,.sortw{border-color:transparent!important}
+.foot{flex-wrap:wrap;gap:4px 14px;padding:0 10px}
+.foot>*{white-space:nowrap}
+@media(max-width:600px){.cnt-st{display:none}.count:empty{display:none}}
+.snd{cursor:pointer;width:34px;height:34px;border-radius:50%;border:1px solid #6b5036;background:rgba(0,0,0,.32);color:var(--gold);display:grid;place-items:center;flex:none;padding:0}
+.snd .x{display:none}
+.snd[aria-pressed="false"]{color:#9a8a6c}
+.snd[aria-pressed="false"] .w{display:none}
+.snd[aria-pressed="false"] .x{display:inline}
+html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
+@media(max-width:600px){.snd{width:32px;height:32px}}
+
+/* Lot 2 : citations */
+.qbox{max-height:calc(100dvh - 28px);overflow:auto}
+.qhead{display:flex;align-items:center;justify-content:space-between}
+.qtools{display:flex;gap:8px}.qtools .fi{flex:1;min-width:0}.qtools .btn{flex:none}
+.qlist{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.35)}
+.qlist:empty{display:none}
+.qit{display:block;width:100%;text-align:left;cursor:pointer;background:none;border:none;border-bottom:1px dashed #d9c79d;padding:8px 10px;color:var(--ink);font:inherit}
+.qit:last-child{border-bottom:none}
+.qit:hover,.qit:focus-visible{background:rgba(201,160,74,.18)}
+.qit q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic}
+.qit small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.qnone{padding:12px;text-align:center;color:var(--soft);font-size:14px}
+.qedit{display:flex;flex-direction:column;gap:6px;border:1px solid var(--brass);border-radius:8px;padding:10px;background:rgba(255,255,255,.4)}
+.qedit[hidden]{display:none}
+.qedit .fl{font-size:13px;font-weight:700;color:var(--soft)}
+.qedit .row2{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:520px){.qedit .row2{grid-template-columns:1fr 1fr}.qedit .row2>div:first-child{grid-column:1/-1}}
+.qmore summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.qmore[open]{display:flex;flex-direction:column;gap:8px}
+
+/* Lot 2 : fiche */
+.more{min-width:46px;padding:4px 10px;font-size:20px;line-height:1;font-weight:700}
+.pop.up{top:auto;bottom:calc(100% + 6px);left:0;right:auto;display:flex;flex-direction:column;gap:6px;min-width:170px}
+.pop.up[hidden]{display:none}
+.pop.up .del{text-align:left;padding:6px 4px}
+.next{font-weight:700;white-space:nowrap}
+.next[hidden],#e_more[hidden]{display:none}
+.next.go{border-color:#2f6aa3;color:#2f6aa3}.next.ok{border-color:#3d7a3a;color:#3d7a3a}
+.det{cursor:pointer;align-self:flex-start;background:none;border:1px dashed var(--soft);border-radius:999px;color:var(--ink);font:700 14px var(--fb);padding:4px 12px;min-height:34px}
+.det[hidden]{display:none}
+.det::after{content:" ▾"}.det[aria-expanded="true"]::after{content:" ▴"}
+.sheet.fold #catFields,.sheet.fold #e_link{display:none}
+#p_cat.end,#p_dif.end,#p_date.end,#p_rw.end{-webkit-mask-image:none!important;mask-image:none!important}
+@media(min-width:900px){
+  .sheet{max-width:880px}
+  .sh-body{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:start}
+  .sh-body>.sec:first-child{grid-row:span 2}
+  .sh-body>.sec+.sec{border-top:none;padding-top:0}
+  .sh-body>.sec:nth-child(3){border-top:1px dashed rgba(106,86,64,.45);padding-top:12px}
+}
+/* Lot 2 : calendrier */
+.ev.enc{background:#e3edf6;font-weight:700}
+.ev.enc::before{content:"▶ ";color:#2f6aa3;font-size:.85em}
+.month .dots{display:none}
+@media(max-width:520px){
+  .month .c .ev,.month .c .more{display:none}
+  .month .dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+  .month .dots i{width:8px;height:8px;border-radius:50%;background:var(--c-autre)}
+  .month .dots i.enc{box-shadow:0 0 0 2px #2f6aa3}
+  .month .dots i.late{box-shadow:0 0 0 2px var(--wax)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -579,6 +644,7 @@ textarea.fi{min-height:84px;resize:vertical}
       <span class="xp" aria-hidden="true"><i id="xpBar"></i></span>
       <span class="xpt" id="xpTxt"></span>
     </div>
+    <button type="button" class="snd" id="sndBtn" aria-pressed="true" aria-label="Sons" title="Sons"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <div class="purse" id="purse" title="Bourse : pièces gagnées en accomplissant des chroniques"><span class="coin or big"></span><b id="purseN">0</b></div>
   </div>
 </header>
@@ -636,6 +702,7 @@ textarea.fi{min-height:84px;resize:vertical}
       </section>
       <section class="sec">
         <div><span class="fl">Catégorie</span><div class="pills" id="p_cat"></div></div>
+        <button type="button" class="det" id="e_det" aria-expanded="false" aria-controls="catFields" hidden></button>
         <div class="row2" id="catFields"></div>
       <p class="meta" id="e_link"></p>
       <p class="meta" id="e_date"></p>
@@ -653,8 +720,8 @@ textarea.fi{min-height:84px;resize:vertical}
       </div>
     </div>
     <div class="sh-foot">
-      <button class="del" type="button" id="e_del">Supprimer</button>
-      <button class="ghost aband" type="button" id="e_ab">Abandonner</button>
+      <div class="dd" id="e_more"><button type="button" class="ghost more" id="b_more" aria-haspopup="true" aria-expanded="false" aria-controls="pop_more" aria-label="Autres actions">⋯</button><div class="pop up" id="pop_more" hidden><button class="ghost aband" type="button" id="e_ab">Abandonner</button><button class="del" type="button" id="e_del">Supprimer</button></div></div>
+      <button class="ghost next" type="button" id="e_next"></button>
       <span class="sp"></span>
       <button class="ghost" type="button" id="e_close">Annuler</button>
       <button class="btn" type="submit" id="e_ok">Enregistrer</button>
@@ -664,18 +731,27 @@ textarea.fi{min-height:84px;resize:vertical}
 </div>
 
 <div class="qmodal" id="qm" hidden role="dialog" aria-modal="true" aria-labelledby="qm_t"><div class="qbox">
-  <h3 id="qm_t">Citations</h3>
+  <div class="qhead"><h3 id="qm_t">Citations</h3><button type="button" class="x" id="qm_x" aria-label="Fermer">×</button></div>
   <p class="qhelp" id="qm_n"></p>
-  <p class="qhelp">Importe ton fichier : un .xlsx (la colonne dont l'en-tête contient « Citation », dans tous les onglets, et si présente la colonne « Auteur » ou « Film ») ou un .txt (une citation par ligne). Choisis d'ajouter ces citations à ta liste ou de la remplacer. Les citations restent dans tes données privées et ne sont jamais publiées.</p>
-  <fieldset class="qmode" id="qm_mode"><legend>À l'import</legend>
-    <label><input type="radio" name="qm_mode" value="add" checked><span>Ajouter aux citations existantes</span></label>
-    <label><input type="radio" name="qm_mode" value="replace"><span>Remplacer les citations existantes</span></label>
-  </fieldset>
-  <input type="file" id="qm_file" accept=".xlsx,.txt" hidden>
+  <div class="qtools"><input type="search" class="fi" id="qm_q" placeholder="Chercher une citation, un auteur…" aria-label="Chercher une citation"><button type="button" class="btn" id="qm_new">Ajouter</button></div>
+  <div class="qlist" id="qm_list" role="list"></div>
+  <form class="qedit" id="qm_edit" hidden autocomplete="off">
+    <label class="fl" for="qe_t">Citation</label><textarea class="fi" id="qe_t" rows="3" required></textarea>
+    <div class="row2"><div><label class="fl" for="qe_a">Auteur ou film</label><input class="fi" id="qe_a" placeholder="vide = François Pérusse"></div><div><label class="fl" for="qe_o">Œuvre</label><input class="fi" id="qe_o"></div><div><label class="fl" for="qe_p">Personnage</label><input class="fi" id="qe_p"></div></div>
+    <div class="qfoot"><button type="button" class="del" id="qe_del">Supprimer</button><span class="sp"></span><button type="button" class="ghost" id="qe_x">Annuler</button><button type="submit" class="btn" id="qe_ok">Enregistrer</button></div>
+  </form>
+  <details class="qmore"><summary>Importer, exporter</summary>
+    <p class="qhelp">Importe un .xlsx (colonne « Citation », et si présentes « Auteur » ou « Film », « Œuvre », « Personnage ») ou un .txt (une citation par ligne). L'export .xlsx se réimporte tel quel. Tes citations restent dans tes données privées.</p>
+    <fieldset class="qmode" id="qm_mode"><legend>À l'import</legend>
+      <label><input type="radio" name="qm_mode" value="add" checked><span>Ajouter aux citations existantes</span></label>
+      <label><input type="radio" name="qm_mode" value="replace"><span>Remplacer les citations existantes</span></label>
+    </fieldset>
+    <input type="file" id="qm_file" accept=".xlsx,.txt" hidden>
+    <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Tout effacer</button><span class="sp"></span><button type="button" class="ghost" id="qm_exp">Exporter (.xlsx)</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
+  </details>
   <p class="qhelp" id="qm_msg" role="status"></p>
-  <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Tout effacer</button><span class="sp"></span><button type="button" class="ghost" id="qm_x">Fermer</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
 </div></div>
-<footer class="foot"><button type="button" id="btnQuotes">Citations</button><span id="who"></span><button type="button" id="btnOut" hidden>Se déconnecter</button><a class="credit" href="https://pngtree.com" target="_blank" rel="noopener">Fond : Pngtree</a></footer>
+<footer class="foot"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><span id="who"></span><button type="button" id="btnOut" hidden>Se déconnecter</button><a class="credit" href="https://pngtree.com" target="_blank" rel="noopener">Fond : Pngtree</a></footer>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -773,7 +849,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const daysTo = s => { const d=parse(s); return d ? Math.round((d-parse(today()))/86400000) : null; };
   const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const wait = ms => new Promise(r=>setTimeout(r,ms));
-  const motion = () => !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const pref = (k, d) => { try { const v = localStorage.getItem(k); return v===null ? d : v==="1"; } catch(e){ return d; } };
+  let animOn = pref("pq-anim", true), soundOn = pref("pq-sound", false);
+  const motion = () => animOn && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const stOf = i => STAT.some(s=>s.id===i.statut) ? i.statut : (OLD_STAT[i.statut] || "backlog");
   const isOpen = i => !CLOSED.includes(stOf(i));
   const isLate = i => i.echeance && isOpen(i) && i.echeance < today();
@@ -903,7 +981,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function render(){
     if(hold) return;
     const nb = s => items.filter(i=>stOf(i)===s).length, late = items.filter(isLate).length;
-    $("#count").innerHTML = `${nb("backlog")} à l'affiche · ${nb("encours")} en route` + (late?` · <span class="late">${late} en retard</span>`:"");
+    $("#count").innerHTML = `<span class="cnt-st">${nb("backlog")} à l'affiche · ${nb("encours")} en route</span>` + (late?`<span class="cnt-st"> · </span><span class="late">${late} en retard</span>`:"");
     document.querySelectorAll(".tab").forEach(b=>{ b.setAttribute("aria-selected", b.dataset.tab===tab); const n=b.querySelector(".n"); n.textContent = nb(b.dataset.tab); bump(n, "t"+b.dataset.tab, n.textContent); });
     const tot = purseTotal(), rk = rankIdx(tot), cur = RANKS[rk], nxt = RANKS[rk+1];
     if(purseFly) prev.purse = tot; else { $("#purseN").textContent = tot; bump($("#purseN"), "purse", tot); }
@@ -973,7 +1051,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       <span class="c-w">${dateCell(i)}</span>
       <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${ACT_IC[n.to] ? ACT_IC[n.to]+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div></div>`;
   }
-  const ev = i => `<button type="button" class="ev ${isLate(i)?"late":""}" data-id="${esc(i.id)}" style="border-left-color:${catOf(i.cat).c}" title="${esc(i.titre)}">${esc(i.titre)}</button>`;
+  const ev = i => `<button type="button" class="ev ${isLate(i)?"late":""}${stOf(i)==="encours"?" enc":""}" data-id="${esc(i.id)}" style="border-left-color:${catOf(i.cat).c}" title="${esc(i.titre)}">${esc(i.titre)}</button>`;
   function byDay(list){ const m={}; list.filter(i=>i.echeance).sort(base).forEach(i=>{(m[i.echeance]=m[i.echeance]||[]).push(i)}); return m; }
   const calItems = () => items.filter(isOpen).filter(matchF);
   function lateBlock(list){
@@ -983,7 +1061,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const nav = label => `<div class="calnav"><button type="button" class="nb" data-nav="-1" aria-label="Précédent">‹</button><h2>${esc(label)}</h2><button type="button" class="nb txt" data-nav="0">Aujourd'hui</button><button type="button" class="nb" data-nav="1" aria-label="Suivant">›</button></div>`;
   function noDate(list){
     const n = list.filter(i=>!i.echeance).length;
-    return `<p class="hint">Chroniques à l'affiche et en route. Touche un jour pour y créer une chronique.${n?` ${n} chronique${n>1?"s":""} sans date ${n>1?"restent":"reste"} dans la vue Liste.`:""}</p>`;
+    return `<p class="hint">Chroniques à l'affiche et en route (▶ = en route). Touche un jour vide pour y créer une chronique.${n?` ${n} chronique${n>1?"s":""} sans date ${n>1?"restent":"reste"} dans la vue Liste.`:""}</p>`;
   }
   function renderWeek(el){
     el.className = "paper";
@@ -1007,7 +1085,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const d = addDays(start,k);
       if(k>=35 && d.getMonth()!==first.getMonth()) break;
       const key = ymd(d), evs = m[key]||[];
-      html += `<div class="c ${d.getMonth()!==first.getMonth()?"out":""} ${key===t?"today":""}" data-day="${key}"><div class="n">${d.getDate()}</div>${evs.slice(0,3).map(ev).join("")}${evs.length>3?`<div class="more">+${evs.length-3}</div>`:""}</div>`;
+      html += `<div class="c ${d.getMonth()!==first.getMonth()?"out":""} ${key===t?"today":""}" data-day="${key}"><div class="n">${d.getDate()}</div>${evs.slice(0,3).map(ev).join("")}${evs.length>3?`<div class="more">+${evs.length-3}</div>`:""}${evs.length?`<div class="dots" aria-hidden="true">${evs.slice(0,6).map(i=>`<i class="${stOf(i)==="encours"?"enc":""}${isLate(i)?" late":""}" style="background:${catOf(i.cat).c}"></i>`).join("")}</div>`:""}</div>`;
     }
     el.innerHTML = nav(cap(MOISL[first.getMonth()])+" "+first.getFullYear()) + lateBlock(list) + `<div class="month">${html}</div>` + noDate(list);
   }
@@ -1022,7 +1100,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     undo = undoItem ? Object.assign({}, undoItem) : null;
     $("#toastUndo").hidden = !undo;
     const t = $("#toast"); t.hidden = false; t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
-    clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; undo = null; }, 5500);
+    // Le délai d'annulation ne court pas tant qu'un grand écran (rang, citation) couvre le message
+    clearTimeout(toastTimer); let left = 5500;
+    const tick = () => { if(ovOn || quoteDue){ toastTimer = setTimeout(tick, 300); return; } left -= 300; if(left <= 0){ t.hidden = true; undo = null; } else toastTimer = setTimeout(tick, 300); };
+    toastTimer = setTimeout(tick, 300);
   }
   $("#toastUndo").addEventListener("click", ()=>{ if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
   // Pièces d'or qui volent vers la bourse, nombre selon le gain
@@ -1075,6 +1156,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Passage de rang : fanfare et bannière ----------
   let actx = null;
   function fanfare(rk){
+    if(!soundOn) return;
     try {
       actx = actx || new (window.AudioContext||window.webkitAudioContext)();
       if(actx.state==="suspended") actx.resume();
@@ -1239,7 +1321,66 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   let lastQ = "", quoteTimer = null;
   setQuotes(quotes);
   const qmCount = () => { $("#qm_n").textContent = quotes.length ? `${quotes.length} citations en réserve. Une s'affiche au hasard à chaque chronique accomplie.` : "Aucune citation pour l'instant."; };
-  $("#btnQuotes").addEventListener("click", ()=>{ qmCount(); $("#qm_msg").textContent = ""; $("#qm").hidden = false; $("#qm_imp").focus(); });
+  $("#btnQuotes").addEventListener("click", ()=>{ qmCount(); $("#qm_msg").textContent = ""; $("#qm_q").value = ""; qeClose(); qmList(); $("#qm").hidden = false; $("#qm_q").focus({preventScroll:true}); });
+  // Liste des citations : chercher, corriger, ajouter, supprimer
+  let qeIdx = -1;
+  function qmList(){
+    const f = fold($("#qm_q").value.trim()), el = $("#qm_list");
+    const rows = quotes.map((x,i)=>[x,i]).filter(([x]) => !f || fold([qText(x), qAuthor(x), qSrc(x)].join(" ")).includes(f));
+    el.innerHTML = !quotes.length ? "" : rows.length ? rows.map(([x,i]) => `<button type="button" class="qit" role="listitem" data-i="${i}"><q>${esc(qText(x))}</q><small>${esc(qAuthor(x))}${qSrc(x) ? " · "+esc(qSrc(x)) : ""}</small></button>`).join("") : `<div class="qnone">Aucune citation ne correspond.</div>`;
+  }
+  function qeOpen(i){
+    qeIdx = i; const x = i>=0 ? quotes[i] : null, o = x && typeof x==="object" ? x : {};
+    $("#qe_t").value = x ? qText(x) : ""; $("#qe_a").value = o.a||""; $("#qe_o").value = o.o||""; $("#qe_p").value = o.p||"";
+    $("#qe_del").hidden = i<0; delete $("#qe_del").dataset.c; $("#qe_del").textContent = "Supprimer";
+    $("#qm_edit").hidden = false; $("#qm_list").hidden = true; $("#qe_t").focus();
+  }
+  function qeClose(){ qeIdx = -1; $("#qm_edit").hidden = true; $("#qm_list").hidden = false; }
+  $("#qm_q").addEventListener("input", qmList);
+  $("#qm_new").addEventListener("click", ()=>qeOpen(-1));
+  $("#qm_list").addEventListener("click", e=>{ const b = e.target.closest(".qit"); if(b) qeOpen(+b.dataset.i); });
+  $("#qe_x").addEventListener("click", qeClose);
+  $("#qm_edit").addEventListener("submit", async e=>{ e.preventDefault();
+    const t = cleanQ($("#qe_t").value); if(!t){ $("#qe_t").focus(); return; }
+    const y = {t}; [["a","#qe_a"],["o","#qe_o"],["p","#qe_p"]].forEach(([k,id])=>{ const v = $(id).value.replace(/\s+/g," ").trim(); if(v) y[k] = v; });
+    const item = Object.keys(y).length>1 ? y : t, l = quotes.slice();
+    if(l.some((x,j) => j!==qeIdx && qText(x)===t)){ $("#qm_msg").textContent = "Cette citation est déjà dans ta liste."; return; }
+    if(qeIdx>=0) l[qeIdx] = item; else l.unshift(item);
+    await saveQuotes(l); $("#qm_msg").textContent = qeIdx>=0 ? "Citation corrigée." : "Citation ajoutée."; qeClose(); qmCount(); qmList(); });
+  $("#qe_del").addEventListener("click", async e=>{ const b = e.currentTarget; if(qeIdx<0) return;
+    if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer la suppression"; return; }
+    const l = quotes.slice(); l.splice(qeIdx,1); await saveQuotes(l); $("#qm_msg").textContent = "Citation supprimée."; qeClose(); qmCount(); qmList(); });
+  // Export .xlsx sans bibliothèque (zip non compressé), réimportable tel quel
+  function crc32(u8){ let c, crc = -1; for(let i=0;i<u8.length;i++){ c = (crc ^ u8[i]) & 255; for(let k=0;k<8;k++) c = c & 1 ? (c>>>1) ^ 0xEDB88320 : c>>>1; crc = (crc>>>8) ^ c; } return (crc ^ -1)>>>0; }
+  function zipStore(files){
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    files.forEach(([name, txt]) => {
+      const n = enc.encode(name), d = enc.encode(txt), crc = crc32(d), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint32(14,crc,true); h.setUint32(18,d.length,true); h.setUint32(22,d.length,true); h.setUint16(26,n.length,true);
+      parts.push(h.buffer, n, d);
+      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint32(16,crc,true); c.setUint32(20,d.length,true); c.setUint32(24,d.length,true); c.setUint16(28,n.length,true); c.setUint32(42,off,true);
+      cen.push(c.buffer, n); off += 30+n.length+d.length;
+    });
+    const size = cen.reduce((s,x)=>s+(x.byteLength||x.length),0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,size,true); e.setUint32(16,off,true);
+    return new Blob(parts.concat(cen,[e.buffer]), {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  }
+  function quotesXlsx(){
+    const X = v => String(v||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+    const cell = (col,r,v) => `<c r="${col}${r}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+    const rows = [["Citation","Auteur","Œuvre","Personnage"]].concat(quotes.map(x => { const o = typeof x==="object" ? x : {}; return [qText(x), o.a||"", o.o||"", o.p||""]; }));
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell("ABCD"[j],i+1,v)).join("")}</row>`).join("")}</sheetData></worksheet>`;
+    return zipStore([
+      ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Citations" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ["xl/worksheets/sheet1.xml", sheet]]);
+  }
+  $("#qm_exp").addEventListener("click", ()=>{
+    if(!quotes.length){ $("#qm_msg").textContent = "Aucune citation à exporter."; return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(quotesXlsx()); a.download = `citations-${today()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    $("#qm_msg").textContent = `${quotes.length} citations exportées.`; });
   $("#qm_x").addEventListener("click", ()=>{ $("#qm").hidden = true; });
   $("#qm").addEventListener("click", e=>{ if(e.target.id==="qm") $("#qm").hidden = true; });
   $("#qm_imp").addEventListener("click", ()=>$("#qm_file").click());
@@ -1248,9 +1389,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const add = $("#qm_mode input[value=add]").checked;
     try { const {n, maj} = await importQuotes(f, add);
       $("#qm_msg").textContent = !add ? `${n} citations importées, l'ancienne liste est remplacée.` : (n||maj) ? [n ? `${n} citations ajoutées` : "", maj ? `${maj} complétées (auteur ou source)` : ""].filter(Boolean).join(", ")+"." : "Aucune nouvelle citation : elles sont toutes déjà dans ta liste."; qmCount(); }
-    catch(err){ $("#qm_msg").textContent = "Import impossible : "+((err&&err.message)||err); } });
+    catch(err){ $("#qm_msg").textContent = "Import impossible : "+((err&&err.message)||err); } qmList(); });
   $("#qm_clear").addEventListener("click", async e=>{ const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer l'effacement"; setTimeout(()=>{ delete b.dataset.c; b.textContent = "Tout effacer"; }, 4000); return; }
-    delete b.dataset.c; b.textContent = "Tout effacer"; await saveQuotes([]); qmCount(); $("#qm_msg").textContent = "Citations effacées."; });
+    delete b.dataset.c; b.textContent = "Tout effacer"; await saveQuotes([]); qmCount(); qmList(); $("#qm_msg").textContent = "Citations effacées."; });
   // Ordre : la citation d'abord, puis l'éventuelle montée en rang
   let quoteDue = false, pendingRank = null;
   function flushRank(){ quoteDue = false; if(pendingRank!==null){ const lvl = pendingRank; pendingRank = null; queueOv(d=>rankUp(lvl, d)); } }
@@ -1459,7 +1600,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const was = stOf(editing.it)==="termine" && !editing.isNew;
     $("#e_gain").innerHTML = `<span class="coin or"></span>${was ? "A rapporté" : "Rapportera"} <b>${plural(g)}</b>${was ? "" : " une fois accomplie"}`;
   }
-  ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); if(id==="p_st") closePops(true); if(id==="p_rw"||id==="p_dif") clearMissing(); }));
+  ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); if(id==="p_st"){ closePops(true); syncNext(); } if(id==="p_rw"||id==="p_dif") clearMissing(); }));
   function clearMissing(){ ["w_rw","w_dif"].forEach(w=>{ if(getPill(w==="w_rw"?"p_rw":"p_dif")) $("#"+w).classList.remove("missing"); }); if(getPill("p_rw") && getPill("p_dif")) $("#e_err").hidden = true; }
   // Menus du statut et de la récompense (en haut de la fiche)
   function closePops(focus){ document.querySelectorAll(".pop").forEach(p=>{ if(p.hidden) return; p.hidden = true; const b = p.previousElementSibling; b.setAttribute("aria-expanded","false"); if(focus) b.focus(); }); }
@@ -1513,7 +1654,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#e_link").innerHTML = u ? `<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le lien ↗</a>` : "";
   }
   $("#catFields").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; const g=b.closest(".pills"); setPill(g.id, b.getAttribute("aria-pressed")==="true" ? "" : b.dataset.v); });
-  $("#p_cat").addEventListener("click", e=>{ if(!e.target.closest(".pill")) return; readFields(); renderFields(getPill("p_cat")); });
+  $("#p_cat").addEventListener("click", e=>{ if(!e.target.closest(".pill")) return; readFields(); renderFields(getPill("p_cat")); if(editing) setFold($("#editForm").classList.contains("fold")); });
 
   function openSheet(it, isNew, fromEl){
     editing = {it, isNew}; closePops();
@@ -1521,15 +1662,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#e_ok").textContent = isNew ? "Ajouter une chronique" : "Enregistrer";
     $("#editForm").classList.toggle("is-new", !!isNew); $("#leave").hidden = true;
     $("#e_t").value = it.titre||"";
-    setPill("p_rw", it.recompense||""); setPill("p_dif", it.difficulte||""); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id);
+    setPill("p_rw", it.recompense||"cuivre"); setPill("p_dif", it.difficulte||"facile"); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id);
     $("#e_d").value = it.echeance||""; datePrecise = false; syncDateChips();
     $("#w_rw").classList.remove("missing"); $("#w_dif").classList.remove("missing"); $("#e_err").hidden = true;
     draft = {}; FKEYS.forEach(k=>{ draft[k] = it[k]||""; }); renderFields(catOf(it.cat).id);
     $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
     $("#e_date").textContent = isNew ? "" : (it.cree ? "Créée le "+fmt(it.cree) : "") + (it.fini ? ` · ${stOf(it)==="termine"?"accomplie":"abandonnée"} le ${fmt(it.fini)}` : "");
     const d = $("#e_del"); d.hidden = isNew; d.textContent = "Supprimer"; delete d.dataset.confirm;
-    $("#e_ab").hidden = isNew || !isOpen(it);
-    updGain(); sig0 = formSig();
+    $("#e_ab").hidden = isNew || !isOpen(it); $("#e_more").hidden = isNew;
+    syncNext();
+    { const has = (CF[catOf(it.cat).id]||[]).some(n => draft[FL[n].k]); setFold(!has && matchMedia("(max-width:600px)").matches); }
+    updGain(); sig0 = formSig(); fades();
     $("#shBody").scrollTop = 0;
     const m = $("#m"); m.hidden = false; document.body.classList.add("lock");
     const sh = $("#editForm"), gust = !!(fromEl && motion());
@@ -1557,7 +1700,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   // Le marteau enfonce le clou en trois coups
   // Petits bruits discrets : sabots de l'âne, grincement et bruit sourd du grimoire
-  function sfxCtx(){ try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; } catch(e){ return null; } }
+  function sfxCtx(){ if(!soundOn) return null; try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; } catch(e){ return null; } }
   function noiseBuf(ac, sec){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1; return b; }
   function hoof(at, vol=.16){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+at;
     [[0,900,vol],[.07,700,vol*.7]].forEach(([dt,f,v])=>{ const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
@@ -1585,6 +1728,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const n = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = noiseBuf(ac, .08); lp.type = "lowpass"; lp.frequency.value = 900;
     ng.gain.setValueAtTime(.12, t); ng.gain.exponentialRampToValueAtTime(.001, t+.07); n.connect(lp).connect(ng).connect(ac.destination); n.start(t); n.stop(t+.08); }
   function tok(last){
+    if(!soundOn) return;
     try {
       actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume();
       const t = actx.currentTime+.005, out = actx.createGain(); out.gain.value = .55; out.connect(actx.destination);
@@ -1663,6 +1807,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         g.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"}).onfinish = () => g.remove();
         setTimeout(()=>{ if(pinF===f) pinF = null; }, 1300); };
   }
+  // Bouton d'étape suivante (Partir, Accomplir, Rouvrir) dans le pied de fiche
+  function syncNext(){ const b = $("#e_next"); if(!editing || editing.isNew){ b.hidden = true; return; } const n = NEXT[getPill("p_st")||"backlog"]; b.hidden = false; b.textContent = n.l; b.className = "ghost next "+n.c; b.dataset.to = n.to; }
+  $("#e_next").addEventListener("click", e=>{ if(!editing) return; setPill("p_st", e.currentTarget.dataset.to); $("#editForm").requestSubmit(); });
+  [["b_more","pop_more"]].forEach(([b,p])=>$("#"+b).addEventListener("click", e=>{ e.stopPropagation(); const pop = $("#"+p), open = pop.hidden; closePops(); if(!open) return; pop.hidden = false; $("#"+b).setAttribute("aria-expanded","true"); }));
+  // Détails de la catégorie repliés sur téléphone
+  function setFold(on){ const n = (CF[getPill("p_cat")]||[]).length, d = $("#e_det"); $("#editForm").classList.toggle("fold", on && n>0); d.hidden = !n || !matchMedia("(max-width:600px)").matches; d.setAttribute("aria-expanded", !on); d.textContent = on ? `Détails (${n} champs)` : "Masquer les détails"; }
+  $("#e_det").addEventListener("click", ()=>setFold($("#e_det").getAttribute("aria-expanded")==="true"));
+  // Rangées défilantes : le fondu à droite disparaît quand on arrive au bout
+  function edgeFade(el){ el.classList.toggle("end", el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); }
+  ["p_cat","p_dif","p_date","p_rw"].forEach(id => { const el = $("#"+id); el.addEventListener("scroll", ()=>edgeFade(el), {passive:true}); });
+  const fades = () => requestAnimationFrame(()=>["p_cat","p_dif","p_date","p_rw"].forEach(id=>edgeFade($("#"+id))));
   // Fermer sans enregistrer : on prévient si quelque chose a changé
   let sig0 = "";
   function formSig(){ readFields(); return JSON.stringify([$("#e_t").value.trim(), getPill("p_rw"), getPill("p_dif"), getPill("p_st"), getPill("p_cat"), $("#e_d").value, $("#e_n").value, draft]); }
@@ -1762,7 +1917,18 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     };
     sheet.addEventListener("touchend", end); sheet.addEventListener("touchcancel", end);
   })();
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#qm").hidden){ if(!$("#qm_edit").hidden) qeClose(); else $("#qm").hidden = true; return; } });
   document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || $("#m").hidden) return; if([...document.querySelectorAll(".pop")].some(p=>!p.hidden)) return closePops(true); if(npOpen()) closeNotes(); else askClose(); });
+
+  // ---------- Réglages : son et animations (mémorisés sur l'appareil) ----------
+  function syncPrefs(){
+    const sb = $("#sndBtn"); sb.setAttribute("aria-pressed", soundOn); const sl = soundOn ? "Sons activés (toucher pour couper)" : "Sons coupés (toucher pour activer)"; sb.title = sl; sb.setAttribute("aria-label", sl);
+    const ab = $("#btnAnim"); ab.setAttribute("aria-pressed", animOn); ab.textContent = "Animations : " + (animOn ? "oui" : "non");
+    document.documentElement.classList.toggle("still", !animOn);
+  }
+  $("#sndBtn").addEventListener("click", ()=>{ soundOn = !soundOn; try { localStorage.setItem("pq-sound", soundOn?"1":"0"); } catch(e){} syncPrefs(); });
+  $("#btnAnim").addEventListener("click", ()=>{ animOn = !animOn; try { localStorage.setItem("pq-anim", animOn?"1":"0"); } catch(e){} syncPrefs(); });
+  syncPrefs();
 
   // ---------- Interactions ----------
   $("#addForm").addEventListener("submit", e=>{
@@ -1790,6 +1956,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const a = e.target.closest("[data-move]"); if(a){ e.stopPropagation(); return move(a.closest(".row").dataset.id, a.dataset.move); }
     const r = e.target.closest(".row,.ev"); if(r){ if(r.dataset.swiped) return; return openById(r.dataset.id); }
     const day = e.target.closest("[data-day]");
+    if(day && view==="month" && matchMedia("(max-width:520px)").matches && day.querySelector(".dots")){ anchor = parse(day.dataset.day); view = "week"; savePrefs(); return render(); }
     if(day) openSheet({id:uid(), titre:"", statut:"backlog", cat: fcat || DEF_CAT, recompense:"cuivre", difficulte:"facile", cree:today(), echeance:day.dataset.day}, true);
   });
   $("#list").addEventListener("keydown", e=>{ const r=e.target.closest(".row"); if(r && e.target===r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openById(r.dataset.id); } });
