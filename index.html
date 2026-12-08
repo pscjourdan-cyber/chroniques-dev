@@ -396,8 +396,9 @@ textarea.fi{min-height:84px;resize:vertical}
 .rowwrap.pinfold{box-shadow:none}
 .rowwrap.pinfold .row,.rowwrap.pinfold .nail{opacity:0}
 .rowwrap.pinfold.land{box-shadow:0 3px 8px rgba(0,0,0,.45)}
-.rowwrap.pinfold.land .row{opacity:1;animation:thud .28s .2s ease-out}
-.rowwrap.pinfold.land .nail{opacity:1;animation:hammerIn .34s cubic-bezier(.55,0,.85,.4) both}
+.rowwrap.pinfold.land .row{opacity:1}
+.rowwrap.nailed .nail{opacity:1!important;animation:none!important}
+.hammer{position:fixed;z-index:12;pointer-events:none;width:120px;height:90px;overflow:visible}
 @keyframes hammerIn{0%{transform:translateY(-30px) scale(2.6);opacity:0}55%{opacity:1}80%{transform:translateY(1px) scale(.85)}100%{transform:none;opacity:1}}
 @keyframes thud{30%{transform:translateY(2px) scale(.995)}60%{transform:translateY(-1px)}}
 @keyframes pin{from{transform:translateY(-16px) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
@@ -407,7 +408,7 @@ textarea.fi{min-height:84px;resize:vertical}
 .rowwrap.pin{animation:pinDrop .35s ease-out}
 .rowwrap.pin .row{animation:unrollRow .85s .15s cubic-bezier(.3,.7,.4,1) both,thud .25s 1.28s ease-out}
 .rowwrap.pin::after{content:"";position:absolute;left:0;right:0;top:0;height:14px;z-index:3;pointer-events:none;border-radius:7px;background:linear-gradient(#f6ebcf,#cfb27a 55%,#8a6a3a);box-shadow:0 3px 5px rgba(0,0,0,.35);animation:rollDown .85s .15s cubic-bezier(.3,.7,.4,1) both}
-.rowwrap.pin .nail{animation:nailIn .3s 1.0s cubic-bezier(.5,0,.9,.5) both}
+.rowwrap.pin .nail{opacity:0}
 @keyframes pinDrop{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
 @keyframes unrollRow{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes rollDown{0%{top:0;opacity:1}92%{top:calc(100% - 14px);opacity:1}100%{top:calc(100% - 14px);opacity:0}}
@@ -905,6 +906,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       }).join("");
     } else body = list.map(row).join("");
     el.innerHTML = th + body;
+    const pw = el.querySelector(".rowwrap.pin"); if(pw) setTimeout(()=>{ const w = el.querySelector(`.rowwrap[data-id="${CSS.escape(pw.dataset.id)}"]`); if(w) hammerNail(w); }, 1000);
     justAdded = null;
   }
   function dateCell(i){
@@ -1508,6 +1510,54 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       setTimeout(done, 440); a.onfinish = () => pg.animate([{opacity:1},{opacity:0}], {duration:160, fill:"forwards"}).onfinish = () => pg.remove();
     });
   }
+  // Le marteau enfonce le clou en trois coups
+  function tok(last){
+    try {
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume();
+      const t = actx.currentTime+.005, out = actx.createGain(); out.gain.value = .55; out.connect(actx.destination);
+      const n = actx.createBufferSource(), b = actx.createBuffer(1, actx.sampleRate*.06, actx.sampleRate), d = b.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/d.length, 3);
+      const bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = last ? 2600 : 1700; bp.Q.value = 1.2;
+      n.buffer = b; n.connect(bp).connect(out); n.start(t);
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(70, t+.09);
+      g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t+.11); o.connect(g).connect(out); o.start(t); o.stop(t+.12);
+      if(last){ const r = actx.createOscillator(), rg = actx.createGain(); r.type = "triangle"; r.frequency.value = 2350;
+        rg.gain.setValueAtTime(.12, t); rg.gain.exponentialRampToValueAtTime(.001, t+.35); r.connect(rg).connect(out); r.start(t); r.stop(t+.36); }
+    } catch(e){}
+  }
+  function hammerNail(wrap){
+    const nail = wrap && wrap.querySelector(".nail"); if(!nail || !motion()){ if(wrap) wrap.classList.add("nailed"); return; }
+    const nr = nail.getBoundingClientRect(), cx = nr.left+nr.width/2, base = nr.top+nr.height/2;
+    const box = document.createElement("div"); box.className = "hammer";
+    // repère : la pointe du clou en (40,70) dans la boîte
+    box.style.left = (cx-40)+"px"; box.style.top = (base-70)+"px";
+    box.innerHTML = `<svg viewBox="0 0 120 90" width="120" height="90" overflow="visible"><defs><radialGradient id="nh" cx=".35" cy=".3"><stop offset="0" stop-color="#d8d2c6"/><stop offset=".55" stop-color="#6b635a"/><stop offset="1" stop-color="#2a241e"/></radialGradient><linearGradient id="hs" x1="0" x2="1"><stop offset="0" stop-color="#8d8a85"/><stop offset=".5" stop-color="#d9d6cf"/><stop offset="1" stop-color="#6d6a65"/></linearGradient></defs>
+      <ellipse class="hole" cx="40" cy="70" rx="5" ry="1.6" fill="rgba(40,25,10,.35)"/>
+      <g class="nl"><rect class="shaft" x="38.6" y="54" width="2.8" height="16" fill="url(#hs)" stroke="#3a342d" stroke-width=".6"/><ellipse class="head" cx="40" cy="54" rx="5.2" ry="2.2" fill="url(#nh)" stroke="#2a241e" stroke-width=".6"/></g>
+      <g class="hm"><rect x="-1" y="-6.5" width="74" height="5" rx="2.2" fill="#9a6a38" stroke="#2a1d12" stroke-width="1"/><path d="M6 -5 h60" stroke="#c48a4e" stroke-width="1" stroke-linecap="round"/><rect x="62" y="-7.5" width="12" height="7" rx="2" fill="#6e4320" stroke="#2a1d12" stroke-width="1"/>
+        <path d="M-9 -13 h17 v13 h-17z" fill="#5b5a58" stroke="#1e1c1a" stroke-width="1.1" stroke-linejoin="round"/><path d="M-9 -13 h17 v3 h-17z" fill="#8c8a86"/><path d="M-11 -1.5 h21 v1.5 h-21z" fill="#3c3a37"/></g></svg>`;
+    document.body.appendChild(box);
+    const hm = box.querySelector(".hm"), shaft = box.querySelector(".shaft"), head = box.querySelector(".head"), row = wrap.querySelector(".row");
+    const LEN = [16, 9, 3.5, 0], HIT = [260, 560, 880], D = 1150, t0 = performance.now();
+    let k = 0, len = LEN[0];
+    const setNail = L => { shaft.setAttribute("y", (70-L).toFixed(2)); shaft.setAttribute("height", L.toFixed(2)); head.setAttribute("cy", (70-L-.4).toFixed(2)); };
+    const ang = t => { // levé, frappe sèche, petit rebond, on relève
+      for(let i=0;i<HIT.length;i++){ const h = HIT[i], up = i===0 ? 0 : HIT[i-1]+40;
+        if(t < h){ const a0 = i===0 ? 70 : 12, lift = Math.min(1, (t-up)/(h-90-up)); if(t < h-90) return i===0 ? 70-25*Math.min(1,t/(h-90)) : a0+(46-a0)*Math.sin(Math.max(0,lift)*Math.PI/2); const u = (t-(h-90))/90; return (i===0?45:46)*(1-u*u); }
+        if(t < h+40) return 12*Math.sin((t-h)/40*Math.PI/2); }
+      return 12+60*Math.min(1, (t-HIT[2]-40)/220); };
+    setNail(len);
+    const step = now => { const t = now-t0;
+      while(k < HIT.length && t >= HIT[k]){ k++; len = LEN[k]; setNail(len); tok(k===HIT.length);
+        row.animate([{transform:"translateY(0)"},{transform:`translateY(${k===HIT.length?2.5:1.5}px)`},{transform:"none"}], {duration:140, easing:"ease-out"});
+        sparks(cx, base-len-2, k===HIT.length?7:3, k===HIT.length?34:20);
+        if(k===HIT.length){ (document.querySelector(`.rowwrap[data-id="${CSS.escape(wrap.dataset.id)}"]`)||wrap).classList.add("nailed"); box.querySelector(".nl").style.opacity = 0; } }
+      const y = 70-len-2.2, a = ang(t);
+      hm.setAttribute("transform", `translate(40 ${y.toFixed(2)}) rotate(${a.toFixed(2)} 70 -4)`);
+      if(t > HIT[2]+60) box.style.opacity = Math.max(0, 1-(t-HIT[2]-60)/200).toFixed(2);
+      if(t < D) requestAnimationFrame(step); else box.remove(); };
+    requestAnimationFrame(step);
+  }
   // La fiche se replie en une ligne et va se poser à sa place dans la liste ; puis le clou s'enfonce
   function foldIntoRow(){
     const f = pinF; if(!f) return;
@@ -1521,9 +1571,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const mid = {left:(a.left+(to.left-a.left)*.25)+"px", top:(a.top+a.height/2-to.height/2+(to.top-(a.top+a.height/2-to.height/2))*.25)+"px", width:(a.width+(to.width-a.width)*.3)+"px", height:to.height+"px", borderRadius:"6px", offset:.45};
     g.animate([{left:a.left+"px", top:a.top+"px", width:a.width+"px", height:a.height+"px", borderRadius:"10px"}, mid,
       {left:to.left+"px", top:to.top+"px", width:to.width+"px", height:to.height+"px", borderRadius:"6px"}], {duration:600, easing:"cubic-bezier(.45,0,.25,1)", fill:"forwards"})
-      .onfinish = () => { f.land = true; const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(f.id)}"]`); if(w) w.classList.add("land");
+      .onfinish = () => { f.land = true; const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(f.id)}"]`); if(w){ w.classList.add("land"); hammerNail(w); }
         g.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"}).onfinish = () => g.remove();
-        setTimeout(()=>{ if(pinF===f) pinF = null; }, 700); };
+        setTimeout(()=>{ if(pinF===f) pinF = null; }, 1300); };
   }
   function closeSheet(){
     const m = $("#m"); m.classList.remove("open"); editing = null; document.body.classList.remove("lock");
