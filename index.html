@@ -442,6 +442,13 @@ textarea.fi{min-height:84px;resize:vertical}
 .qbox h3{margin:0;font-family:var(--fd)}
 .qhelp{margin:0;font-size:14px;color:var(--soft)}
 .qhelp:empty{display:none}
+.qmode{margin:0;border:1px solid var(--soft);border-radius:8px;padding:4px 10px 8px;display:flex;flex-direction:column;gap:2px}
+.qmode legend{font-size:13px;color:var(--soft);padding:0 4px}
+.qmode label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:15px}
+.qmode input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border:2px solid var(--ink);border-radius:50%;background:var(--parch);display:grid;place-content:center;cursor:pointer}
+.qmode input::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .15s}
+.qmode input:checked::before{transform:scale(1)}
+.qmode input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qfoot .sp{flex:1}
 .foot .credit{color:#a98f66;font-size:.75rem;text-decoration:none}
 .foot button{background:none;border:0;color:#c9a96a;text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
@@ -544,7 +551,11 @@ textarea.fi{min-height:84px;resize:vertical}
 <div class="qmodal" id="qm" hidden role="dialog" aria-modal="true" aria-labelledby="qm_t"><div class="qbox">
   <h3 id="qm_t">Citations</h3>
   <p class="qhelp" id="qm_n"></p>
-  <p class="qhelp">Importe ton fichier : un .xlsx (la colonne dont l'en-tête contient « Citation », dans tous les onglets, et si présente la colonne « Auteur » ou « Film ») ou un .txt (une citation par ligne). Il remplace la liste actuelle. Les citations restent dans tes données privées et ne sont jamais publiées.</p>
+  <p class="qhelp">Importe ton fichier : un .xlsx (la colonne dont l'en-tête contient « Citation », dans tous les onglets, et si présente la colonne « Auteur » ou « Film ») ou un .txt (une citation par ligne). Choisis d'ajouter ces citations à ta liste ou de la remplacer. Les citations restent dans tes données privées et ne sont jamais publiées.</p>
+  <fieldset class="qmode" id="qm_mode"><legend>À l'import</legend>
+    <label><input type="radio" name="qm_mode" value="add" checked><span>Ajouter aux citations existantes</span></label>
+    <label><input type="radio" name="qm_mode" value="replace"><span>Remplacer les citations existantes</span></label>
+  </fieldset>
   <input type="file" id="qm_file" accept=".xlsx,.txt" hidden>
   <p class="qhelp" id="qm_msg" role="status"></p>
   <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Tout effacer</button><span class="sp"></span><button type="button" class="ghost" id="qm_x">Fermer</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
@@ -1088,13 +1099,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     });
     return res;
   }
-  async function importQuotes(file){
+  async function importQuotes(file, add){
     let l = [];
     if(/\.xlsx$/i.test(file.name)) l = await quotesFromXlsx(await file.arrayBuffer());
     else l = (await file.text()).split(/\r?\n/).map(cleanQ).filter(Boolean);
     const vu = new Set(); l = l.filter(x => { const t = qText(x); if(vu.has(t)) return false; vu.add(t); return true; });
     if(!l.length) throw new Error("aucune citation trouvée (il faut une colonne dont l'en-tête contient « Citation », ou un .txt avec une citation par ligne)");
-    await saveQuotes(l); return l.length;
+    if(!add){ await saveQuotes(l); return l.length; }
+    // Ajout : on garde la liste actuelle et on n'ajoute que les citations dont le texte n'y est pas déjà
+    const deja = new Set(quotes.map(qText)), neuves = l.filter(x => !deja.has(qText(x)));
+    if(neuves.length) await saveQuotes(quotes.concat(neuves)); return neuves.length;
   }
   let lastQ = "", quoteTimer = null;
   setQuotes(quotes);
@@ -1105,7 +1119,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#qm_imp").addEventListener("click", ()=>$("#qm_file").click());
   $("#qm_file").addEventListener("change", async e=>{ const f = e.target.files[0]; e.target.value = ""; if(!f) return;
     $("#qm_msg").textContent = "Lecture…";
-    try { const n = await importQuotes(f); $("#qm_msg").textContent = `${n} citations importées.`; qmCount(); }
+    const add = $("#qm_mode input[value=add]").checked;
+    try { const n = await importQuotes(f, add); $("#qm_msg").textContent = add ? (n ? `${n} citations ajoutées.` : "Aucune nouvelle citation : elles sont toutes déjà dans ta liste.") : `${n} citations importées, l'ancienne liste est remplacée.`; qmCount(); }
     catch(err){ $("#qm_msg").textContent = "Import impossible : "+((err&&err.message)||err); } });
   $("#qm_clear").addEventListener("click", async e=>{ const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer l'effacement"; setTimeout(()=>{ delete b.dataset.c; b.textContent = "Tout effacer"; }, 4000); return; }
     delete b.dataset.c; b.textContent = "Tout effacer"; await saveQuotes([]); qmCount(); $("#qm_msg").textContent = "Citations effacées."; });
