@@ -381,19 +381,38 @@ textarea.fi{min-height:84px;resize:vertical}
 @keyframes sGlow{from{opacity:.45;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
 @keyframes sTw{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1.2)}}
 
-.horse{position:fixed;left:0;z-index:98;width:130px;height:91px;pointer-events:none;will-change:transform}
-.horse svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,190,80,.6));animation:hBob .36s ease-in-out infinite}
-.horse .lg{transform-box:view-box;animation:hUp .36s ease-in-out infinite alternate}
-.horse .kn{transform-box:view-box;animation:hKn .36s ease-in-out infinite alternate}
-.horse .tail{transform-box:view-box;transform-origin:44px 58px;animation:hTail .36s ease-in-out infinite alternate}
-.horse .mane{transform-box:view-box;transform-origin:130px 40px;animation:hTail .36s ease-in-out infinite alternate-reverse}
-.horse .l1,.horse .l1 .kn{animation-delay:0s}.horse .l2,.horse .l2 .kn{animation-delay:-.18s}
-.horse .l3,.horse .l3 .kn{animation-delay:-.09s}.horse .l4,.horse .l4 .kn{animation-delay:-.27s}
-.dust{position:fixed;z-index:97;border-radius:50%;background:rgba(214,190,150,.55);pointer-events:none}
-@keyframes hBob{50%{transform:translateY(-4px) rotate(-1.5deg)}}
-@keyframes hUp{from{transform:rotate(-42deg)}to{transform:rotate(38deg)}}
-@keyframes hKn{from{transform:rotate(4deg)}to{transform:rotate(68deg)}}
-@keyframes hTail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.horse{position:fixed;left:0;z-index:98;width:150px;height:112px;pointer-events:none;will-change:transform;--lt:.28s}
+.horse .bob{width:100%;height:100%;transform-origin:50% 90%}
+.horse svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
+.horse .bob{animation:dBob var(--lt) ease-in-out infinite}
+.horse .lg,.horse .kn,.horse .tail,.horse .ear1,.horse .ear2,.horse .pan,.horse .tongue,.horse .fly{transform-box:view-box}
+.horse .lg{animation:dUp var(--lt) ease-in-out infinite alternate}
+.horse .kn{animation:dKn var(--lt) ease-in-out infinite alternate}
+.horse .l2,.horse .l2 .kn{animation-delay:calc(var(--lt)*-1)}.horse .l3,.horse .l3 .kn{animation-delay:calc(var(--lt)*-.5)}.horse .l4,.horse .l4 .kn{animation-delay:calc(var(--lt)*-1.5)}
+.horse .tail{transform-origin:40px 62px;animation:dTail calc(var(--lt)*1.3) ease-in-out infinite alternate}
+.horse .ear1{transform-origin:144px 22px;animation:dEar calc(var(--lt)*1.1) ease-in-out infinite alternate}
+.horse .ear2{transform-origin:148px 22px;animation:dEar2 calc(var(--lt)*1.4) ease-in-out infinite alternate}
+.horse .pan{transform-origin:86px 86px;animation:dPan calc(var(--lt)*.9) ease-in-out infinite alternate}
+.horse .tongue{transform-origin:165px 52px;animation:dTong calc(var(--lt)*1.2) ease-in-out infinite alternate}
+.horse .fly{transform-origin:150px 0px;animation:dFly .5s linear infinite}
+.horse.p2 .ear1{animation-name:dEarDown}
+.horse.p3 .ear1,.horse.p3 .ear2{animation-name:dEarDown}
+.horse.p3 .tongue{transform:scaleY(1.5)}
+.horse.trip .bob{animation:dTrip .45s ease-in-out}
+.sweat{position:fixed;z-index:99;width:7px;height:10px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:#8fd0ff;border:1.5px solid #2b5d80;pointer-events:none}
+.bubble{position:fixed;z-index:99;pointer-events:none;background:#fffdf3;color:#1d140c;border:2.5px solid #1d140c;border-radius:16px;padding:3px 10px;font:italic 700 16px var(--fb);white-space:nowrap;box-shadow:2px 3px 0 #1d140c}
+.bubble::after{content:"";position:absolute;left:14px;bottom:-9px;width:12px;height:12px;background:#fffdf3;border-right:2.5px solid #1d140c;border-bottom:2.5px solid #1d140c;transform:rotate(45deg) skew(10deg,10deg)}
+@keyframes dBob{50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes dUp{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+@keyframes dKn{from{transform:rotate(0deg)}to{transform:rotate(45deg)}}
+@keyframes dTail{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes dEar{from{transform:rotate(-8deg)}to{transform:rotate(14deg)}}
+@keyframes dEar2{from{transform:rotate(0deg)}to{transform:rotate(-22deg)}}
+@keyframes dEarDown{from{transform:rotate(-60deg)}to{transform:rotate(-80deg)}}
+@keyframes dPan{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+@keyframes dTong{from{transform:rotate(-10deg)}to{transform:rotate(16deg)}}
+@keyframes dFly{0%{transform:translate(0,0)}25%{transform:translate(10px,-6px)}50%{transform:translate(0,-10px)}75%{transform:translate(-10px,-4px)}100%{transform:translate(0,0)}}
+@keyframes dTrip{0%{transform:none}35%{transform:translateY(10px) rotate(14deg)}65%{transform:translateY(6px) rotate(10deg)}100%{transform:none}}
 
 #login{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,#3a1636 0%,#1d0a22 70%)}
 #login[hidden]{display:none}
@@ -1105,23 +1124,40 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Changement de statut (bouton, glissement) ----------
   const busy = new Set();
   // ---------- Cheval au galop ----------
-  const HORSE = `<svg viewBox="0 0 190 140" xmlns="http://www.w3.org/2000/svg"><g fill="#3a1d0b" stroke="#3a1d0b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><g class="lg l3" style="transform-origin:66px 76px"><line x1="66" y1="76" x2="66" y2="100" /><g class="kn" style="transform-origin:66px 100px"><line x1="66" y1="100" x2="66" y2="124" /><path d="M61 124 h10 l1 5 h-12z" fill="#1c0e05" stroke="none"/></g></g><g class="lg l4" style="transform-origin:56px 76px"><line x1="56" y1="76" x2="56" y2="100" /><g class="kn" style="transform-origin:56px 100px"><line x1="56" y1="100" x2="56" y2="124" /><path d="M51 124 h10 l1 5 h-12z" fill="#1c0e05" stroke="none"/></g></g><g stroke="none"><path class="tail" d="M46 54 C20 50 8 74 14 104 C22 82 32 72 48 70 Z" fill="#1c0e05"/><ellipse cx="92" cy="62" rx="50" ry="23"/><path d="M118 52 L146 16 L162 26 L140 70 Z"/><ellipse cx="166" cy="30" rx="19" ry="9" transform="rotate(32 166 30)"/><path d="M150 18 L152 4 L160 18 Z"/><path class="mane" d="M124 44 C132 28 142 16 150 10 C146 28 144 40 138 56 Z" fill="#1c0e05"/><ellipse cx="88" cy="50" rx="34" ry="8" fill="#5a2d12" opacity=".6"/></g><g class="lg l1" style="transform-origin:122px 76px"><line x1="122" y1="76" x2="122" y2="100" /><g class="kn" style="transform-origin:122px 100px"><line x1="122" y1="100" x2="122" y2="124" /><path d="M117 124 h10 l1 5 h-12z" fill="#1c0e05" stroke="none"/></g></g><g class="lg l2" style="transform-origin:112px 76px"><line x1="112" y1="76" x2="112" y2="100" /><g class="kn" style="transform-origin:112px 100px"><line x1="112" y1="100" x2="112" y2="124" /><path d="M107 124 h10 l1 5 h-12z" fill="#1c0e05" stroke="none"/></g></g></g><circle cx="170" cy="26" r="2.4" fill="#f6d27a"/></svg>`;
+  const HORSE = `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><g class="lg l3" style="transform-origin:58px 84px"><line x1="58" y1="84" x2="58" y2="104" stroke="#1d140c" stroke-width="9" stroke-linecap="round"/><line x1="58" y1="84" x2="58" y2="104" stroke="#7d705f" stroke-width="5" stroke-linecap="round"/><g class="kn" style="transform-origin:58px 104px"><line x1="58" y1="104" x2="58" y2="124" stroke="#1d140c" stroke-width="8" stroke-linecap="round"/><line x1="58" y1="104" x2="58" y2="124" stroke="#7d705f" stroke-width="4" stroke-linecap="round"/><circle cx="58" cy="104" r="4.5" fill="#8f8170" stroke="#1d140c" stroke-width="2"/><path d="M52 123 h12 l2 6 h-16z" fill="#2a2019" stroke="#1d140c" stroke-width="1.5"/></g></g><g class="lg l4" style="transform-origin:124px 84px"><line x1="124" y1="84" x2="124" y2="104" stroke="#1d140c" stroke-width="9" stroke-linecap="round"/><line x1="124" y1="84" x2="124" y2="104" stroke="#7d705f" stroke-width="5" stroke-linecap="round"/><g class="kn" style="transform-origin:124px 104px"><line x1="124" y1="104" x2="124" y2="124" stroke="#1d140c" stroke-width="8" stroke-linecap="round"/><line x1="124" y1="104" x2="124" y2="124" stroke="#7d705f" stroke-width="4" stroke-linecap="round"/><circle cx="124" cy="104" r="4.5" fill="#8f8170" stroke="#1d140c" stroke-width="2"/><path d="M118 123 h12 l2 6 h-16z" fill="#2a2019" stroke="#1d140c" stroke-width="1.5"/></g></g><g class="tail"><path d="M42 62 C30 66 26 80 28 96" fill="none" stroke="#1d140c" stroke-width="4" stroke-linecap="round"/><path d="M28 92 l-6 10 l5 -2 l1 7 l4 -6 l4 4 l-1 -9 z" fill="#4a3d30" stroke="#1d140c" stroke-width="2" stroke-linejoin="round"/></g><ellipse cx="92" cy="72" rx="50" ry="25" fill="#8f8170" stroke="#1d140c" stroke-width="3"/><ellipse cx="94" cy="86" rx="34" ry="9" fill="#b9aa94"/><path d="M56 60 q8 -6 14 2 q-4 8 -13 4z" fill="#6f6252"/><path d="M118 80 q6 -4 10 2 q-3 6 -10 3z" fill="#6f6252"/><path d="M60 52 l3 -6 l2 5 M68 49 l2 -6 l3 6 M104 49 l3 -5 l1 6" fill="none" stroke="#1d140c" stroke-width="2" stroke-linecap="round"/><path d="M76 52 L110 50 L114 82 L80 86 Z" fill="#8a5a2b" stroke="#1d140c" stroke-width="3" stroke-linejoin="round"/><rect x="88" y="60" width="13" height="11" fill="#c9a46a" stroke="#1d140c" stroke-width="1.5" transform="rotate(-6 94 65)"/><path d="M89 61 l11 9 M100 60 l-10 10" stroke="#1d140c" stroke-width="1.2"/><g class="pan"><line x1="86" y1="84" x2="84" y2="98" stroke="#1d140c" stroke-width="2"/><circle cx="83" cy="104" r="8" fill="#3a3a3e" stroke="#1d140c" stroke-width="2.5"/><ellipse cx="81" cy="101" rx="3" ry="2" fill="#77777e"/></g><path d="M120 60 C126 44 132 34 140 26 L152 34 C146 44 140 58 134 72 Z" fill="#8f8170" stroke="#1d140c" stroke-width="3" stroke-linejoin="round"/><path d="M124 52 l-4 -6 l6 1 l-2 -7 l6 3 l0 -7 l6 5 l2 -6 l3 6" fill="#4a3d30" stroke="#1d140c" stroke-width="2" stroke-linejoin="round"/><g class="ear2"><path d="M148 22 C140 10 128 4 116 4 C124 12 134 20 144 26 Z" fill="#8f8170" stroke="#1d140c" stroke-width="2.5" stroke-linejoin="round"/><path d="M140 18 C132 12 126 9 121 8" stroke="#c9a1a0" stroke-width="3" fill="none" stroke-linecap="round"/></g><path d="M136 24 C144 12 164 14 172 30 C180 40 180 54 168 56 C156 58 146 50 140 42 Z" fill="#8f8170" stroke="#1d140c" stroke-width="3" stroke-linejoin="round"/><path d="M160 36 C172 32 182 40 180 50 C178 58 164 58 158 52 Z" fill="#cbbba3" stroke="#1d140c" stroke-width="2.5"/><ellipse cx="174" cy="44" rx="2.2" ry="3" fill="#1d140c"/><rect x="162" y="53" width="5" height="6" fill="#fffbe9" stroke="#1d140c" stroke-width="1.2"/><rect x="167" y="53" width="5" height="7" fill="#fffbe9" stroke="#1d140c" stroke-width="1.2"/><path class="tongue" d="M163 54 C162 62 166 68 170 64 C172 60 170 56 168 54 Z" fill="#e2747a" stroke="#1d140c" stroke-width="1.5"/><circle cx="149" cy="28" r="8" fill="#fff" stroke="#1d140c" stroke-width="2.5"/><circle cx="160" cy="25" r="7" fill="#fff" stroke="#1d140c" stroke-width="2.5"/><circle cx="153" cy="30" r="2.6" fill="#1d140c"/><circle cx="157" cy="23" r="2.4" fill="#1d140c"/><path d="M141 25 C144 18 154 18 157 24" fill="#8f8170" stroke="#1d140c" stroke-width="2"/><path d="M154 21 C156 16 165 16 167 21" fill="#8f8170" stroke="#1d140c" stroke-width="2"/><path d="M140 16 l2 -8 M145 14 l4 -7 M150 15 l1 -9" stroke="#1d140c" stroke-width="2" stroke-linecap="round"/><g class="ear1"><path d="M144 22 C138 6 136 -10 140 -20 C148 -10 152 6 150 22 Z" fill="#8f8170" stroke="#1d140c" stroke-width="2.5" stroke-linejoin="round"/><path d="M144 14 C142 4 141 -6 142 -13" stroke="#c9a1a0" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="lg l1" style="transform-origin:64px 84px"><line x1="64" y1="84" x2="64" y2="104" stroke="#1d140c" stroke-width="9" stroke-linecap="round"/><line x1="64" y1="84" x2="64" y2="104" stroke="#7d705f" stroke-width="5" stroke-linecap="round"/><g class="kn" style="transform-origin:64px 104px"><line x1="64" y1="104" x2="64" y2="124" stroke="#1d140c" stroke-width="8" stroke-linecap="round"/><line x1="64" y1="104" x2="64" y2="124" stroke="#7d705f" stroke-width="4" stroke-linecap="round"/><circle cx="64" cy="104" r="4.5" fill="#8f8170" stroke="#1d140c" stroke-width="2"/><path d="M58 123 h12 l2 6 h-16z" fill="#2a2019" stroke="#1d140c" stroke-width="1.5"/></g></g><g class="lg l2" style="transform-origin:130px 84px"><line x1="130" y1="84" x2="130" y2="104" stroke="#1d140c" stroke-width="9" stroke-linecap="round"/><line x1="130" y1="84" x2="130" y2="104" stroke="#7d705f" stroke-width="5" stroke-linecap="round"/><g class="kn" style="transform-origin:130px 104px"><line x1="130" y1="104" x2="130" y2="124" stroke="#1d140c" stroke-width="8" stroke-linecap="round"/><line x1="130" y1="104" x2="130" y2="124" stroke="#7d705f" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="104" r="4.5" fill="#8f8170" stroke="#1d140c" stroke-width="2"/><path d="M124 123 h12 l2 6 h-16z" fill="#2a2019" stroke="#1d140c" stroke-width="1.5"/></g></g><g class="fly"><circle cx="150" cy="-2" r="2.5" fill="#1d140c"/><ellipse cx="148" cy="-6" rx="3" ry="2" fill="#dff" stroke="#1d140c" stroke-width=".8"/><ellipse cx="153" cy="-6" rx="3" ry="2" fill="#dff" stroke="#1d140c" stroke-width=".8"/></g></svg>`;
+  // Âne miteux qui part à l'aventure et galère de plus en plus
   function gallop(el){
     if(!motion()) return;
     const vw = window.innerWidth, r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-    let top = r ? r.top + r.height/2 - 60 : window.innerHeight/2;
-    top = Math.max(60, Math.min(window.innerHeight-110, top));
-    const h = document.createElement("div"); h.className = "horse"; h.style.top = top+"px"; h.innerHTML = HORSE; document.body.appendChild(h);
-    const dur = Math.max(1100, Math.min(1800, vw*2.4));
-    const a = h.animate([{transform:"translateX(-170px)"},{transform:`translateX(${vw+60}px)`}], {duration:dur, easing:"cubic-bezier(.45,0,.9,.6)"});
-    const n = 9, t0 = performance.now();
-    for(let i=0;i<n;i++) setTimeout(()=>{
-      const x = ((performance.now()-t0)/dur)**1.6 * (vw+230) - 170 + 10;
-      const d = document.createElement("i"); d.className = "dust"; const sz = 10+Math.random()*14;
-      d.style.cssText = `width:${sz}px;height:${sz}px;left:${x}px;top:${top+80+Math.random()*10}px`; document.body.appendChild(d);
-      d.animate([{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:"translate(-30px,-18px) scale(1.8)"}], {duration:700, easing:"ease-out"}).onfinish = () => d.remove();
-    }, i*(dur/n)*.85);
-    a.onfinish = () => h.remove();
+    let top = r ? r.top + r.height/2 - 70 : window.innerHeight/2;
+    top = Math.max(60, Math.min(window.innerHeight-130, top));
+    const h = document.createElement("div"); h.className = "horse"; h.style.top = top+"px"; h.innerHTML = `<div class="bob">${HORSE}</div>`; document.body.appendChild(h);
+    const W = vw+330, dur = Math.max(3000, Math.min(4200, vw*4.5)), X = f => (-170 + f*W)+"px";
+    // part vite, ralentit, s'arrête souffler, trébuche, repart en boitant
+    h.animate([
+      {transform:`translateX(${X(0)})`},
+      {transform:`translateX(${X(.30)})`, offset:.22},
+      {transform:`translateX(${X(.46)})`, offset:.42},
+      {transform:`translateX(${X(.52)})`, offset:.55},
+      {transform:`translateX(${X(.53)})`, offset:.66},
+      {transform:`translateX(${X(.60)})`, offset:.76},
+      {transform:`translateX(${X(1)})`}
+    ], {duration:dur, easing:"linear"}).onfinish = () => h.remove();
+    const at = (f, fn) => setTimeout(()=>{ if(h.isConnected) fn(); }, f*dur);
+    const say = (txt, ms) => { const b = document.createElement("div"); b.className = "bubble"; b.textContent = txt; const hr = h.getBoundingClientRect(); b.style.left = Math.min(vw-110, hr.left+hr.width*.7)+"px"; b.style.top = (hr.top-26)+"px"; document.body.appendChild(b);
+      b.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.08)",offset:.2},{opacity:1,transform:"none",offset:.85},{opacity:0}], {duration:ms, easing:"ease-out"}).onfinish = () => b.remove(); };
+    const sweat = n => { for(let i=0;i<n;i++) setTimeout(()=>{ if(!h.isConnected) return; const hr = h.getBoundingClientRect(), d = document.createElement("i"); d.className = "sweat";
+      d.style.left = (hr.left+hr.width*.72)+"px"; d.style.top = (hr.top+hr.height*.1)+"px"; document.body.appendChild(d);
+      d.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${-20-Math.random()*25}px,${-14-Math.random()*10}px)`,opacity:1,offset:.4},{transform:`translate(${-36-Math.random()*30}px,30px)`,opacity:0}], {duration:700, easing:"ease-out"}).onfinish = () => d.remove(); }, i*140); };
+    const dust = () => { const hr = h.getBoundingClientRect(), d = document.createElement("i"); d.className = "dust"; const sz = 10+Math.random()*14;
+      d.style.cssText = `width:${sz}px;height:${sz}px;left:${hr.left+20}px;top:${hr.top+hr.height-14+Math.random()*6}px`; document.body.appendChild(d);
+      d.animate([{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:"translate(-30px,-16px) scale(1.8)"}], {duration:650, easing:"ease-out"}).onfinish = () => d.remove(); };
+    for(let i=0;i<6;i++) at(i*.05, dust);
+    at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
+    at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); say("Pfff…", 900); });
+    at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
+    at(.64, ()=>{ h.classList.add("trip"); say("Hi… han…", 1000); for(let i=0;i<4;i++) dust(); });
+    at(.75, ()=>{ h.classList.remove("trip"); h.style.setProperty("--lt",".55s"); sweat(2); });
   }
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
