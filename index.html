@@ -129,6 +129,12 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .seal{display:inline-block;width:28px;height:28px;flex:none;transform:rotate(-12deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .seal svg,.bigseal svg{width:100%;height:100%;display:block}
 .bigseal{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;z-index:2;pointer-events:none;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.stamptag{position:absolute;left:50%;top:50%;margin:-11px 0 0 30px;transform:rotate(-6deg);z-index:2;pointer-events:none;font-family:var(--fd);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--wax);border:2px solid var(--wax);border-radius:3px;padding:0 6px;background:rgba(251,244,225,.85);animation:tagIn .35s .3s ease-out both}
+.row.thud{animation:thud .28s .18s ease-out}
+.megaseal{position:fixed;left:50%;top:42%;z-index:29;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translate(-50%,-50%)}
+.megaseal .bigseal{position:static;width:110px;height:110px;margin:0}
+.megaseal .stamptag{position:static;margin:0;transform:rotate(-6deg);font-size:16px;padding:2px 10px}
+.megaseal.out{opacity:0;transition:opacity .35s ease}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--fd);font-weight:600;color:var(--brass);border-bottom:1px solid #5a4330;padding:6px 2px 4px;margin-top:6px}
 .mhead small{font-family:var(--fb);color:#cbb88f;font-size:14px;display:inline-flex;gap:6px;align-items:center}
 .paper{background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.55);padding:6px 0 10px}
@@ -231,7 +237,10 @@ textarea.fi{min-height:84px;resize:vertical}
 .scroll-ic::before{top:-3px}.scroll-ic::after{bottom:-3px}
 .np{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,6,.55);border-radius:inherit}
 .np[hidden]{display:none}
-.np-scroll{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:stretch;animation:unroll .32s cubic-bezier(.2,.9,.3,1);transform-origin:50% 0}
+.np-scroll{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:stretch}
+.np-paper.rolling{overflow:hidden}
+.np-rod.spin{background-size:100% 6px;animation:rodSpin .12s linear infinite}
+@keyframes rodSpin{to{filter:brightness(1.18)}}
 .np-rod{height:14px;margin:0 -10px;border-radius:7px;background:linear-gradient(#b07a3e,#6e4320 60%,#4a2a12);box-shadow:0 3px 6px rgba(0,0,0,.45);position:relative;z-index:1}
 .np-paper{background:radial-gradient(ellipse at 30% 20%,#fbf1d6,#ecd9a8 70%,#dcc28a);color:var(--ink);padding:10px 16px 12px;margin:-4px 0;box-shadow:inset 0 0 18px rgba(120,80,30,.35);display:flex;flex-direction:column;gap:8px}
 .np-head{display:flex;align-items:center}
@@ -239,8 +248,6 @@ textarea.fi{min-height:84px;resize:vertical}
 .np textarea{width:100%;min-height:200px;max-height:50vh;resize:vertical;background:repeating-linear-gradient(transparent 0 27px,rgba(106,86,64,.25) 27px 28px);border:none;border-radius:4px;padding:2px 4px;font:17px/28px var(--fb);color:var(--ink);outline:none}
 .np textarea:focus-visible{box-shadow:0 0 0 2px rgba(124,33,23,.35)}
 .np-foot{display:flex;justify-content:flex-end}
-@keyframes unroll{from{transform:scaleY(.15);opacity:0}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.np-scroll{animation:none}}
 
 /* Couleurs des crans (après les règles de pastilles, pour rester visibles) */
 .crans.l1 i:nth-child(-n+1){background:#3d7a3a}
@@ -250,6 +257,8 @@ textarea.fi{min-height:84px;resize:vertical}
 
 /* Animations */
 @keyframes stamp{0%{transform:scale(2.6) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+@keyframes tagIn{from{opacity:0;transform:rotate(-6deg) scale(1.8)}to{opacity:1}}
+@keyframes thud{30%{transform:translateY(2px) scale(.995)}60%{transform:translateY(-1px)}}
 @keyframes pin{from{transform:translateY(-16px) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes bump{40%{transform:scale(1.4)}}
 @keyframes tin{from{transform:translate(-50%,14px);opacity:0}}
@@ -258,6 +267,14 @@ textarea.fi{min-height:84px;resize:vertical}
 .bump{animation:bump .45s ease}
 .toast.in{animation:tin .25s ease}
 
+.rankup{position:fixed;left:50%;top:0;z-index:40;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.rankup .cord{width:150px;height:30px;border:3px solid #6e4320;border-bottom:none;border-radius:50% 50% 0 0 / 100% 100% 0 0;margin-bottom:-4px}
+.rankup .rod{width:250px;height:12px;border-radius:6px;background:linear-gradient(#e2bd6a,#9a6b25 60%,#5f3d12)}
+.rankup .cloth{width:220px;padding:14px 16px 34px;text-align:center;color:#f8e7bf;background:linear-gradient(#8f2a1c,#6e1d13);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:inset 0 0 0 3px rgba(240,195,90,.55);border-top:2px solid #f0c35a}
+.rankup small{display:block;font-family:var(--fd);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#f0c35a}
+.rankup b{display:block;font-family:var(--fd);font-weight:800;font-size:28px;line-height:1.2;margin-top:4px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.rankup .crest{display:block;font-size:22px;color:#f0c35a;margin-top:4px}
+.rankup i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe08a;box-shadow:0 0 6px #ffd35a;pointer-events:none}
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,#3a1636 0%,#1d0a22 70%);transition:opacity .6s ease,visibility .6s}
 #splash.out{opacity:0;visibility:hidden}
 #splash .sc{position:relative;width:min(62vw,300px);aspect-ratio:1}
@@ -609,6 +626,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     document.querySelectorAll(".tab").forEach(b=>{ b.setAttribute("aria-selected", b.dataset.tab===tab); const n=b.querySelector(".n"); n.textContent = nb(b.dataset.tab); bump(n, "t"+b.dataset.tab, n.textContent); });
     const tot = purseTotal(), rk = rankIdx(tot), cur = RANKS[rk], nxt = RANKS[rk+1];
     if(purseFly) prev.purse = tot; else { $("#purseN").textContent = tot; bump($("#purseN"), "purse", tot); }
+    if(ready && "rank" in prev && rk > prev.rank && Date.now()-lastAct < 5000){ const lvl = rk; setTimeout(()=>rankUp(lvl), purseFly ? 1100 : 200); }
     $("#rankName").textContent = cur[1]; bump($("#rankName"), "rank", rk);
     $("#xpBar").style.width = nxt ? Math.round((tot-cur[0])/(nxt[0]-cur[0])*100)+"%" : "100%";
     $("#xpTxt").textContent = nxt ? `${tot} / ${nxt[0]} pièces` : `${tot} pièces · rang suprême`;
@@ -727,7 +745,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   $("#toastUndo").addEventListener("click", ()=>{ if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
   // Pièces d'or qui volent vers la bourse, nombre selon le gain
-  let purseFly = 0;
+  let purseFly = 0, lastAct = 0;
   function fly(r, n){
     if(!motion()) return;
     const purse = $("#purse"), pn = $("#purseN"), p = purse.getBoundingClientRect();
@@ -764,6 +782,47 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       setTimeout(()=>{ if(c.isConnected){ c.remove(); landed++; if(landed===k) done(); } }, 820+i*75+600);
     }
   }
+  function megaSeal(){
+    if(!motion()) return;
+    const m = document.createElement("div"); m.className = "megaseal"; m.setAttribute("aria-hidden","true");
+    m.innerHTML = `<span class="bigseal">${SEAL}</span><span class="stamptag">Accomplie</span>`;
+    document.body.appendChild(m);
+    setTimeout(()=>m.classList.add("out"), 1000); setTimeout(()=>m.remove(), 1400);
+  }
+  // ---------- Passage de rang : fanfare et bannière ----------
+  let actx = null;
+  function fanfare(){
+    try {
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      const t0 = actx.currentTime+.05, notes = [[523.25,0,.14],[659.25,.15,.14],[783.99,.30,.14],[1046.5,.45,.55]];
+      notes.forEach(([f,at,d])=>{ ["sawtooth","triangle"].forEach((type,j)=>{
+        const o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
+        o.type = type; o.frequency.value = f*(j?1:1.003); lp.type = "lowpass"; lp.frequency.value = 2400;
+        g.gain.setValueAtTime(0, t0+at); g.gain.linearRampToValueAtTime(j?.07:.035, t0+at+.02); g.gain.setValueAtTime(j?.07:.035, t0+at+d-.05); g.gain.linearRampToValueAtTime(0, t0+at+d);
+        o.connect(lp).connect(g).connect(actx.destination); o.start(t0+at); o.stop(t0+at+d+.02);
+      }); });
+    } catch(e){}
+  }
+  function rankUp(rk){
+    fanfare();
+    document.querySelectorAll(".rankup").forEach(x=>x.remove());
+    const b = document.createElement("div"); b.className = "rankup"; b.setAttribute("role","status");
+    b.innerHTML = `<span class="cord"></span><span class="rod"></span><div class="cloth"><small>Nouveau rang</small><b>${esc(RANKS[rk][1])}</b><span class="crest">⚜</span></div>`;
+    document.body.appendChild(b);
+    const bye = () => { if(!b.isConnected) return; if(motion()) b.animate([{transform:"translate(-50%,0)"},{transform:"translate(-50%,-110%)"}], {duration:420, easing:"ease-in", fill:"forwards"}).onfinish = () => b.remove(); else b.remove(); };
+    b.addEventListener("click", bye); setTimeout(bye, 3200);
+    if(!motion()) return;
+    b.animate([{transform:"translate(-50%,-110%)"},{transform:"translate(-50%,8%)",offset:.7},{transform:"translate(-50%,-2%)",offset:.88},{transform:"translate(-50%,0)"}], {duration:650, easing:"ease-out"});
+    const cl = b.querySelector(".cloth");
+    cl.animate([{transform:"rotate(0)"},{transform:"rotate(2.5deg)"},{transform:"rotate(-2deg)"},{transform:"rotate(1deg)"},{transform:"rotate(0)"}], {duration:1400, delay:550, easing:"ease-in-out"});
+    cl.style.transformOrigin = "50% 0";
+    for(let i=0;i<14;i++){
+      const sp = document.createElement("i"); b.appendChild(sp);
+      const a = Math.random()*Math.PI*2, r = 90+Math.random()*70;
+      sp.style.left = "50%"; sp.style.top = "55%";
+      sp.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:0},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*r*.6}px,${Math.sin(a)*r*.6}px) scale(1.2)`,opacity:1,offset:.4},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*r}px,${Math.sin(a)*r+30}px) scale(.3)`,opacity:0}], {duration:1100, delay:500+Math.random()*350, easing:"ease-out", fill:"both"}).onfinish = () => sp.remove();
+    }
+  }
   const centerRect = () => ({left:innerWidth/2, top:innerHeight/2, width:0, height:0});
   const rankMsg = r0 => { const r1 = rankIdx(purseTotal()); return r1>r0 ? ` · Nouveau rang : ${RANKS[r1][1]} !` : ""; };
   const plural = n => `${n} pièce${n>1?"s":""}`;
@@ -792,7 +851,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
-    busy.add(id);
+    busy.add(id); lastAct = Date.now();
     if(to==="encours") gallop(document.querySelector(`.rowwrap[data-id="${id}"]`));
     const out = Object.assign({}, it, {statut:to, fini: CLOSED.includes(to) ? today() : ""});
     const g = gainOf(out), r0 = rankIdx(purseTotal());
@@ -801,10 +860,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       hold++;
       try {
         if(to==="termine"){
-          const s = document.createElement("span"); s.className = "bigseal"; s.innerHTML = SEAL; wrap.querySelector(".row").appendChild(s);
+          const row = wrap.querySelector(".row");
+          const s = document.createElement("span"); s.className = "bigseal"; s.innerHTML = SEAL; row.appendChild(s);
+          const tg = document.createElement("span"); tg.className = "stamptag"; tg.textContent = "Accomplie"; row.appendChild(tg);
+          row.classList.add("thud");
           const btn = wrap.querySelector(".act");
           setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g), 250);
-          await wait(750);
+          await wait(950);
         }
         wrap.style.height = wrap.offsetHeight+"px"; void wrap.offsetHeight; wrap.classList.add("leaving");
         await wait(270);
@@ -838,8 +900,22 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Parchemin des notes
   function notesPrev(){ const v = $("#e_n").value.trim(), b = $("#e_nb"); b.classList.toggle("has", !!v); $("#e_nprev").textContent = v ? v.replace(/\s+/g," ") : "Dérouler le parchemin"; }
   const npOpen = () => !$("#np").hidden;
-  function openNotes(){ $("#np").hidden = false; setTimeout(()=>{ const t=$("#e_n"); t.focus(); t.setSelectionRange(t.value.length,t.value.length); }, 60); }
-  function closeNotes(){ if(!npOpen()) return; $("#np").hidden = true; notesPrev(); $("#e_nb").focus(); }
+  let npAnim = null;
+  function scroll(open){
+    const paper = document.querySelector(".np-paper"), rods = document.querySelectorAll(".np-rod");
+    if(npAnim){ npAnim.cancel(); npAnim = null; }
+    if(!motion()) return Promise.resolve();
+    const h = paper.offsetHeight;
+    paper.classList.add("rolling"); rods.forEach(r=>r.classList.add("spin"));
+    const k = [{height:"0px",paddingTop:"0px",paddingBottom:"0px"},{height:h+"px"}];
+    npAnim = paper.animate(open ? k : k.reverse(), {duration: open ? 520 : 380, easing: open ? "cubic-bezier(.25,.8,.3,1)" : "cubic-bezier(.6,0,.8,.4)"});
+    const scr = document.querySelector(".np-scroll");
+    scr.animate(open ? [{opacity:0,transform:"scale(.96)"},{opacity:1,transform:"none",offset:.25},{opacity:1}] : [{opacity:1},{opacity:1,offset:.75},{opacity:0,transform:"scale(.96)"}], {duration: open ? 520 : 380});
+    return npAnim.finished.catch(()=>{}).then(()=>{ paper.classList.remove("rolling"); rods.forEach(r=>r.classList.remove("spin")); npAnim = null; });
+  }
+  let npClosing = false;
+  function openNotes(){ $("#np").hidden = false; npClosing = false; scroll(true); setTimeout(()=>{ const t=$("#e_n"); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length,t.value.length); }, 60); }
+  async function closeNotes(){ if(!npOpen() || npClosing) return; npClosing = true; notesPrev(); await scroll(false); npClosing = false; $("#np").hidden = true; $("#e_nb").focus(); }
   $("#e_nb").addEventListener("click", openNotes);
   $("#np_x").addEventListener("click", closeNotes);
   $("#np_ok").addEventListener("click", closeNotes);
@@ -896,10 +972,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       ...fields,
       fini: CLOSED.includes(st) ? (stOf(it)===st && it.fini && !isNew ? it.fini : today()) : ""
     });
-    const accomplished = st==="termine" && (isNew || stOf(it)!=="termine");
+    const accomplished = st==="termine" && (isNew || stOf(it)!=="termine"); lastAct = Date.now();
     const r0 = rankIdx(purseTotal());
     closeSheet();
-    if(accomplished) fly(centerRect(), gainOf(out));
+    if(accomplished){ megaSeal(); setTimeout(()=>fly(centerRect(), gainOf(out)), 380); }
     else if(st==="encours" && (isNew || stOf(it)!=="encours")) gallop(null);
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" ? out.id : null; }
     save(out);
