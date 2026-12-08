@@ -1207,7 +1207,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
     busy.add(id); lastAct = Date.now();
-    if(to==="encours") gallop(document.querySelector(`.rowwrap[data-id="${id}"]`));
+    const goRow = document.querySelector(`.rowwrap[data-id="${id}"]`), goBtn = goRow && goRow.querySelector(".act");
+    if(to==="encours" && !(motion() && goBtn && goBtn.querySelector(".ic-ane"))) gallop(goRow);
     const out = Object.assign({}, it, {statut:to, fini: CLOSED.includes(to) ? today() : ""});
     const g = gainOf(out), r0 = rankIdx(purseTotal());
     const wrap = [...document.querySelectorAll(".rowwrap")].find(w=>w.dataset.id===id);
@@ -1216,6 +1217,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       try {
         const pause = animAct(wrap.querySelector(".act"), to);
         if(pause) await wait(pause);
+        if(to==="encours" && wrap.querySelector(".ic-ane")) gallop(wrap);
         if(to==="termine"){
           const row = wrap.querySelector(".row");
           const mt = metalOf(out.recompense);
@@ -1249,7 +1251,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       ic.animate([{transform:"none"},{transform:"rotate(-9deg) translateX(-1px)"},{transform:"rotate(8deg) translateX(1px)"},{transform:"rotate(-7deg)"},{transform:"rotate(6deg)"},{transform:"rotate(-3deg)"},{transform:"none"}], {duration:520, easing:"ease-in-out"});
       ic.querySelector(".ears").animate([{transform:"none"},{transform:"rotate(-25deg)"},{transform:"rotate(20deg)"},{transform:"rotate(-15deg)"},{transform:"none"}], {duration:520});
       ic.querySelector(".ears").style.transformOrigin = "31px 6px";
-      return 450; }
+      // puis l'ombre sort péniblement du bouton
+      btn.style.overflow = "hidden"; ic.style.position = "relative"; ic.style.zIndex = "1";
+      const w = btn.getBoundingClientRect().width;
+      ic.animate([{transform:"none"},{transform:"translateX(6px) translateY(-1px) rotate(-4deg)",offset:.18},{transform:"translateX(10px) rotate(3deg)",offset:.32},{transform:"translateX(12px) translateY(1px) rotate(6deg)",offset:.45},{transform:"translateX(20px) translateY(-1px) rotate(-5deg)",offset:.62},{transform:"translateX(26px) rotate(4deg)",offset:.75},{transform:`translateX(${w}px) rotate(-3deg)`}],
+        {duration:1000, delay:520, easing:"cubic-bezier(.5,0,.9,.6)", fill:"forwards"});
+      return 1500; }
     if(to==="termine"){ const ic = btn.querySelector(".ic-tampon"); if(!ic) return 0;
       const st = ic.querySelector(".stp"); st.style.transformOrigin = "12px 18px";
       st.animate([{transform:"none"},{transform:"translateY(-6px) rotate(-8deg)",offset:.35},{transform:"translateY(2px) scaleY(.82)",offset:.5},{transform:"translateY(1px) scaleY(.9)",offset:.62},{transform:"none"}], {duration:620, easing:"ease-in-out"});
