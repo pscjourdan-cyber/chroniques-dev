@@ -659,6 +659,12 @@ header{position:relative;z-index:7}
 .row.ab .ti{color:#4f463b}
 .thead button{color:#e3d2aa;text-shadow:0 1px 2px #000}
 .scroll-btn span:last-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Tout supprimer */
+.wipe{background:none;border:1px solid var(--wax);color:var(--wax);border-radius:6px;font:700 14px var(--fb);padding:6px 10px;min-height:38px;cursor:pointer;margin-top:4px}
+.wbox h3{color:var(--wax)}
+.wbox p{margin:0}
+.btn.danger{background:linear-gradient(#b3261e,#7a130d)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -688,6 +694,7 @@ header{position:relative;z-index:7}
       <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
+      <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
     </div>
     </div>
     <button type="button" class="snd" id="sndBtn" aria-pressed="true" aria-label="Sons" title="Sons"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -798,6 +805,11 @@ header{position:relative;z-index:7}
     <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Tout effacer</button><span class="sp"></span><button type="button" class="ghost" id="qm_exp">Exporter (.xlsx)</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
   </details>
   <p class="qhelp" id="qm_msg" role="status"></p>
+</div></div>
+<div class="qmodal" id="wm" hidden role="alertdialog" aria-modal="true" aria-labelledby="wm_t" aria-describedby="wm_d"><div class="qbox wbox">
+  <h3 id="wm_t"></h3>
+  <p id="wm_d"></p>
+  <div class="qfoot"><span class="sp"></span><button type="button" class="ghost" id="wm_no"></button><button type="button" class="btn danger" id="wm_ok"></button></div>
 </div></div>
 <footer class="foot"><a class="credit" href="https://pngtree.com" target="_blank" rel="noopener">Fond : Pngtree</a></footer>
 <script type="module">
@@ -1997,6 +2009,27 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const onScroll = () => { const r = add.getBoundingClientRect(); fab.hidden = r.bottom > 0; bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 0 && window.scrollY > 0); };
     addEventListener("scroll", onScroll, {passive:true}); onScroll();
     fab.addEventListener("click", ()=>{ window.scrollTo({top:0, behavior: motion() ? "smooth" : "auto"}); setTimeout(()=>$("#newTitle").focus({preventScroll:true}), motion() ? 350 : 0); }); }
+
+  // ---------- Tout supprimer : deux confirmations ----------
+  function wipeStep(k){
+    const n = items.length, m = $("#wm");
+    if(k===1){ $("#wm_t").textContent = "Attention"; $("#wm_d").textContent = `Toutes tes chroniques (${n}) vont être supprimées définitivement, sur tous tes appareils. Ta bourse et ton rang repartiront de zéro.`; $("#wm_no").textContent = "Annuler"; $("#wm_ok").textContent = "Continuer"; }
+    else { $("#wm_t").textContent = "Vous êtes vraiment sûr ?"; $("#wm_d").textContent = "Cette action ne peut pas être annulée."; $("#wm_no").textContent = "Non"; $("#wm_ok").textContent = "Oui, tout supprimer"; }
+    m.dataset.k = k; m.hidden = false; $("#wm_no").focus();
+  }
+  $("#btnWipe").addEventListener("click", ()=>{ closePops(); if(!items.length){ toast("Le carnet est déjà vide."); return; } wipeStep(1); });
+  $("#wm_no").addEventListener("click", ()=>{ $("#wm").hidden = true; });
+  $("#wm").addEventListener("click", e=>{ if(e.target.id==="wm") $("#wm").hidden = true; });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#wm").hidden) $("#wm").hidden = true; });
+  $("#wm_ok").addEventListener("click", async ()=>{
+    if($("#wm").dataset.k==="1") return wipeStep(2);
+    $("#wm").hidden = true;
+    const ids = items.map(i=>i.id), n = ids.length; items = []; render();
+    if(local || !col){ try { localStorage.setItem(LS, "[]"); } catch(e){} }
+    else { let ko = 0; for(const id of ids){ try { await col.doc(id).delete(); } catch(e){ ko++; } } if(ko) banner(`Suppression incomplète : ${ko} chronique(s) n'ont pas pu être supprimées.`); }
+    try { localStorage.setItem(CACHE, "[]"); } catch(e){}
+    toast(`${n} chronique${n>1?"s":""} supprimée${n>1?"s":""}.`);
+  });
 
   // ---------- Interactions ----------
   $("#addForm").addEventListener("submit", e=>{
