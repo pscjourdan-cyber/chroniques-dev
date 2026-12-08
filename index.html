@@ -377,14 +377,14 @@ textarea.fi{min-height:84px;resize:vertical}
 .np-foot{display:flex;justify-content:flex-end}
 
 /* Couleurs des crans (après les règles de pastilles, pour rester visibles) */
-.crans.l1{--sk:#3d7a3a}
-.crans.l2{--sk:#c08a1c}
-.crans.l3{--sk:#b8392a}
-.crans.l4{--sk:#7a3fa8}
-.pill[aria-pressed="true"] .crans.l1{--sk:#8fd18a}
-.pill[aria-pressed="true"] .crans.l2{--sk:#f0c25a}
-.pill[aria-pressed="true"] .crans.l3{--sk:#f08a7a}
-.pill[aria-pressed="true"] .crans.l4{--sk:#c99af0}
+.crans.l1{--sk:#d4a10f}
+.crans.l2{--sk:#e07b12}
+.crans.l3{--sk:#d0461b}
+.crans.l4{--sk:#b3121b}
+.pill[aria-pressed="true"] .crans.l1{--sk:#ffd54a}
+.pill[aria-pressed="true"] .crans.l2{--sk:#ffa040}
+.pill[aria-pressed="true"] .crans.l3{--sk:#ff7a50}
+.pill[aria-pressed="true"] .crans.l4{--sk:#ff4a4a}
 
 /* Animations */
 @keyframes stamp{0%{transform:scale(2.6) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:1}}
@@ -691,7 +691,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const CLOSED = ["termine","annule"];
   const NEXT = {backlog:{to:"encours",l:"Partir ▶",c:"go"}, encours:{to:"termine",l:"Accomplir ✓",c:"ok"}, termine:{to:"backlog",l:"Rouvrir ↺",c:""}, annule:{to:"backlog",l:"Rouvrir ↺",c:""}};
   const REW = [{id:"",l:"Aucune"},{id:"cuivre",l:"Cuivre"},{id:"argent",l:"Argent"},{id:"or",l:"Or"}];
-  const DIF = [{id:"",l:"Aucune"},{id:"facile",l:"Facile"},{id:"moyen",l:"Moyen"},{id:"difficile",l:"Difficile"},{id:"combattant",l:"Parcours du combattant"}];
+  const DIF = [{id:"",l:"Aucune"},{id:"facile",l:"Facile"},{id:"moyen",l:"Moyen"},{id:"difficile",l:"Difficile"},{id:"combattant",l:"Inhumain"}];
   const OLD_DIF = {ardue:"moyen", epique:"difficile"};
   const RW = {cuivre:1,argent:2,or:3}, DL = {facile:1,moyen:2,difficile:3,combattant:4};
   const REWV = {cuivre:2,argent:5,or:10}, DIFM = {facile:1,moyen:1.5,difficile:2,combattant:3};
@@ -742,7 +742,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
   }
   const coinH = id => RW[id] ? `<span class="coin ${id}" role="img" aria-label="Récompense ${esc(lbl(REW,id))}" title="Récompense : ${esc(lbl(REW,id))}"></span>` : "";
-  // Difficulté : 1 à 3 petits crânes, crâne couronné pour le Parcours du combattant
+  // Difficulté : 1 à 3 petits crânes, crâne couronné pour Inhumain (valeur stockée : « combattant »)
   const SKULL = '<path class="bone" d="M8 1.5C4.4 1.5 2 4 2 7.2c0 1.9.9 3.2 2.2 3.9V13a1 1 0 0 0 1 1h5.6a1 1 0 0 0 1-1v-1.9C13.1 10.4 14 9.1 14 7.2 14 4 11.6 1.5 8 1.5Z"/><circle class="hole" cx="5.6" cy="7.5" r="1.65"/><circle class="hole" cx="10.4" cy="7.5" r="1.65"/><path class="hole" d="M8 9.4l-.9 1.5h1.8Z"/><path class="teeth" d="M6.6 12.1v1.9M8 12.1v1.9M9.4 12.1v1.9"/>';
   const skullSvg = () => `<svg class="sk" viewBox="0 0 16 16" aria-hidden="true">${SKULL}</svg>`;
   const crownSvg = () => `<svg class="sk king" viewBox="0 -5 16 21" aria-hidden="true"><path class="crown" d="M3.3 .6 3.8-4l2.3 2.2L8-5l1.9 3.2L12.2-4l.5 4.6Z"/>${SKULL}</svg>`;
