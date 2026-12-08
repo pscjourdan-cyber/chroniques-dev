@@ -24,7 +24,7 @@
   --wood:#2b1d13;--wood-2:#3a281b;--plank:#21160e;
   --parch:#f1e4c3;--parch-2:#e6d4a9;--ink:#2a1d12;--soft:#6a5640;
   --wax:#9b2c1f;--brass:#c9a04a;--line:#cdb88a;--gold:#f5d27a;
-  --c-trav:#b5651d;--c-achat:#2f6aa3;--c-livre:#3d7a3a;--c-film:#7b3fa0;--c-autre:#7f7468;
+  --c-maison:#b5651d;--c-achat:#2f6aa3;--c-dem:#7f7468;--c-sante:#b8392a;--c-livre:#3d7a3a;--c-film:#7b3fa0;--c-sortie:#1f8a8a;--c-autre:#7f7468;
   --fd:"Cinzel",Georgia,serif;--fb:"Alegreya",Georgia,serif;
   color-scheme:dark;
 }
@@ -198,6 +198,8 @@ textarea.fi{min-height:84px;resize:vertical}
 .pill[aria-pressed="true"] .crans i{background:rgba(255,255,255,.22)}
 .pills.sm .pill{min-height:34px;padding:4px 10px;font-size:14px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .wide{grid-column:1/-1}
+.row2:empty{display:none}
 .gain{margin:-4px 0 0;font-size:15px;color:var(--soft);display:flex;align-items:center;gap:7px}
 .gain b{color:#7d5206}
 .meta{margin:0;font-size:14px;color:var(--soft)}
@@ -365,10 +367,7 @@ textarea.fi{min-height:84px;resize:vertical}
       <p class="gain" id="e_gain"></p>
       <div><label class="fl" for="e_d">Date prévue</label><div class="pills sm" id="p_date" style="margin-bottom:6px"></div><input class="fi" type="date" id="e_d" aria-label="Jour précis"></div>
       <div><span class="fl">Catégorie</span><div class="pills" id="p_cat"></div></div>
-      <div class="row2">
-        <div><label class="fl" for="e_p">Budget estimé</label><input class="fi" id="e_p" placeholder="ex. 80 €"></div>
-        <div><label class="fl" for="e_l">Lien</label><input class="fi" id="e_l" inputmode="url" placeholder="https://"></div>
-      </div>
+      <div class="row2" id="catFields"></div>
       <p class="meta" id="e_link"></p>
       <p class="meta" id="e_date"></p>
     </div>
@@ -416,12 +415,44 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 {
   // ---------- Référentiels ----------
   const CATS = [
-    {id:"travaux",l:"Petits travaux",c:"var(--c-trav)"},
-    {id:"achats",l:"Envies d'achat",c:"var(--c-achat)"},
-    {id:"livres",l:"Livres",c:"var(--c-livre)"},
-    {id:"films",l:"Films et séries",c:"var(--c-film)"},
-    {id:"autre",l:"Autre",c:"var(--c-autre)"}
+    {id:"maison",l:"Maison",c:"var(--c-maison)"},
+    {id:"achats",l:"Achats",c:"var(--c-achat)"},
+    {id:"demarches",l:"Démarches",c:"var(--c-dem)"},
+    {id:"sante",l:"Santé",c:"var(--c-sante)"},
+    {id:"lire",l:"Lire",c:"var(--c-livre)"},
+    {id:"regarder",l:"Regarder",c:"var(--c-film)"},
+    {id:"sorties",l:"Sorties et projets",c:"var(--c-sortie)"}
   ];
+  const OLD_CAT = {travaux:"maison", livres:"lire", films:"regarder", autre:"maison"};
+  // Champs propres à chaque catégorie (k = clé Firestore ; prix et lien gardent leurs anciens noms)
+  const FL = {
+    lieu:{k:"lieu",l:"Pièce ou lieu",ph:"ex. salle de bain"},
+    materiel:{k:"materiel",l:"Matériel à prévoir",ph:"ex. joint, clé à molette",area:1},
+    budget:{k:"prix",l:"Budget estimé",ph:"ex. 80 €"},
+    lien:{k:"lien",l:"Lien",ph:"https://",url:1},
+    magasin:{k:"magasin",l:"Magasin",ph:"ex. Leroy Merlin, en ligne"},
+    paye:{k:"paye",l:"Prix payé",ph:"ex. 72 €"},
+    organisme:{k:"organisme",l:"Organisme",ph:"ex. CAF, impôts, banque"},
+    dossier:{k:"dossier",l:"N° de dossier",ph:"référence, identifiant"},
+    contact:{k:"contact",l:"Contact",ph:"téléphone, e-mail ou site"},
+    praticien:{k:"praticien",l:"Praticien",ph:"ex. Dr Martin, dentiste"},
+    frequence:{k:"frequence",l:"Fréquence",ph:"ex. tous les 6 mois"},
+    auteur:{k:"auteur",l:"Auteur",ph:"ex. Frank Herbert"},
+    format:{k:"format",l:"Format",opts:["Papier","Liseuse","Audio","BD"]},
+    ou:{k:"ou",l:"Où le trouver",ph:"ex. médiathèque, prêt d'un ami"},
+    type:{k:"type",l:"Type",opts:["Film","Série","Documentaire","Jeu"]},
+    plateforme:{k:"plateforme",l:"Plateforme",ph:"ex. cinéma, Netflix, Arte"},
+    real:{k:"realisateur",l:"Réalisateur",ph:"ex. Denis Villeneuve"},
+    lieuS:{k:"lieu",l:"Lieu",ph:"ex. Annecy"},
+    avec:{k:"avec",l:"Avec qui",ph:"ex. en famille"}
+  };
+  const CF = {
+    maison:["lieu","budget","materiel"], achats:["budget","magasin","lien","paye"],
+    demarches:["organisme","dossier","contact"], sante:["praticien","contact","frequence"],
+    lire:["auteur","ou","format"], regarder:["plateforme","real","type"],
+    sorties:["lieuS","avec","budget","lien"]
+  };
+  const FKEYS = [...new Set(Object.values(FL).map(f=>f.k))];
   const STAT = [{id:"backlog",l:"À l'affiche"},{id:"encours",l:"En route"},{id:"termine",l:"Accomplie"},{id:"annule",l:"Abandonnée"}];
   const OLD_STAT = {todo:"backlog", doing:"encours", done:"termine", abandon:"annule"};
   const CLOSED = ["termine","annule"];
@@ -445,7 +476,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const normUrl = u => { u=(u||"").trim(); return u && !/^https?:\/\//i.test(u) ? "https://"+u : u; };
   const lbl = (arr,id) => (arr.find(o=>o.id===id)||{}).l || "";
   const cap = s => s ? s[0].toUpperCase()+s.slice(1) : s;
-  const catOf = id => CATS.find(c=>c.id===id) || CATS[4];
+  const catOf = id => CATS.find(c=>c.id===(OLD_CAT[id]||id)) || CATS[0];
   const ymd = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const parse = s => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m ? new Date(+m[1],+m[2]-1,+m[3]) : null; };
   const today = () => ymd(new Date());
@@ -484,7 +515,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const banner = t => { const b=$("#banner"); b.textContent=t||""; b.hidden=!t; };
 
   // ---------- Persistance en ligne (privée, synchronisée entre appareils) ----------
-  const norm = arr => { arr.forEach(i=>{ if(OLD_DIF[i.difficulte]) i.difficulte=OLD_DIF[i.difficulte]; i.statut=stOf(i); delete i.horizon; }); return arr; };
+  const norm = arr => { arr.forEach(i=>{ if(OLD_DIF[i.difficulte]) i.difficulte=OLD_DIF[i.difficulte]; i.statut=stOf(i); if(OLD_CAT[i.cat]) i.cat=OLD_CAT[i.cat]; if(!CATS.some(c=>c.id===i.cat)) i.cat="maison"; delete i.horizon; }); return arr; };
   const sig = arr => arr.map(i=>JSON.stringify(Object.keys(i).sort().map(k=>[k,i[k]]))).sort().join("|");
   const readJSON = k => { try { const v=JSON.parse(localStorage.getItem(k)||"null"); return Array.isArray(v) ? norm(v) : null; } catch(e){ return null; } };
   function fallback(msg){
@@ -550,7 +581,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
 
   // ---------- Filtres et tri ----------
-  const matchF = i => (!fcat || i.cat===fcat) && (!q || fold([i.titre,i.notes,i.prix].join(" ")).includes(q));
+  const matchF = i => (!fcat || i.cat===fcat) && (!q || fold([i.titre,i.notes].concat(FKEYS.map(k=>i[k])).join(" ")).includes(q));
   const dateKey = i => stOf(i)==="termine" ? (i.fini||"") : (i.echeance||"");
   function byDate(a,b,d){ const ka=dateKey(a), kb=dateKey(b); if(!ka||!kb) return (ka?0:1)-(kb?0:1); return d*(tab==="termine"?-1:1)*ka.localeCompare(kb); }
   const base = (a,b) => byDate(a,b,1) || (RW[b.recompense]||0)-(RW[a.recompense]||0) || (b.cree||"").localeCompare(a.cree||"");
@@ -789,16 +820,30 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#np_ok").addEventListener("click", closeNotes);
   $("#np").addEventListener("click", e=>{ if(e.target.id==="np") closeNotes(); });
 
+  // Champs de la catégorie : le brouillon garde les saisies quand on change de catégorie
+  let draft = {};
+  function readFields(){ document.querySelectorAll("#catFields [data-k]").forEach(el=>{ draft[el.dataset.k] = el.classList.contains("pills") ? getPill(el.id) : el.value; }); }
+  function renderFields(cat){
+    $("#catFields").innerHTML = (CF[cat]||[]).map((n,j)=>{ const f=FL[n], id="f_"+n, v=draft[f.k]||"";
+      if(f.opts) return `<div class="wide"><span class="fl">${esc(f.l)}</span><div class="pills sm" id="${id}" data-k="${f.k}">${f.opts.map(o=>`<button type="button" class="pill" data-v="${esc(o)}" aria-pressed="${o===v}">${esc(o)}</button>`).join("")}</div></div>`;
+      if(f.area) return `<div class="wide"><label class="fl" for="${id}">${esc(f.l)}</label><textarea class="fi" id="${id}" data-k="${f.k}" rows="2" placeholder="${esc(f.ph)}">${esc(v)}</textarea></div>`;
+      return `<div><label class="fl" for="${id}">${esc(f.l)}</label><input class="fi" id="${id}" data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph)}"${f.url?' inputmode="url"':''}></div>`;
+    }).join("");
+    const u = (CF[cat]||[]).includes("lien") ? safeUrl(normUrl(draft.lien)) : "";
+    $("#e_link").innerHTML = u ? `<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le lien ↗</a>` : "";
+  }
+  $("#catFields").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; const g=b.closest(".pills"); setPill(g.id, b.getAttribute("aria-pressed")==="true" ? "" : b.dataset.v); });
+  $("#p_cat").addEventListener("click", e=>{ if(!e.target.closest(".pill")) return; readFields(); renderFields(getPill("p_cat")); });
+
   function openSheet(it, isNew){
     editing = {it, isNew};
     $("#mt").textContent = isNew ? "Nouvelle chronique" : "Fiche de chronique";
     $("#e_ok").textContent = isNew ? "Épingler" : "Enregistrer";
     $("#e_t").value = it.titre||"";
-    setPill("p_rw", it.recompense||""); setPill("p_dif", it.difficulte||""); setPill("p_st", stOf(it)); setPill("p_cat", it.cat||"autre");
+    setPill("p_rw", it.recompense||""); setPill("p_dif", it.difficulte||""); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id);
     $("#e_d").value = it.echeance||""; syncDateChips();
-    $("#e_p").value = it.prix||""; $("#e_l").value = it.lien||""; $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
-    const u = safeUrl(it.lien);
-    $("#e_link").innerHTML = u ? `<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le lien ↗</a>` : "";
+    draft = {}; FKEYS.forEach(k=>{ draft[k] = it[k]||""; }); renderFields(catOf(it.cat).id);
+    $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
     $("#e_date").textContent = isNew ? "" : (it.cree ? "Créée le "+fmt(it.cree) : "") + (it.fini ? ` · ${stOf(it)==="termine"?"accomplie":"abandonnée"} le ${fmt(it.fini)}` : "");
     const d = $("#e_del"); d.hidden = isNew; d.textContent = "Retirer"; delete d.dataset.confirm;
     updGain();
@@ -818,9 +863,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const {it, isNew} = editing;
     const t = $("#e_t").value.trim(); if(!t){ $("#e_t").focus(); $("#e_t").placeholder = "Donne un titre à ta chronique"; return; }
     const st = getPill("p_st") || "backlog";
+    readFields(); const cat = getPill("p_cat")||"maison", fields = {};
+    (CF[cat]||[]).forEach(n=>{ const k=FL[n].k; fields[k] = FL[n].url ? normUrl(draft[k]) : (draft[k]||"").trim(); });
     const out = Object.assign({}, it, {
       titre:t, recompense:getPill("p_rw"), difficulte:getPill("p_dif"), echeance:$("#e_d").value||"", statut:st,
-      cat:getPill("p_cat")||"autre", prix:$("#e_p").value.trim(), lien:normUrl($("#e_l").value), notes:$("#e_n").value,
+      cat, notes:$("#e_n").value,
+      ...fields,
       fini: CLOSED.includes(st) ? (stOf(it)===st && it.fini && !isNew ? it.fini : today()) : ""
     });
     const accomplished = st==="termine" && (isNew || stOf(it)!=="termine");
@@ -846,7 +894,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Interactions ----------
   $("#addForm").addEventListener("submit", e=>{
     e.preventDefault();
-    openSheet({id:uid(), titre:$("#newTitle").value.trim(), statut: tab==="encours" ? "encours" : "backlog", cat: fcat || "travaux", cree:today()}, true);
+    openSheet({id:uid(), titre:$("#newTitle").value.trim(), statut: tab==="encours" ? "encours" : "backlog", cat: fcat || "maison", cree:today()}, true);
   });
   $("#tabs").addEventListener("click", e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab = b.dataset.tab; savePrefs(); render(); b.scrollIntoView({block:"nearest", inline:"nearest"}); });
   document.querySelector(".views").addEventListener("click", e=>{ const b=e.target.closest("[data-view]"); if(!b) return; view = b.dataset.view; savePrefs(); render(); });
@@ -869,7 +917,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const a = e.target.closest("[data-move]"); if(a){ e.stopPropagation(); return move(a.closest(".row").dataset.id, a.dataset.move); }
     const r = e.target.closest(".row,.ev"); if(r){ if(r.dataset.swiped) return; return openById(r.dataset.id); }
     const day = e.target.closest("[data-day]");
-    if(day) openSheet({id:uid(), titre:"", statut:"backlog", cat: fcat || "travaux", cree:today(), echeance:day.dataset.day}, true);
+    if(day) openSheet({id:uid(), titre:"", statut:"backlog", cat: fcat || "maison", cree:today(), echeance:day.dataset.day}, true);
   });
   $("#list").addEventListener("keydown", e=>{ const r=e.target.closest(".row"); if(r && e.target===r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openById(r.dataset.id); } });
 
