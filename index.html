@@ -517,6 +517,46 @@ textarea.fi{min-height:84px;resize:vertical}
 .qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qfoot .sp{flex:1}
 .foot .credit{color:#a98f66;font-size:.75rem;text-decoration:none}
 .foot button{background:none;border:0;color:#c9a96a;text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
+
+/* Lot 1 : clarté */
+.act .alab{display:block;font-size:11px;font-weight:700;line-height:1;color:var(--soft);letter-spacing:.01em}
+.act:has(.aic){flex-direction:column;gap:1px;padding:2px 4px;min-width:62px}
+.act.go .alab{color:#2f6aa3}.act.ok .alab{color:#3d7a3a}
+.mhead{background:rgba(20,12,6,.78);border:1px solid #5a4330;border-radius:6px;padding:6px 10px;margin-top:10px;color:var(--gold)}
+.mhead small{color:#e3d2aa}
+.add-plus{display:none}
+.sortw{display:none;position:relative}
+.sortw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.sortw[hidden]{display:none!important}
+.sh-foot{position:relative}
+.aband{border-color:var(--wax);color:var(--wax)}
+.aband[hidden]{display:none}
+.leave{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:8px 14px;background:#f3e3bd;border-top:2px solid var(--wax);font-weight:700;color:var(--ink)}
+.leave[hidden]{display:none}
+@media(max-width:600px){
+  header{flex-wrap:nowrap;align-items:center;padding-bottom:6px}
+  h1{font-size:24px}
+  .count{font-size:13.5px;margin-top:2px}
+  .hero{width:auto;margin-left:auto;gap:8px}
+  .rank{align-items:flex-end}
+  .rank b{font-size:12.5px}
+  .xp{width:64px}
+  .xpt{display:none}
+  .purse{font-size:16px;padding:3px 10px 3px 4px}
+  .purse .coin.big{width:20px;height:20px}
+  .add{flex-wrap:nowrap;padding:6px}
+  .add input{flex:1 1 auto;min-width:0;min-height:44px}
+  .add .btn{flex:none;width:46px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+  .add-plus{display:block;font-size:28px;line-height:1;margin-top:-3px}
+  .add-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tabs{gap:3px;width:100%;justify-content:space-between}
+  .tab{flex:1 0 auto;white-space:nowrap;justify-content:center;padding:4px 6px;font-family:var(--fb);font-weight:700;font-size:clamp(12px,3.2vw,14.5px);gap:4px;min-height:38px}
+  .tab .n{font-size:inherit}
+  #sortSel{display:block}
+  .sortw{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--brass);color:var(--parch);flex:none}
+  .views button{padding:4px 10px}
+  .sheet:not(.is-new) #e_close{display:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -545,7 +585,7 @@ textarea.fi{min-height:84px;resize:vertical}
 <div class="banner" id="banner" hidden></div>
 <form class="add" id="addForm" autocomplete="off">
   <input id="newTitle" placeholder="Titre de la chronique…" aria-label="Titre de la chronique" maxlength="140">
-  <button class="btn" type="submit">Ajouter une chronique</button>
+  <button class="btn" type="submit" title="Ajouter une chronique" aria-label="Ajouter une chronique"><span class="add-plus" aria-hidden="true">+</span><span class="add-l">Ajouter une chronique</span></button>
 </form>
 <div class="bar">
   <div class="tabs" id="tabs" role="tablist" aria-label="Statuts">
@@ -556,12 +596,12 @@ textarea.fi{min-height:84px;resize:vertical}
   </div>
   <div class="tools">
     <button class="icon" id="searchBtn" type="button" aria-label="Chercher et filtrer" aria-expanded="false" aria-controls="filters"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
-    <select id="sortSel" aria-label="Trier">
+    <label class="sortw" id="sortW" title="Trier"><svg class="sort-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></svg><select id="sortSel" aria-label="Trier">
       <option value="date:1">Date (proche)</option><option value="date:-1">Date (lointaine)</option>
       <option value="titre:1">Titre A → Z</option><option value="titre:-1">Titre Z → A</option>
       <option value="rew:1">Récompense +</option><option value="rew:-1">Récompense −</option>
       <option value="dif:1">Difficulté +</option><option value="dif:-1">Difficulté −</option>
-    </select>
+    </select></label>
     <div class="views" role="group" aria-label="Affichage">
       <button type="button" data-view="list">Liste</button>
       <button type="button" data-view="week">Semaine</button>
@@ -613,10 +653,12 @@ textarea.fi{min-height:84px;resize:vertical}
       </div>
     </div>
     <div class="sh-foot">
-      <button class="del" type="button" id="e_del">Retirer</button>
+      <button class="del" type="button" id="e_del">Supprimer</button>
+      <button class="ghost aband" type="button" id="e_ab">Abandonner</button>
       <span class="sp"></span>
       <button class="ghost" type="button" id="e_close">Annuler</button>
       <button class="btn" type="submit" id="e_ok">Enregistrer</button>
+      <div class="leave" id="leave" hidden role="alertdialog" aria-labelledby="leave_t"><span id="leave_t">Quitter sans enregistrer ?</span><span class="sp"></span><button class="ghost" type="button" id="leave_no">Continuer</button><button class="btn" type="button" id="leave_ok">Quitter</button></div>
     </div>
   </form>
 </div>
@@ -871,7 +913,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#xpTxt").textContent = nxt ? `${tot} / ${nxt[0]} pièces` : `${tot} pièces · rang suprême`;
     $("#rank").title = nxt ? `Prochain rang : ${nxt[1]}` : "Rang suprême atteint";
     const cal = view!=="list";
-    $("#tabs").hidden = cal; $("#sortSel").hidden = cal; $("#sortSel").value = sort.k+":"+sort.d;
+    $("#tabs").hidden = cal; $("#sortW").hidden = cal; $("#sortSel").value = sort.k+":"+sort.d;
     document.querySelectorAll(".views button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.view===view));
     $("#searchBtn").classList.toggle("on", !!(q||fcat));
     const el = $("#list");
@@ -929,7 +971,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
       <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${SEAL}</span>`:""}<span>${esc(i.titre)}</span>${(i.recompense||i.difficulte)?`<span class="rd">${coinH(i.recompense)}${cransH(i.difficulte)}</span>`:""}</span>
       <span class="c-w">${dateCell(i)}</span>
-      <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${ACT_IC[n.to]||esc(n.l)}</button></span></div></div>`;
+      <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${ACT_IC[n.to] ? ACT_IC[n.to]+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div></div>`;
   }
   const ev = i => `<button type="button" class="ev ${isLate(i)?"late":""}" data-id="${esc(i.id)}" style="border-left-color:${catOf(i.cat).c}" title="${esc(i.titre)}">${esc(i.titre)}</button>`;
   function byDay(list){ const m={}; list.filter(i=>i.echeance).sort(base).forEach(i=>{(m[i.echeance]=m[i.echeance]||[]).push(i)}); return m; }
@@ -1476,7 +1518,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function openSheet(it, isNew, fromEl){
     editing = {it, isNew}; closePops();
     $("#mt").textContent = isNew ? "Nouvelle chronique" : "Fiche de chronique";
-    $("#e_ok").textContent = isNew ? "Épingler" : "Enregistrer";
+    $("#e_ok").textContent = isNew ? "Ajouter une chronique" : "Enregistrer";
+    $("#editForm").classList.toggle("is-new", !!isNew); $("#leave").hidden = true;
     $("#e_t").value = it.titre||"";
     setPill("p_rw", it.recompense||""); setPill("p_dif", it.difficulte||""); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id);
     $("#e_d").value = it.echeance||""; datePrecise = false; syncDateChips();
@@ -1484,8 +1527,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     draft = {}; FKEYS.forEach(k=>{ draft[k] = it[k]||""; }); renderFields(catOf(it.cat).id);
     $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
     $("#e_date").textContent = isNew ? "" : (it.cree ? "Créée le "+fmt(it.cree) : "") + (it.fini ? ` · ${stOf(it)==="termine"?"accomplie":"abandonnée"} le ${fmt(it.fini)}` : "");
-    const d = $("#e_del"); d.hidden = isNew; d.textContent = "Retirer"; delete d.dataset.confirm;
-    updGain();
+    const d = $("#e_del"); d.hidden = isNew; d.textContent = "Supprimer"; delete d.dataset.confirm;
+    $("#e_ab").hidden = isNew || !isOpen(it);
+    updGain(); sig0 = formSig();
     $("#shBody").scrollTop = 0;
     const m = $("#m"); m.hidden = false; document.body.classList.add("lock");
     const sh = $("#editForm"), gust = !!(fromEl && motion());
@@ -1619,7 +1663,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         g.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"}).onfinish = () => g.remove();
         setTimeout(()=>{ if(pinF===f) pinF = null; }, 1300); };
   }
+  // Fermer sans enregistrer : on prévient si quelque chose a changé
+  let sig0 = "";
+  function formSig(){ readFields(); return JSON.stringify([$("#e_t").value.trim(), getPill("p_rw"), getPill("p_dif"), getPill("p_st"), getPill("p_cat"), $("#e_d").value, $("#e_n").value, draft]); }
+  function askClose(){
+    if(!editing) return closeSheet();
+    if(!$("#leave").hidden){ $("#leave").hidden = true; return; }
+    if(formSig() === sig0) return closeSheet();
+    closePops(); $("#leave").hidden = false; $("#leave_no").focus();
+  }
   function closeSheet(){
+    $("#leave").hidden = true;
     const m = $("#m"); m.classList.remove("open"); editing = null; document.body.classList.remove("lock");
     if(motion()) setTimeout(()=>{ if(!m.classList.contains("open")) m.hidden = true; }, 260); else m.hidden = true;
   }
@@ -1660,12 +1714,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   });
   $("#e_del").addEventListener("click", e=>{
     const d = e.currentTarget; if(!editing || editing.isNew) return;
-    if(d.dataset.confirm){ const it = editing.it; remove(it.id); closeSheet(); toast(`« ${it.titre} » retirée du carnet`, it); }
-    else { d.dataset.confirm = "1"; d.textContent = "Confirmer le retrait"; }
+    if(d.dataset.confirm){ const it = editing.it; remove(it.id); closeSheet(); toast(`« ${it.titre} » supprimée`, it); }
+    else { d.dataset.confirm = "1"; d.textContent = "Confirmer la suppression"; }
   });
-  $("#e_close").addEventListener("click", closeSheet);
-  $("#e_x").addEventListener("click", closeSheet);
-  $("#m").addEventListener("click", e=>{ if(e.target.id==="m") closeSheet(); });
+  $("#e_ab").addEventListener("click", ()=>{ if(!editing || editing.isNew) return; setPill("p_st","annule"); $("#editForm").requestSubmit(); });
+  $("#e_close").addEventListener("click", askClose);
+  $("#e_x").addEventListener("click", askClose);
+  $("#m").addEventListener("click", e=>{ if(e.target.id==="m") askClose(); });
+  $("#leave_no").addEventListener("click", ()=>{ $("#leave").hidden = true; });
+  $("#leave_ok").addEventListener("click", closeSheet);
   // Téléphone : glisser la fiche vers le bas pour la refermer
   (()=>{
     const sheet = $("#editForm"), body = $("#shBody"), m = $("#m"), phone = matchMedia("(max-width:600px)");
@@ -1700,17 +1757,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       if(!g) return; const d = g; g = null; if(!d.on) return;
       const v = d.dy / Math.max(1, Date.now() - d.t0);
       sheet.style.transition = ""; m.style.background = "";
-      if(d.dy > Math.min(140, sheet.offsetHeight * .25) || (v > .6 && d.dy > 40)){ sheet.style.transform = ""; closeSheet(); }
+      if(d.dy > Math.min(140, sheet.offsetHeight * .25) || (v > .6 && d.dy > 40)){ sheet.style.transform = ""; askClose(); }
       else sheet.style.transform = "";
     };
     sheet.addEventListener("touchend", end); sheet.addEventListener("touchcancel", end);
   })();
-  document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || $("#m").hidden) return; if([...document.querySelectorAll(".pop")].some(p=>!p.hidden)) return closePops(true); if(npOpen()) closeNotes(); else closeSheet(); });
+  document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || $("#m").hidden) return; if([...document.querySelectorAll(".pop")].some(p=>!p.hidden)) return closePops(true); if(npOpen()) closeNotes(); else askClose(); });
 
   // ---------- Interactions ----------
   $("#addForm").addEventListener("submit", e=>{
     e.preventDefault();
-    openSheet({id:uid(), titre:$("#newTitle").value.trim(), statut: tab==="encours" ? "encours" : "backlog", cat: fcat || DEF_CAT, cree:today()}, true, e.submitter || $("#addForm .btn"));
+    openSheet({id:uid(), titre:$("#newTitle").value.trim(), statut: tab==="encours" ? "encours" : "backlog", cat: fcat || DEF_CAT, recompense:"cuivre", difficulte:"facile", cree:today()}, true, e.submitter || $("#addForm .btn"));
   });
   $("#tabs").addEventListener("click", e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab = b.dataset.tab; savePrefs(); render(); b.scrollIntoView({block:"nearest", inline:"nearest"}); });
   document.querySelector(".views").addEventListener("click", e=>{ const b=e.target.closest("[data-view]"); if(!b) return; view = b.dataset.view; savePrefs(); render(); });
@@ -1733,7 +1790,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const a = e.target.closest("[data-move]"); if(a){ e.stopPropagation(); return move(a.closest(".row").dataset.id, a.dataset.move); }
     const r = e.target.closest(".row,.ev"); if(r){ if(r.dataset.swiped) return; return openById(r.dataset.id); }
     const day = e.target.closest("[data-day]");
-    if(day) openSheet({id:uid(), titre:"", statut:"backlog", cat: fcat || DEF_CAT, cree:today(), echeance:day.dataset.day}, true);
+    if(day) openSheet({id:uid(), titre:"", statut:"backlog", cat: fcat || DEF_CAT, recompense:"cuivre", difficulte:"facile", cree:today(), echeance:day.dataset.day}, true);
   });
   $("#list").addEventListener("keydown", e=>{ const r=e.target.closest(".row"); if(r && e.target===r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openById(r.dataset.id); } });
 
