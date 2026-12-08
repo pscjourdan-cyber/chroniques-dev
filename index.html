@@ -494,6 +494,7 @@ textarea.fi{min-height:84px;resize:vertical}
 #login h2{margin:0;font:700 1.5rem Cinzel,Georgia,serif;letter-spacing:.06em;color:#e6b94d}
 #login p{margin:0;max-width:300px;font:italic 1rem Alegreya,Georgia,serif;color:#c9a96a;line-height:1.4}
 #login button{font:700 1rem Alegreya,Georgia,serif;padding:12px 22px;border-radius:10px;border:1px solid #e6b94d;background:#e6b94d;color:#2a1306;cursor:pointer}
+#login button.essai{background:none;color:#e6b94d}
 #login .err{color:#ff9d8a;font-size:.9rem;min-height:1.2em}
 .foot{display:flex;gap:14px;justify-content:center;align-items:center;margin:22px 0 10px;font:.85rem Alegreya,Georgia,serif;color:#a98f66}
 .qup{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 45%,rgba(20,12,6,.62),rgba(8,4,2,.8) 80%);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
@@ -670,7 +671,7 @@ header{position:relative;z-index:7}
 </head>
 <body>
 <div class="decor" aria-hidden="true"></div>
-<div id="login" hidden><i class="limg" role="img" aria-label="Chroniques"></i><h2>Chroniques</h2><p>Ton tableau de quêtes : maison, achats, démarches, lectures, films…</p><p>Connecte-toi pour retrouver tes chroniques sur tous tes appareils.</p><button type="button" id="btnGoogle">Se connecter avec Google</button><div class="err" id="loginErr"></div></div>
+<div id="login" hidden><i class="limg" role="img" aria-label="Chroniques"></i><h2>Chroniques</h2><p>Ton tableau de quêtes : maison, achats, démarches, lectures, films…</p><p>Connecte-toi pour retrouver tes chroniques sur tous tes appareils.</p><button type="button" id="btnGoogle">Se connecter avec Google</button><button type="button" id="btnEssai" class="essai">Essayer sans compte</button><div class="err" id="loginErr"></div></div>
 <div id="splash" aria-hidden="true"><div class="sc"><div class="glow"></div><i class="limg base" aria-hidden="true"></i><div class="fl"><i class="limg" role="img" aria-label="Chroniques"></i></div>
 <i class="sp" style="left:30%;top:20%"></i><i class="sp" style="left:66%;top:25%;animation-delay:.6s"></i><i class="sp" style="left:21%;top:32%;width:7px;height:7px;animation-delay:1.1s"></i><i class="sp" style="left:70%;top:34%;width:7px;height:7px;animation-delay:.3s"></i></div>
 <div class="t">Chroniques</div><div class="d">Le carnet s'ouvre…</div></div>
@@ -943,7 +944,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   let items = [], tab = "backlog", view = "list", anchor = new Date(), editing = null;
   let sort = {k:"date", d:1}, q = "", fcat = "", lateOnly = false;
   let col = null, local = false, ready = false, synced = false, hold = 0, justAdded = null, pinF = null;
-  const LS = "petites-quetes", CACHE = "pq-cache", prev = {};
+  // Mode essai : lien ?essai (ou bouton de l'écran de connexion), sans compte, données gardées sur l'appareil.
+  const DEMO = (()=>{ try { if(/[?&]essai(=|&|$)/.test(location.search)){ localStorage.setItem("pq-essai-on","1"); return true; } return localStorage.getItem("pq-essai-on")==="1"; } catch(e){ return /[?&]essai/.test(location.search); } })();
+  const LS = DEMO ? "pq-essai" : "petites-quetes", CACHE = "pq-cache", prev = {};
   try {
     const v=localStorage.getItem("pq-view"); if(["list","week","month"].includes(v)) view=v;
     const t=localStorage.getItem("pq-tab"); if(STAT.some(s=>s.id===t)) tab=t;
@@ -965,7 +968,31 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   let needLogin = false, curUid = null, unsub = null;
   const showLogin = on => { needLogin = on; const l=$("#login"); if(l) l.hidden = !on; };
   const fbReady = () => new Promise((res,rej)=>{ if(window.FB) return res(window.FB); const t=setTimeout(()=>rej(new Error("timeout")),12000); window.addEventListener("fb-ready",()=>{clearTimeout(t);res(window.FB);},{once:true}); });
+  function demoSeed(){
+    const d = n => ymd(addDays(new Date(), n)), t = today();
+    const mk = (titre,cat,statut,recompense,difficulte,ech,extra) => Object.assign({id:uid(),titre,cat,statut,recompense,difficulte,echeance:ech===null?"":d(ech),cree:d(-10),fini:"",notes:""},extra||{});
+    return [
+      mk("Réparer le robinet qui fuit","maison","backlog","argent","moyen",3,{lieu:"cuisine",notes:"Penser au joint de 15 mm."}),
+      mk("Renouveler la carte d'identité","demarches","backlog","or","difficile",-2,{organisme:"Mairie"}),
+      mk("Lire « Le Seigneur des anneaux »","lire","encours","or","combattant",20),
+      mk("Acheter une lampe de bureau","achats","backlog","cuivre","facile",null,{prix:"40 €"}),
+      mk("Prendre rendez-vous chez le dentiste","sante","encours","cuivre","facile",1),
+      mk("Regarder « Le Voyage de Chihiro »","regarder","termine","argent","facile",-5,{fini:d(-4)}),
+      mk("Ranger le garage","maison","termine","or","difficile",-8,{fini:t})
+    ];
+  }
+  function initDemo(){
+    let mine = readJSON(LS);
+    if(!mine){ mine = demoSeed(); try { localStorage.setItem(LS, JSON.stringify(mine)); } catch(e){} }
+    local = true; synced = true; ready = true; items = mine; showLogin(false);
+    $("#who").textContent = "Mode essai : tes chroniques restent sur cet appareil.";
+    const o = $("#btnOut"); o.hidden = false; o.textContent = "Quitter l'essai";
+    o.addEventListener("click", ()=>{ try { localStorage.removeItem("pq-essai-on"); } catch(e){} location.href = location.pathname; });
+    render();
+  }
   async function init(){
+    $("#btnEssai").addEventListener("click", ()=>{ location.href = location.pathname + "?essai"; });
+    if(DEMO) return initDemo();
     const cached = readJSON(CACHE);
     if(cached){ items = cached; ready = true; render(); }   // ouverture instantanée
     let FB=null;
@@ -1325,7 +1352,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     burst(400, st.conf[0]); burst(2300, st.conf[1]); if(rk>=5) burst(3300, 50);
   }
   // ---------- Citations importées par l'utilisateur (gardées dans ses données privées, jamais dans le dépôt) ----------
-  const QDOC = "_citations", QCACHE = "pq-citations";
+  const QDOC = "_citations", QCACHE = DEMO ? "pq-essai-citations" : "pq-citations";
   let quotes = []; try { quotes = JSON.parse(localStorage.getItem(QCACHE)||"[]"); if(!Array.isArray(quotes)) quotes = []; } catch(e){ quotes = []; }
   function setQuotes(l){ quotes = l; try { localStorage.setItem(QCACHE, JSON.stringify(l)); } catch(e){} const n = $("#btnQuotes"); if(n) n.textContent = `Citations (${l.length})`; }
   async function saveQuotes(l){ setQuotes(l); if(col && !local){ try { await col.doc(QDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
