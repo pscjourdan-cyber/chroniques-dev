@@ -142,7 +142,11 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .seal svg,.bigseal svg{width:100%;height:100%;display:block}
 .bigseal{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;z-index:2;pointer-events:none;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
 .stamptag{position:absolute;left:50%;top:50%;margin:-11px 0 0 30px;transform:rotate(-6deg);z-index:2;pointer-events:none;font-family:var(--fd);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--wax);border:2px solid var(--wax);border-radius:3px;padding:0 6px;background:rgba(251,244,225,.85);animation:tagIn .35s .3s ease-out both}
-.row.thud{animation:thud .28s .18s ease-out}
+.row.thud{animation:thud .28s .42s ease-out}
+.bigseal.sync{animation:stampHit .3s .12s cubic-bezier(.55,0,1,.45) both}
+.bigseal.sync.m-or{animation:stampHit .3s .12s cubic-bezier(.55,0,1,.45) both,glowOr 1.2s .5s ease-in-out 2}
+.stamptag{animation-delay:.45s!important}
+@keyframes stampHit{0%{transform:scale(2.6) rotate(-30deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:1}}
 .megaseal{position:fixed;left:50%;top:42%;z-index:29;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translate(-50%,-50%)}
 .megaseal .bigseal{position:static;width:110px;height:110px;margin:0}
 .megaseal .stamptag{position:static;margin:0;transform:rotate(-6deg);font-size:16px;padding:2px 10px}
@@ -1221,13 +1225,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         if(to==="termine"){
           const row = wrap.querySelector(".row");
           const mt = metalOf(out.recompense);
-          const s = document.createElement("span"); s.className = "bigseal"+(mt?" m-"+mt:""); s.innerHTML = sealOf(mt); row.appendChild(s);
+          const s = document.createElement("span"); s.className = "bigseal sync"+(mt?" m-"+mt:""); s.innerHTML = sealOf(mt); row.appendChild(s);
           const tg = document.createElement("span"); tg.className = "stamptag"+(mt?" m-"+mt:""); tg.textContent = "Accomplie"; row.appendChild(tg);
-          if(mt==="or") setTimeout(()=>{ const r = s.getBoundingClientRect(); sparks(r.left+r.width/2, r.top+r.height/2, 14, 60); }, 320);
+          if(mt==="or") setTimeout(()=>{ const r = s.getBoundingClientRect(); sparks(r.left+r.width/2, r.top+r.height/2, 14, 60); }, 430);
           row.classList.add("thud");
           const btn = wrap.querySelector(".act");
-          setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g), 250);
-          await wait(950);
+          setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g), 480);
+          await wait(1150);
         }
         wrap.style.height = wrap.offsetHeight+"px"; void wrap.offsetHeight; wrap.classList.add("leaving");
         await wait(270);
@@ -1259,9 +1263,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       return 1500; }
     if(to==="termine"){ const ic = btn.querySelector(".ic-tampon"); if(!ic) return 0;
       const st = ic.querySelector(".stp"); st.style.transformOrigin = "12px 18px";
-      st.animate([{transform:"none"},{transform:"translateY(-6px) rotate(-8deg)",offset:.35},{transform:"translateY(2px) scaleY(.82)",offset:.5},{transform:"translateY(1px) scaleY(.9)",offset:.62},{transform:"none"}], {duration:620, easing:"ease-in-out"});
-      ic.querySelector(".ink").animate([{opacity:0},{opacity:0,offset:.48},{opacity:1,transform:"scaleX(1.15)",offset:.55},{opacity:.9}], {duration:620, fill:"forwards"});
-      btn.animate([{transform:"none"},{transform:"none",offset:.48},{transform:"translateY(1px)",offset:.52},{transform:"none",offset:.6}], {duration:620});
+      // le tampon s'abat à 420 ms, pile quand le cachet frappe le billet
+      st.animate([{transform:"none",easing:"ease-out"},{transform:"translateY(-7px) rotate(-8deg)",offset:.4,easing:"ease-in"},{transform:"translateY(2px) scaleY(.8)",offset:.6},{transform:"translateY(1px) scaleY(.9)",offset:.72},{transform:"none"}], {duration:700});
+      ic.querySelector(".ink").animate([{opacity:0},{opacity:0,offset:.59},{opacity:1,transform:"scaleX(1.15)",offset:.63},{opacity:.9}], {duration:700, fill:"forwards"});
+      btn.animate([{transform:"none"},{transform:"none",offset:.59},{transform:"translateY(1px)",offset:.62},{transform:"none",offset:.7}], {duration:700});
       return 0; }
     if(to==="backlog"){ const ic = btn.querySelector(".ic-livre"); if(!ic) return 0;
       const cv = ic.querySelector(".cov"); cv.style.transformOrigin = "4px 12px";
