@@ -323,6 +323,11 @@ textarea.fi{min-height:84px;resize:vertical}
   .sh-foot .btn,.sh-foot .ghost{min-height:42px}
 }
 .modal.open .sheet{opacity:1;transform:none}
+/* Page emportée par le vent jusqu'à devenir la fiche */
+.windpage{position:fixed;z-index:11;pointer-events:none;border-radius:6px;background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(140,110,60,.18) 22px 23px),linear-gradient(170deg,var(--parch),var(--parch-2));box-shadow:0 8px 22px rgba(0,0,0,.45);transform-origin:50% 50%;backface-visibility:visible}
+.windpage::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.35),transparent 40%,rgba(80,50,20,.18))}
+.windfx{position:fixed;inset:0;z-index:12;pointer-events:none;width:100%;height:100%}
+.windfx path{fill:none;stroke:rgba(255,248,228,.75);stroke-width:2;stroke-linecap:round}
 
 /* Parchemin des notes */
 .notes-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1401,7 +1406,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#catFields").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; const g=b.closest(".pills"); setPill(g.id, b.getAttribute("aria-pressed")==="true" ? "" : b.dataset.v); });
   $("#p_cat").addEventListener("click", e=>{ if(!e.target.closest(".pill")) return; readFields(); renderFields(getPill("p_cat")); });
 
-  function openSheet(it, isNew){
+  function openSheet(it, isNew, fromEl){
     editing = {it, isNew}; closePops();
     $("#mt").textContent = isNew ? "Nouvelle chronique" : "Fiche de chronique";
     $("#e_ok").textContent = isNew ? "Épingler" : "Enregistrer";
@@ -1416,8 +1421,40 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     updGain();
     $("#shBody").scrollTop = 0;
     const m = $("#m"); m.hidden = false; document.body.classList.add("lock");
-    requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add("open")));
-    if(!it.titre) setTimeout(()=>$("#e_t").focus(), 80);
+    const sh = $("#editForm"), gust = !!(fromEl && motion());
+    if(gust){ sh.style.transition = "none"; sh.style.visibility = "hidden"; }
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ m.classList.add("open");
+      if(gust) windPage(fromEl.getBoundingClientRect(), sh.getBoundingClientRect()).then(()=>{ sh.style.visibility = ""; sh.animate([{opacity:.4},{opacity:1}], {duration:160}); requestAnimationFrame(()=>{ sh.style.transition = ""; }); if(!it.titre && editing) $("#e_t").focus(); }); }));
+    if(!it.titre && !gust) setTimeout(()=>$("#e_t").focus(), 80);
+  }
+  // Une page jaillit du bouton, tourbillonne dans un coup de vent, puis se pose et devient la fiche
+  function windPage(from, to){
+    return new Promise(done=>{
+      const pg = document.createElement("div"); pg.className = "windpage";
+      Object.assign(pg.style, {left:to.left+"px", top:to.top+"px", width:to.width+"px", height:to.height+"px"});
+      const dx = (from.left+from.width/2)-(to.left+to.width/2), dy = (from.top+from.height/2)-(to.top+to.height/2);
+      const s0 = Math.max(.06, Math.min(.25, from.width/to.width*.5)), vw = innerWidth, k = Math.min(1, vw/700);
+      const T = (x,y,sc,r,rx,ry,sk) => `perspective(900px) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc}) rotate(${r}deg) rotateX(${rx}deg) rotateY(${ry}deg) skewX(${sk}deg)`;
+      const kf = [
+        {transform:T(dx,dy,s0*.6,-6,70,0,0), opacity:0, offset:0},
+        {transform:T(dx+30*k,dy-70,s0*1.4,22,35,40,-12), opacity:1, offset:.14},
+        {transform:T(dx*.55+120*k,dy*.55-110,.32,-34,55,-35,10), offset:.34},
+        {transform:T(dx*.25-110*k,dy*.25-40,.55,26,20,55,-8), offset:.54},
+        {transform:T(40*k,-30,.82,-12,35,-20,5), offset:.72},
+        {transform:T(-6,6,1.03,3,-6,6,0), offset:.88},
+        {transform:"perspective(900px) none", opacity:1, offset:1}];
+      document.body.appendChild(pg);
+      const a = pg.animate(kf, {duration:1050, easing:"cubic-bezier(.45,.05,.55,.95)", fill:"forwards"});
+      // traînées de vent
+      const fx = document.createElementNS("http://www.w3.org/2000/svg","svg"); fx.setAttribute("class","windfx");
+      const cx = to.left+to.width/2, cy = to.top+to.height/2;
+      [-.25,0,.2,.38].forEach((o,i)=>{ const y = cy+dy*.45+o*Math.min(320,to.height); const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+        p.setAttribute("d", `M${-40} ${y} C ${vw*.3} ${y-60-i*15}, ${vw*.55} ${y+50}, ${vw*.75} ${y-20} S ${vw*1.05} ${y-70}, ${vw+40} ${y-40}`);
+        fx.appendChild(p); const L = p.getTotalLength(); p.style.strokeDasharray = `${L*.22} ${L}`;
+        p.animate([{strokeDashoffset:L*.22, opacity:0},{opacity:.9,offset:.3},{strokeDashoffset:-L, opacity:0}], {duration:700+i*90, delay:60+i*110, easing:"ease-in-out", fill:"forwards"}); });
+      document.body.appendChild(fx);
+      a.onfinish = () => { done(); pg.animate([{opacity:1},{opacity:0}], {duration:170, fill:"forwards"}).onfinish = () => pg.remove(); setTimeout(()=>fx.remove(), 600); };
+    });
   }
   function closeSheet(){
     const m = $("#m"); m.classList.remove("open"); editing = null; document.body.classList.remove("lock");
@@ -1507,7 +1544,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Interactions ----------
   $("#addForm").addEventListener("submit", e=>{
     e.preventDefault();
-    openSheet({id:uid(), titre:$("#newTitle").value.trim(), statut: tab==="encours" ? "encours" : "backlog", cat: fcat || DEF_CAT, cree:today()}, true);
+    openSheet({id:uid(), titre:$("#newTitle").value.trim(), statut: tab==="encours" ? "encours" : "backlog", cat: fcat || DEF_CAT, cree:today()}, true, e.submitter || $("#addForm .btn"));
   });
   $("#tabs").addEventListener("click", e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab = b.dataset.tab; savePrefs(); render(); b.scrollIntoView({block:"nearest", inline:"nearest"}); });
   document.querySelector(".views").addEventListener("click", e=>{ const b=e.target.closest("[data-view]"); if(!b) return; view = b.dataset.view; savePrefs(); render(); });
