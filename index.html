@@ -390,6 +390,15 @@ textarea.fi{min-height:84px;resize:vertical}
 /* Animations */
 @keyframes stamp{0%{transform:scale(2.6) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:1}}
 @keyframes tagIn{from{opacity:0;transform:rotate(-6deg) scale(1.8)}to{opacity:1}}
+/* Épingler : la fiche se replie en ligne, puis le clou s'enfonce */
+.foldpage{position:fixed;z-index:11;pointer-events:none;border-radius:10px;overflow:hidden;background:linear-gradient(170deg,var(--parch),var(--parch-2));box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;align-items:center;padding:0 16px;color:var(--ink);font:700 17px var(--fb);white-space:nowrap;text-overflow:ellipsis}
+.foldpage span{overflow:hidden;text-overflow:ellipsis}
+.rowwrap.pinfold{box-shadow:none}
+.rowwrap.pinfold .row,.rowwrap.pinfold .nail{opacity:0}
+.rowwrap.pinfold.land{box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.rowwrap.pinfold.land .row{opacity:1;animation:thud .28s .2s ease-out}
+.rowwrap.pinfold.land .nail{opacity:1;animation:hammerIn .34s cubic-bezier(.55,0,.85,.4) both}
+@keyframes hammerIn{0%{transform:translateY(-30px) scale(2.6);opacity:0}55%{opacity:1}80%{transform:translateY(1px) scale(.85)}100%{transform:none;opacity:1}}
 @keyframes thud{30%{transform:translateY(2px) scale(.995)}60%{transform:translateY(-1px)}}
 @keyframes pin{from{transform:translateY(-16px) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes bump{40%{transform:scale(1.4)}}
@@ -752,7 +761,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- État ----------
   let items = [], tab = "backlog", view = "list", anchor = new Date(), editing = null;
   let sort = {k:"date", d:1}, q = "", fcat = "";
-  let col = null, local = false, ready = false, synced = false, hold = 0, justAdded = null;
+  let col = null, local = false, ready = false, synced = false, hold = 0, justAdded = null, pinF = null;
   const LS = "petites-quetes", CACHE = "pq-cache", prev = {};
   try {
     const v=localStorage.getItem("pq-view"); if(["list","week","month"].includes(v)) view=v;
@@ -914,7 +923,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function row(i){
     const st = stOf(i), c = catOf(i.cat), n = NEXT[st];
     const left = isOpen(i) ? "Abandonner" : "";
-    return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}" data-id="${esc(i.id)}"><div class="hintR">${esc(n.l)}</div><div class="hintL">${left}</div>
+    return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR">${esc(n.l)}</div><div class="hintL">${left}</div>
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
       <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${SEAL}</span>`:""}<span>${esc(i.titre)}</span>${(i.recompense||i.difficulte)?`<span class="rd">${coinH(i.recompense)}${cransH(i.difficulte)}</span>`:""}</span>
       <span class="c-w">${dateCell(i)}</span>
@@ -1499,6 +1508,23 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       setTimeout(done, 440); a.onfinish = () => pg.animate([{opacity:1},{opacity:0}], {duration:160, fill:"forwards"}).onfinish = () => pg.remove();
     });
   }
+  // La fiche se replie en une ligne et va se poser à sa place dans la liste ; puis le clou s'enfonce
+  function foldIntoRow(){
+    const f = pinF; if(!f) return;
+    const wrap = document.querySelector(`.rowwrap[data-id="${CSS.escape(f.id)}"]`);
+    if(!wrap){ pinF = null; render(); return; }
+    wrap.scrollIntoView({block:"nearest"});
+    const to = wrap.getBoundingClientRect(), a = f.from;
+    const g = document.createElement("div"); g.className = "foldpage"; g.innerHTML = `<span>${esc(f.title)}</span>`;
+    Object.assign(g.style, {left:a.left+"px", top:a.top+"px", width:a.width+"px", height:a.height+"px"});
+    document.body.appendChild(g);
+    const mid = {left:(a.left+(to.left-a.left)*.25)+"px", top:(a.top+a.height/2-to.height/2+(to.top-(a.top+a.height/2-to.height/2))*.25)+"px", width:(a.width+(to.width-a.width)*.3)+"px", height:to.height+"px", borderRadius:"6px", offset:.45};
+    g.animate([{left:a.left+"px", top:a.top+"px", width:a.width+"px", height:a.height+"px", borderRadius:"10px"}, mid,
+      {left:to.left+"px", top:to.top+"px", width:to.width+"px", height:to.height+"px", borderRadius:"6px"}], {duration:600, easing:"cubic-bezier(.45,0,.25,1)", fill:"forwards"})
+      .onfinish = () => { f.land = true; const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(f.id)}"]`); if(w) w.classList.add("land");
+        g.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"}).onfinish = () => g.remove();
+        setTimeout(()=>{ if(pinF===f) pinF = null; }, 700); };
+  }
   function closeSheet(){
     const m = $("#m"); m.classList.remove("open"); editing = null; document.body.classList.remove("lock");
     if(motion()) setTimeout(()=>{ if(!m.classList.contains("open")) m.hidden = true; }, 260); else m.hidden = true;
@@ -1526,12 +1552,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     });
     const accomplished = st==="termine" && (isNew || stOf(it)!=="termine"); lastAct = Date.now();
     const r0 = rankIdx(purseTotal());
+    const sh = $("#editForm"), doFold = isNew && !accomplished && view==="list" && motion();
+    if(doFold){ const r = sh.getBoundingClientRect(); pinF = {id:out.id, from:r, title:t}; sh.style.visibility = "hidden"; setTimeout(()=>{ sh.style.visibility = ""; }, 320); }
     closeSheet();
     if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out)), 380); }
     else if(st==="encours" && (isNew || stOf(it)!=="encours")) gallop(null);
-    if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" ? out.id : null; }
+    if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" && !doFold ? out.id : null; }
     if(accomplished) quoteAfter(1300);
     save(out);
+    if(doFold) foldIntoRow();
     if(accomplished) toast(`« ${out.titre} » accomplie · +${plural(gainOf(out))}${rankMsg(r0)}`, isNew ? null : it);
     else if(!isNew && stOf(it)!==st) toast(moveMsg(out, st), it);
   });
