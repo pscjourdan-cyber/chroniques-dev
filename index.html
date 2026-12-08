@@ -154,7 +154,8 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .act.go{border-color:#2f6aa3;color:#2f6aa3}.act.ok{border-color:#3d7a3a;color:#3d7a3a}
 .act:hover{background:#fff}
 .act:has(.aic){border:none;background:transparent;box-shadow:none}
-.act:has(.aic):hover{background:rgba(120,90,50,.1)}
+.act:has(.aic),.act:has(.aic):hover,.act:has(.aic):active,.act:has(.aic):focus{background:transparent;box-shadow:none;outline:none}
+.act:has(.aic):focus-visible{outline:3px solid var(--brass)}
 .act:has(.aic) .aic{width:34px;height:30px}
 .dustp{position:fixed;z-index:30;width:5px;height:5px;border-radius:50%;background:rgba(150,135,110,.8);pointer-events:none}
 .act{display:inline-flex;align-items:center;gap:6px}
@@ -1341,13 +1342,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const mx = (m) => `matrix(${m.map(v=>v.toFixed(3)).join(" ")})`;
       let tx = -6.5, landed = false, faceGone = false;
       const strand = (pth, a, b, st) => { pth.setAttribute("d", `M${a[0].toFixed(2)} ${a[1].toFixed(2)} Q${((a[0]+b[0])/2+.9*(1-st)).toFixed(2)} ${((a[1]+b[1])/2+.9*(1-st)).toFixed(2)} ${b[0]} ${b[1]}`); pth.setAttribute("stroke-width", (.45-.22*st).toFixed(2)); };
-      const snap = (pth, x, y) => { pth.dataset.gone = 1; pth.animate([{opacity:1},{opacity:0}], {duration:160, fill:"forwards"}); puff(x+tx, y, 3, 12); };
+      const snap = (pth) => { pth.dataset.gone = 1; pth.animate([{opacity:1},{opacity:0}], {duration:160, fill:"forwards"}); };
       const draw = th => { const m = M(th), back = th > 90;
         tx = -6.5*(1-Math.min(1, th/165)); bk.setAttribute("transform", `translate(${tx.toFixed(2)} 0)`);
         cv.setAttribute("transform", mx(m)); out.setAttribute("opacity", back?0:1); inn.setAttribute("opacity", back?1:0);
         IN.forEach((w,i)=>{ const pth = IW[i]; if(pth.dataset.gone) return; const a = ap(m,w.c); if(th>=w.at) return snap(pth, (a[0]+w.p[0])/2, (a[1]+w.p[1])/2); strand(pth, a, w.p, th/w.at); });
         OUT.forEach((w,i)=>{ const pth = OW[i]; if(pth.dataset.gone) return; const a = ap(m,w.c); if(th>=w.at){ ic.animate([{transform:"translateX(-.6px)"},{transform:"none"}], {duration:110}); return snap(pth, (a[0]+w.p[0])/2, (a[1]+w.p[1])/2); } strand(pth, a, w.p, th/w.at); });
-        if(!faceGone && th>=48){ faceGone = true; fweb.animate([{opacity:.95},{opacity:0}], {duration:220, fill:"forwards"}); const a = ap(m,[27,7]); puff(a[0]+tx, a[1], 4, 14); } };
+        if(!faceGone && th>=48){ faceGone = true; fweb.animate([{opacity:.95},{opacity:0}], {duration:220, fill:"forwards"});  } };
       const D = 1550, MAX = 172, REST = 165, t0 = performance.now();
       const ease = t => {
         if(t < .12){ const u = t/.12; return 7*u*u; }                         // le doigt soulève le bord
@@ -1360,13 +1361,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         draw(Math.max(0, ease(t)+shake));
         if(!landed && t>=.84){ landed = true;
           ic.animate([{transform:"none"},{transform:"translateY(.8px) scaleY(.95)",offset:.3},{transform:"none"}], {duration:260});
-          puff(6, 13, 6, 26, .8); puff(9, 20, 4, 20, .6); puff(22, 12, 8, 30);
+          puff(16, 11, 7, 18);
           // la première page frémit dans le souffle
           flip.setAttribute("opacity", 1); const f0 = performance.now();
           const fl = n => { const u = Math.min(1, (n-f0)/560), th2 = 34*Math.sin(u*Math.PI)*(1-u*.35); flip.setAttribute("transform", mx(M(th2))); if(u<1) requestAnimationFrame(fl); else flip.setAttribute("opacity", 0); };
           requestAnimationFrame(fl); }
         if(t<1) requestAnimationFrame(step); };
-      draw(0); setTimeout(()=>{ dust.animate([{opacity:.42},{opacity:.12}], {duration:700, fill:"forwards"}); puff(22, 9, 6, 16); }, 120);
+      draw(0); setTimeout(()=>dust.animate([{opacity:.42},{opacity:.12}], {duration:700, fill:"forwards"}), 120);
       requestAnimationFrame(step);
       return D+450; }
     return 0;
