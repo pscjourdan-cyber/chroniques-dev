@@ -477,6 +477,7 @@ textarea.fi{min-height:84px;resize:vertical}
 .q-box blockquote{margin:0;font-style:italic;font-size:clamp(21px,5.6vw,28px);line-height:1.45;color:#f8ecd0;text-shadow:0 2px 6px #000;overflow-wrap:anywhere}
 .q-box figcaption{margin-top:14px;font-family:var(--fd);font-size:14px;letter-spacing:.08em;color:#c9a96a}
 .q-box .rk-go{--m1:#f0c35a}
+.q-box .q-src{display:block;margin-top:6px;font-family:inherit;font-size:13px;letter-spacing:.03em;font-style:italic;color:#a88d5c;overflow-wrap:anywhere}
 .qmodal{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,6,3,.7)}
 .qmodal[hidden]{display:none}
 .qbox{width:min(100%,520px);background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #000}
@@ -1116,6 +1117,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   async function saveQuotes(l){ setQuotes(l); if(col && !local){ try { await col.doc(QDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
   // Une citation est soit un texte (ancien format, signé François Pérusse), soit {t: texte, a: auteur ou film}
   const qText = x => typeof x==="string" ? x : (x&&x.t)||"", qAuthor = x => (x&&typeof x==="object"&&x.a) || "François Pérusse";
+  // Ligne de source (œuvre · personnage), seulement ce qui est connu
+  const qSrc = x => x&&typeof x==="object" ? [x.o, x.p].filter(Boolean).join(" · ") : "";
+  // Garde d'une case ce qui est sûr : on retire les morceaux « à vérifier », « ? » ou un simple tiret
+  const known = v => String(v||"").replace(/\s+/g," ").trim().split(/\s+—\s+/).filter(x => x && !/v[ée]rifier|\s\?$/i.test(x) && !/^[—–-]$/.test(x)).join(" — ");
   const cleanQ = t => String(t||"").replace(/\s+/g," ").trim().replace(/^[«"“\s]+|[»"”\s]+$/g,"").trim();
   // Lecture d'un .xlsx sans bibliothèque : on dézippe et on prend la colonne dont l'en-tête contient « citation »
   async function unzip(buf){
@@ -1136,17 +1141,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const ss = z["xl/sharedStrings.xml"] ? [...P(z["xl/sharedStrings.xml"]).getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].map(t=>t.textContent).join("")) : [];
     const res = [];
     Object.keys(z).filter(k=>k.includes("worksheets")).sort().forEach(k=>{
-      let colQ = null, colA = null;
+      let colQ = null, colA = null, colO = null, colP = null;
       [...P(z[k]).getElementsByTagName("row")].forEach(r=>{
-        let q = "", a = "";
+        let q = "", a = "", o = "", pe = "";
         [...r.getElementsByTagName("c")].forEach(c=>{
           const ref = c.getAttribute("r")||"", colL = ref.replace(/\d+/g,""), t = c.getAttribute("t");
           const vEl = c.getElementsByTagName("v")[0], txt = t==="s" ? (ss[+(vEl&&vEl.textContent)]||"") : t==="inlineStr" ? [...c.getElementsByTagName("t")].map(x=>x.textContent).join("") : (vEl?vEl.textContent:"");
-          if(r.getAttribute("r")==="1"){ if(txt.length<60){ if(colQ===null && /citation/i.test(txt)) colQ = colL; else if(colA===null && /auteur|film/i.test(txt)) colA = colL; } return; }
-          if(colL===colQ) q = cleanQ(txt); else if(colL===colA) a = String(txt||"").replace(/\s+/g," ").trim();
+          if(r.getAttribute("r")==="1"){ if(txt.length<60){ if(colQ===null && /citation/i.test(txt)) colQ = colL; else if(colA===null && /auteur|film/i.test(txt)) colA = colL; else if(colO===null && /œuvre|oeuvre/i.test(txt)) colO = colL; else if(colP===null && /personnage/i.test(txt)) colP = colL; } return; }
+          if(colL===colQ) q = cleanQ(txt); else if(colL===colA) a = String(txt||"").replace(/\s+/g," ").trim(); else if(colL===colO) o = known(txt); else if(colL===colP) pe = known(txt);
         });
         // Une citation avec son auteur (ou son film) s'enregistre {t, a} ; sans auteur, en simple texte comme avant
-        if(colQ!==null && q) res.push(a ? {t:q, a} : q);
+        if(colQ!==null && q){ const e = {t:q}; if(a) e.a = a; if(o) e.o = o; if(pe) e.p = pe; res.push(Object.keys(e).length>1 ? e : q); }
       });
     });
     return res;
@@ -1157,10 +1162,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     else l = (await file.text()).split(/\r?\n/).map(cleanQ).filter(Boolean);
     const vu = new Set(); l = l.filter(x => { const t = qText(x); if(vu.has(t)) return false; vu.add(t); return true; });
     if(!l.length) throw new Error("aucune citation trouvée (il faut une colonne dont l'en-tête contient « Citation », ou un .txt avec une citation par ligne)");
-    if(!add){ await saveQuotes(l); return l.length; }
-    // Ajout : on garde la liste actuelle et on n'ajoute que les citations dont le texte n'y est pas déjà
+    if(!add){ await saveQuotes(l); return {n:l.length, maj:0}; }
+    // Ajout : on garde la liste actuelle, on ajoute les nouveaux textes et on complète l'auteur ou la source des citations déjà là
+    const par = new Map(l.map(x => [qText(x), x])); let maj = 0;
+    const liste = quotes.map(x => { const y = par.get(qText(x)); if(!y || typeof y!=="object") return x;
+      const m = Object.assign(typeof x==="object" ? {...x} : {t:x}, y); if(JSON.stringify(m)!==JSON.stringify(x)){ maj++; return m; } return x; });
     const deja = new Set(quotes.map(qText)), neuves = l.filter(x => !deja.has(qText(x)));
-    if(neuves.length) await saveQuotes(quotes.concat(neuves)); return neuves.length;
+    if(neuves.length || maj) await saveQuotes(liste.concat(neuves)); return {n:neuves.length, maj};
   }
   let lastQ = "", quoteTimer = null;
   setQuotes(quotes);
@@ -1172,7 +1180,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#qm_file").addEventListener("change", async e=>{ const f = e.target.files[0]; e.target.value = ""; if(!f) return;
     $("#qm_msg").textContent = "Lecture…";
     const add = $("#qm_mode input[value=add]").checked;
-    try { const n = await importQuotes(f, add); $("#qm_msg").textContent = add ? (n ? `${n} citations ajoutées.` : "Aucune nouvelle citation : elles sont toutes déjà dans ta liste.") : `${n} citations importées, l'ancienne liste est remplacée.`; qmCount(); }
+    try { const {n, maj} = await importQuotes(f, add);
+      $("#qm_msg").textContent = !add ? `${n} citations importées, l'ancienne liste est remplacée.` : (n||maj) ? [n ? `${n} citations ajoutées` : "", maj ? `${maj} complétées (auteur ou source)` : ""].filter(Boolean).join(", ")+"." : "Aucune nouvelle citation : elles sont toutes déjà dans ta liste."; qmCount(); }
     catch(err){ $("#qm_msg").textContent = "Import impossible : "+((err&&err.message)||err); } });
   $("#qm_clear").addEventListener("click", async e=>{ const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer l'effacement"; setTimeout(()=>{ delete b.dataset.c; b.textContent = "Tout effacer"; }, 4000); return; }
     delete b.dataset.c; b.textContent = "Tout effacer"; await saveQuotes([]); qmCount(); $("#qm_msg").textContent = "Citations effacées."; });
@@ -1185,11 +1194,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     let line = pool[Math.floor(Math.random()*pool.length)];
     if(qText(line)===lastQ && pool.length>1) line = pool[(pool.indexOf(line)+1)%pool.length];
     lastQ = qText(line);
-    queueOv(done => quoteScreen(qText(line), qAuthor(line), done)); flushRank();
+    queueOv(done => quoteScreen(qText(line), qAuthor(line), done, qSrc(line))); flushRank();
   }
-  function quoteScreen(text, author, done){
+  function quoteScreen(text, author, done, src){
     const b = document.createElement("div"); b.className = "qup"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
-    b.innerHTML = `<figure class="q-box"><blockquote>${esc(text)}</blockquote><figcaption>— ${esc(author)}</figcaption><button type="button" class="btn rk-go">Continuer ⚔</button></figure>`;
+    b.innerHTML = `<figure class="q-box"><blockquote>${esc(text)}</blockquote><figcaption>— ${esc(author)}${src ? `<small class="q-src">${esc(src)}</small>` : ""}</figcaption><button type="button" class="btn rk-go">Continuer ⚔</button></figure>`;
     document.body.appendChild(b);
     const mo = motion(); let gone = false;
     const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{opacity:1},{opacity:0}], {duration:400, fill:"forwards"}).onfinish = end; else end(); };
