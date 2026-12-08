@@ -175,6 +175,9 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .toast span{flex:1 1 auto;min-width:0}
 .toast button{flex:none;white-space:nowrap;cursor:pointer;background:var(--brass);color:var(--ink);border:none;border-radius:6px;padding:6px 12px;font-weight:700;min-height:36px}
 .toast button[hidden]{display:none}
+.flycoin{position:fixed;z-index:31;pointer-events:none;width:22px;height:22px;transform:translate(-50%,-50%);will-change:transform}
+.purse.hit{animation:pHit .22s ease-out}
+@keyframes pHit{40%{transform:scale(1.12);box-shadow:0 0 14px rgba(240,190,70,.55)}}
 .fly{position:fixed;z-index:30;pointer-events:none;display:flex;align-items:center;gap:5px;font-weight:800;font-size:19px;color:var(--gold);text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.6);transform:translate(-50%,-50%)}
 
 /* Fiche */
@@ -605,7 +608,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#count").innerHTML = `${nb("backlog")} à l'affiche · ${nb("encours")} en route` + (late?` · <span class="late">${late} en retard</span>`:"");
     document.querySelectorAll(".tab").forEach(b=>{ b.setAttribute("aria-selected", b.dataset.tab===tab); const n=b.querySelector(".n"); n.textContent = nb(b.dataset.tab); bump(n, "t"+b.dataset.tab, n.textContent); });
     const tot = purseTotal(), rk = rankIdx(tot), cur = RANKS[rk], nxt = RANKS[rk+1];
-    $("#purseN").textContent = tot; bump($("#purseN"), "purse", tot);
+    if(purseFly) prev.purse = tot; else { $("#purseN").textContent = tot; bump($("#purseN"), "purse", tot); }
     $("#rankName").textContent = cur[1]; bump($("#rankName"), "rank", rk);
     $("#xpBar").style.width = nxt ? Math.round((tot-cur[0])/(nxt[0]-cur[0])*100)+"%" : "100%";
     $("#xpTxt").textContent = nxt ? `${tot} / ${nxt[0]} pièces` : `${tot} pièces · rang suprême`;
@@ -723,21 +726,44 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; undo = null; }, 5500);
   }
   $("#toastUndo").addEventListener("click", ()=>{ if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
-  function fly(r, n){
+  // Pièces qui volent vers la bourse : métal de la récompense, nombre selon le gain
+  let purseFly = 0;
+  function fly(r, n, metal){
     if(!motion()) return;
-    const p = $("#purse").getBoundingClientRect();
-    const el = document.createElement("div"); el.className = "fly"; el.innerHTML = `<span class="coin or"></span>+${n}`;
-    const x0 = r.left+r.width/2, y0 = r.top+r.height/2, dx = p.left+p.width/2-x0, dy = p.top+p.height/2-y0;
-    el.style.left = x0+"px"; el.style.top = y0+"px"; document.body.appendChild(el);
-    try {
-      const a = el.animate([
-        {transform:"translate(-50%,-50%) scale(.6)", opacity:0},
-        {transform:"translate(-50%,-50%) translateY(-30px) scale(1.15)", opacity:1, offset:.25},
-        {transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.5)`, opacity:.3}
-      ], {duration:900, easing:"cubic-bezier(.45,0,.55,1)", fill:"forwards"});
-      a.onfinish = () => el.remove();
-    } catch(e){}
-    setTimeout(()=>el.remove(), 1400);
+    const purse = $("#purse"), pn = $("#purseN"), p = purse.getBoundingClientRect();
+    const m = ["cuivre","argent","or"].includes(metal) ? metal : "cuivre";
+    const k = Math.max(2, Math.min(10, Math.ceil(n/3)));
+    const x0 = r.left+r.width/2, y0 = r.top+r.height/2;
+    const x1 = p.left+16, y1 = Math.max(16, p.top+p.height/2);
+    const from = parseInt(pn.textContent,10) || 0;
+    purseFly++; pn.textContent = from;
+    const tag = document.createElement("div"); tag.className = "fly"; tag.textContent = "+"+n;
+    tag.style.left = x0+"px"; tag.style.top = y0+"px"; document.body.appendChild(tag);
+    tag.animate([{transform:"translate(-50%,-50%) scale(.6)",opacity:0},{transform:"translate(-50%,-160%) scale(1.1)",opacity:1,offset:.3},{transform:"translate(-50%,-260%)",opacity:0}], {duration:1100, easing:"ease-out", fill:"forwards"}).onfinish = () => tag.remove();
+    let landed = 0;
+    const done = () => { if(purseFly>0) purseFly--; if(!purseFly) pn.textContent = purseTotal(); };
+    for(let i=0;i<k;i++){
+      const c = document.createElement("span"); c.className = "coin flycoin "+m;
+      const sx = x0+(Math.random()-.5)*36, sy = y0+(Math.random()-.5)*18;
+      const ax = sx+(Math.random()-.5)*70, ay = sy-50-Math.random()*40;       // éclat vers le haut
+      const cx = (ax+x1)/2+(Math.random()-.5)*60, cy = Math.min(ay, y1)-60;     // sommet de la courbe
+      c.style.left = sx+"px"; c.style.top = sy+"px"; document.body.appendChild(c);
+      const fr = [{transform:"translate(-50%,-50%) scale(.3)",opacity:0}];
+      for(let j=1;j<=8;j++){
+        const t = j/8, q = t<.3 ? t/.3 : 1, u = t<.3 ? 0 : (t-.3)/.7;
+        const bx = t<.3 ? sx+(ax-sx)*q : (1-u)*(1-u)*ax+2*(1-u)*u*cx+u*u*x1;
+        const by = t<.3 ? sy+(ay-sy)*(1-(1-q)*(1-q)) : (1-u)*(1-u)*ay+2*(1-u)*u*cy+u*u*y1;
+        fr.push({transform:`translate(-50%,-50%) translate(${(bx-sx).toFixed(1)}px,${(by-sy).toFixed(1)}px) scale(${t<.3?1.15:(1.15-.45*u).toFixed(2)},${t<.3?1.15:(1.15-.45*u).toFixed(2)}) rotateY(${Math.round(t*720)}deg)`, opacity:1, offset:t});
+      }
+      const a = c.animate(fr, {duration:820, delay:i*75, easing:"ease-in", fill:"backwards"});
+      a.onfinish = () => {
+        c.remove(); landed++;
+        pn.textContent = from + Math.round(n*landed/k);
+        purse.classList.remove("hit"); void purse.offsetWidth; purse.classList.add("hit");
+        if(landed===k) done();
+      };
+      setTimeout(()=>{ if(c.isConnected){ c.remove(); landed++; if(landed===k) done(); } }, 820+i*75+600);
+    }
   }
   const centerRect = () => ({left:innerWidth/2, top:innerHeight/2, width:0, height:0});
   const rankMsg = r0 => { const r1 = rankIdx(purseTotal()); return r1>r0 ? ` · Nouveau rang : ${RANKS[r1][1]} !` : ""; };
@@ -778,7 +804,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         if(to==="termine"){
           const s = document.createElement("span"); s.className = "bigseal"; s.innerHTML = SEAL; wrap.querySelector(".row").appendChild(s);
           const btn = wrap.querySelector(".act");
-          setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g), 250);
+          setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g, out.recompense), 250);
           await wait(750);
         }
         wrap.style.height = wrap.offsetHeight+"px"; void wrap.offsetHeight; wrap.classList.add("leaving");
@@ -874,7 +900,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const accomplished = st==="termine" && (isNew || stOf(it)!=="termine");
     const r0 = rankIdx(purseTotal());
     closeSheet();
-    if(accomplished) fly(centerRect(), gainOf(out));
+    if(accomplished) fly(centerRect(), gainOf(out), out.recompense);
     else if(st==="encours" && (isNew || stOf(it)!=="encours")) gallop(null);
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" ? out.id : null; }
     save(out);
