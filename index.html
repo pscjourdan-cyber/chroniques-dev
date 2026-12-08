@@ -443,6 +443,7 @@ textarea.fi{min-height:84px;resize:vertical}
 .qhelp{margin:0;font-size:14px;color:var(--soft)}
 .qhelp:empty{display:none}
 .qfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qfoot .sp{flex:1}
+.foot .credit{color:#a98f66;font-size:.75rem;text-decoration:none}
 .foot button{background:none;border:0;color:#c9a96a;text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -548,7 +549,7 @@ textarea.fi{min-height:84px;resize:vertical}
   <p class="qhelp" id="qm_msg" role="status"></p>
   <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Tout effacer</button><span class="sp"></span><button type="button" class="ghost" id="qm_x">Fermer</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
 </div></div>
-<footer class="foot"><button type="button" id="btnQuotes">Citations</button><span id="who"></span><button type="button" id="btnOut" hidden>Se déconnecter</button></footer>
+<footer class="foot"><button type="button" id="btnQuotes">Citations</button><span id="who"></span><button type="button" id="btnOut" hidden>Se déconnecter</button><a class="credit" href="https://pngtree.com" target="_blank" rel="noopener">Fond : Pngtree</a></footer>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
