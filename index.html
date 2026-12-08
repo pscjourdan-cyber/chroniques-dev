@@ -207,6 +207,24 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 /* Fiche typée selon la récompense */
 .sheet{--fr:transparent;--fr2:transparent}
 .sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;box-shadow:inset 0 0 0 3px var(--fr),inset 0 0 0 6px var(--fr2);transition:box-shadow .3s ease}
+.sh-head h2{min-width:0}
+.sh-tools{display:flex;gap:6px;align-items:center;flex:none}
+.dd{position:relative}
+.hbtn{cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;border-radius:999px;padding:4px 10px 4px 12px;font:700 14px var(--fb);white-space:nowrap;border:1px solid transparent}
+.hbtn::after{content:"▾";font-size:11px;opacity:.75}
+.stbtn{color:#fff}
+.stbtn[data-v="backlog"]{background:#8a6420}.stbtn[data-v="encours"]{background:#2f6aa3}.stbtn[data-v="termine"]{background:#3d7a3a}.stbtn[data-v="annule"]{background:#7f7468}
+.rwbtn{background:#fbf4e1;color:var(--ink);border-color:#b9a274;padding-left:6px}
+.rwbtn .coin{width:22px;height:22px}
+.rwbtn .nocoin{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px dashed #b9a274}
+.sheet.rw-cuivre .rwbtn{background:linear-gradient(#e7a57a,#a9572a);color:#fff;border-color:#7d3c17}
+.sheet.rw-argent .rwbtn{background:linear-gradient(#ffffff,#b9bec4);color:#2f363d;border-color:#6f7378}
+.sheet.rw-or .rwbtn{background:linear-gradient(#ffe9a0,#d9a02a);color:#5a3a04;border-color:#94650e;box-shadow:0 0 10px rgba(255,205,80,.6)}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:190px;background:linear-gradient(170deg,var(--parch),var(--parch-2));border:1px solid #b9a274;border-radius:10px;padding:10px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.pop[hidden]{display:none}
+.pop .pills{flex-direction:column;align-items:stretch}
+.pop .pill{justify-content:flex-start}
+@media(max-width:520px){.sh-head h2{font-size:17px}.rwbtn .lab{display:none}.hbtn{padding:4px 8px 4px 10px;font-size:13px}.rwbtn{padding-left:5px}}
 .sh-coin{display:none;width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.4)}
 .sh-rw{display:none;font-family:var(--fd);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .sheet.rw-cuivre,.sheet.rw-argent,.sheet.rw-or{transition:background .3s ease,transform .26s cubic-bezier(.2,.9,.3,1),opacity .2s ease}
@@ -256,7 +274,24 @@ textarea.fi{min-height:84px;resize:vertical}
   .sheet{border-radius:16px 16px 0 0;max-height:92vh;opacity:1;transform:translateY(100%)}
   .sh-foot{border-radius:0}
   .grab{display:block;width:44px;height:5px;border-radius:3px;background:#b9a274;margin:8px auto 0;flex:none}
-  .row2{grid-template-columns:1fr}
+  /* Fiche compacte : tout tient sur l'écran du téléphone */
+  .sheet{max-height:calc(100dvh - 8px)}
+  .grab{margin:6px auto 0}
+  .sh-head{padding:4px 6px 2px 14px}
+  .sh-body{gap:9px;padding:2px 14px 8px}
+  .sh-body .fl{font-size:12.5px;margin:0 0 3px}
+  .sh-body .fi{min-height:38px;padding:6px 9px}
+  .sh-body .pills .pill{min-height:34px;padding:3px 10px;font-size:14px;gap:5px}
+  #p_cat,#p_dif,#p_date{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px;margin-right:-14px}
+  #p_cat::-webkit-scrollbar,#p_dif::-webkit-scrollbar,#p_date::-webkit-scrollbar{display:none}
+  #p_cat .pill,#p_dif .pill,#p_date .pill{flex:none}
+  .dateline{display:flex;flex-direction:column;gap:6px}
+  .scroll-btn{min-height:36px}
+  .gain{font-size:14px;margin:-2px 0 0}
+  .meta{font-size:12.5px}
+  .row2{grid-template-columns:1fr 1fr;gap:8px}
+  .sh-foot{padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+  .sh-foot .btn,.sh-foot .ghost{min-height:42px}
 }
 .modal.open .sheet{opacity:1;transform:none}
 
@@ -423,13 +458,11 @@ textarea.fi{min-height:84px;resize:vertical}
 <div class="modal" id="m" hidden>
   <form class="sheet" id="editForm" role="dialog" aria-modal="true" aria-labelledby="mt" novalidate>
     <div class="grab" aria-hidden="true"></div>
-    <div class="sh-head"><span class="sh-coin" id="e_coin" aria-hidden="true"></span><h2 id="mt">Fiche de chronique</h2><span class="sh-rw" id="e_rwlab"></span><button type="button" class="x" id="e_x" aria-label="Fermer">×</button></div>
+    <div class="sh-head"><h2 id="mt">Fiche de chronique</h2><div class="sh-tools"><div class="dd"><button type="button" class="hbtn stbtn" id="b_st" aria-haspopup="true" aria-expanded="false" aria-controls="pop_st"></button><div class="pop" id="pop_st" hidden><span class="fl">Statut</span><div class="pills" id="p_st"></div></div></div><div class="dd"><button type="button" class="hbtn rwbtn" id="b_rw" aria-haspopup="true" aria-expanded="false" aria-controls="pop_rw"></button><div class="pop" id="pop_rw" hidden><span class="fl">Récompense</span><div class="pills" id="p_rw"></div></div></div></div><button type="button" class="x" id="e_x" aria-label="Fermer">×</button></div>
     <div class="sh-body" id="shBody">
       <div><label class="fl" for="e_t">Titre</label><input class="fi" id="e_t" maxlength="140"></div>
       <div><span class="fl">Catégorie</span><div class="pills" id="p_cat"></div></div>
-      <div><span class="fl">Statut</span><div class="pills" id="p_st"></div></div>
       <div class="notes-row"><span class="fl">Notes</span><button type="button" class="scroll-btn" id="e_nb" aria-haspopup="dialog" aria-controls="np"><span class="scroll-ic" aria-hidden="true"></span><span id="e_nprev">Dérouler le parchemin</span></button></div>
-      <div><span class="fl">Récompense</span><div class="pills" id="p_rw"></div></div>
       <div><span class="fl">Difficulté</span><div class="pills" id="p_dif"></div></div>
       <p class="gain" id="e_gain"></p>
       <div><label class="fl" for="e_d">Date prévue</label><div class="pills sm" id="p_date" style="margin-bottom:6px"></div><input class="fi" type="date" id="e_d" aria-label="Jour précis"></div>
@@ -1017,7 +1050,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function sheetRw(){
     const r = metalOf(getPill("p_rw")), f = $("#editForm");
     f.classList.remove("rw-cuivre","rw-argent","rw-or"); if(r) f.classList.add("rw-"+r);
-    $("#e_rwlab").textContent = {cuivre:"Cuivre", argent:"Argent", or:"Or"}[r] || "";
+    $("#b_rw").innerHTML = r ? `<span class="coin ${r}"></span><span class="lab">${{cuivre:"Cuivre", argent:"Argent", or:"Or"}[r]}</span>` : `<span class="nocoin"></span><span class="lab">Récompense</span>`;
+    $("#b_rw").setAttribute("aria-label", "Récompense : "+(r ? lbl(REW,r) : "aucune"));
+    const st = getPill("p_st") || "backlog", sb = $("#b_st"); sb.dataset.v = st; sb.textContent = lbl(STAT, st); sb.setAttribute("aria-label", "Statut : "+lbl(STAT, st));
   }
   function updGain(){
     sheetRw();
@@ -1026,7 +1061,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const was = stOf(editing.it)==="termine" && !editing.isNew;
     $("#e_gain").innerHTML = `<span class="coin or"></span>${was ? "A rapporté" : "Rapportera"} <b>${plural(g)}</b>${was ? "" : " une fois accomplie"}`;
   }
-  ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); }));
+  ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); if(id==="p_rw"||id==="p_st") closePops(true); }));
+  // Menus du statut et de la récompense (en haut de la fiche)
+  function closePops(focus){ document.querySelectorAll(".pop").forEach(p=>{ if(p.hidden) return; p.hidden = true; const b = p.previousElementSibling; b.setAttribute("aria-expanded","false"); if(focus) b.focus(); }); }
+  [["b_st","pop_st"],["b_rw","pop_rw"]].forEach(([b,p])=>$("#"+b).addEventListener("click", e=>{
+    e.stopPropagation(); const pop = $("#"+p), open = pop.hidden; closePops(); if(!open) return;
+    pop.hidden = false; $("#"+b).setAttribute("aria-expanded","true");
+    const on = pop.querySelector('.pill[aria-pressed="true"]') || pop.querySelector(".pill"); if(on) on.focus();
+  }));
+  document.addEventListener("click", e=>{ if(!e.target.closest(".dd")) closePops(); });
   $("#p_date").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; $("#e_d").value = dateFor(b.dataset.v); syncDateChips(); });
   $("#e_d").addEventListener("input", syncDateChips);
   $("#e_d").addEventListener("change", syncDateChips);
@@ -1071,7 +1114,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#p_cat").addEventListener("click", e=>{ if(!e.target.closest(".pill")) return; readFields(); renderFields(getPill("p_cat")); });
 
   function openSheet(it, isNew){
-    editing = {it, isNew};
+    editing = {it, isNew}; closePops();
     $("#mt").textContent = isNew ? "Nouvelle chronique" : "Fiche de chronique";
     $("#e_ok").textContent = isNew ? "Épingler" : "Enregistrer";
     $("#e_t").value = it.titre||"";
@@ -1124,7 +1167,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_close").addEventListener("click", closeSheet);
   $("#e_x").addEventListener("click", closeSheet);
   $("#m").addEventListener("click", e=>{ if(e.target.id==="m") closeSheet(); });
-  document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || $("#m").hidden) return; if(npOpen()) closeNotes(); else closeSheet(); });
+  document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || $("#m").hidden) return; if([...document.querySelectorAll(".pop")].some(p=>!p.hidden)) return closePops(true); if(npOpen()) closeNotes(); else closeSheet(); });
 
   // ---------- Interactions ----------
   $("#addForm").addEventListener("submit", e=>{
