@@ -1332,9 +1332,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const dur = Math.min(1900, Math.max(800, dist/.06)), n = Math.max(8, Math.round(dur/120)*2);
       const kf = []; for(let k=0;k<=n;k++){ const f = k/n; kf.push({transform:`translateX(${(f*dist).toFixed(1)}px) translateY(${k%2?-1:1}px) rotate(${k===0?0:(k%2?-5:4)}deg)`}); }
       ic.animate(kf, {duration:dur, delay:520, easing:"linear", fill:"forwards"});
+      snort(); for(let k=1;k<=n;k+=2) hoof(.52+dur*k/n/1000, .1+.06*Math.random());
       return 520+dur; }
     if(to==="termine"){ const ic = btn.querySelector(".ic-tampon"); if(!ic) return 0;
-      const st = ic.querySelector(".stp"); st.style.transformOrigin = "12px 18px";
+      const st = ic.querySelector(".stp"); st.style.transformOrigin = "12px 18px"; stampSnd(.42);
       // le tampon s'abat à 420 ms, pile quand le cachet frappe le billet
       st.animate([{transform:"none",easing:"ease-out"},{transform:"translateY(-7px) rotate(-8deg)",offset:.4,easing:"ease-in"},{transform:"translateY(2px) scaleY(.8)",offset:.6},{transform:"translateY(1px) scaleY(.9)",offset:.72},{transform:"none"}], {duration:700});
       (ic.querySelector(".ink").style.transformOrigin = "12px 21.6px", ic.querySelector(".ink")).animate([{opacity:0},{opacity:0,offset:.59},{opacity:1,transform:"scaleX(1.15)",offset:.63},{opacity:.9}], {duration:700, fill:"forwards"});
@@ -1374,7 +1375,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const step = now => { const t = Math.min(1, (now-t0)/D);
         const shake = t>.04 && t<.52 ? Math.sin(t*95)*1.4*(1-t/.52*.5) : 0;
         draw(Math.max(0, ease(t)+shake));
-        if(!landed && t>=.84){ landed = true;
+        if(!landed && t>=.84){ landed = true; bookThump();
           ic.animate([{transform:"none"},{transform:"translateY(.8px) scaleY(.95)",offset:.3},{transform:"none"}], {duration:260});
           puff(16, 11, 7, 18);
           // la première page frémit dans le souffle
@@ -1382,7 +1383,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
           const fl = n => { const u = Math.min(1, (n-f0)/560), th2 = 34*Math.sin(u*Math.PI)*(1-u*.35); flip.setAttribute("transform", mx(M(th2))); if(u<1) requestAnimationFrame(fl); else flip.setAttribute("opacity", 0); };
           requestAnimationFrame(fl); }
         if(t<1) requestAnimationFrame(step); };
-      draw(0); setTimeout(()=>dust.animate([{opacity:.42},{opacity:.12}], {duration:700, fill:"forwards"}), 120);
+      creak(D*.84/1000); draw(0); setTimeout(()=>dust.animate([{opacity:.42},{opacity:.12}], {duration:700, fill:"forwards"}), 120);
       requestAnimationFrame(step);
       return D+450; }
     return 0;
@@ -1511,6 +1512,34 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     });
   }
   // Le marteau enfonce le clou en trois coups
+  // Petits bruits discrets : sabots de l'âne, grincement et bruit sourd du grimoire
+  function sfxCtx(){ try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; } catch(e){ return null; } }
+  function noiseBuf(ac, sec){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1; return b; }
+  function hoof(at, vol=.16){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+at;
+    [[0,900,vol],[.07,700,vol*.7]].forEach(([dt,f,v])=>{ const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
+      o.type = "triangle"; o.frequency.setValueAtTime(f, t+dt); o.frequency.exponentialRampToValueAtTime(f*.55, t+dt+.05);
+      bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 4; g.gain.setValueAtTime(v, t+dt); g.gain.exponentialRampToValueAtTime(.0005, t+dt+.06);
+      o.connect(bp).connect(g).connect(ac.destination); o.start(t+dt); o.stop(t+dt+.07); }); }
+  function snort(){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime, n = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noiseBuf(ac, .45); lp.type = "bandpass"; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1100, t+.4); lp.Q.value = 1.5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t+.06); g.gain.setValueAtTime(.08, t+.15); g.gain.linearRampToValueAtTime(.0, t+.42);
+    n.connect(lp).connect(g).connect(ac.destination); n.start(t); n.stop(t+.45); }
+  function creak(dur){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime, o = ac.createOscillator(), bp = ac.createBiquadFilter(), g = ac.createGain(), am = ac.createOscillator(), ag = ac.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(140, t+dur*.5); o.frequency.linearRampToValueAtTime(115, t+dur);
+    am.frequency.value = 22; ag.gain.value = .035; am.connect(ag).connect(g.gain);
+    bp.type = "bandpass"; bp.frequency.value = 1300; bp.Q.value = 6;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t+.12); g.gain.setValueAtTime(.045, t+dur*.8); g.gain.linearRampToValueAtTime(0, t+dur);
+    o.connect(bp).connect(g).connect(ac.destination); o.start(t); am.start(t); o.stop(t+dur+.02); am.stop(t+dur+.02); }
+  function bookThump(){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(55, t+.12); g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t+.16);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.17);
+    const n = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = noiseBuf(ac, .5); lp.type = "lowpass"; lp.frequency.setValueAtTime(1800, t); lp.frequency.exponentialRampToValueAtTime(300, t+.45);
+    ng.gain.setValueAtTime(.06, t); ng.gain.exponentialRampToValueAtTime(.001, t+.45); n.connect(lp).connect(ng).connect(ac.destination); n.start(t); n.stop(t+.5); }
+  function stampSnd(at){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t+.1); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t+.13);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.14);
+    const n = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = noiseBuf(ac, .08); lp.type = "lowpass"; lp.frequency.value = 900;
+    ng.gain.setValueAtTime(.12, t); ng.gain.exponentialRampToValueAtTime(.001, t+.07); n.connect(lp).connect(ng).connect(ac.destination); n.start(t); n.stop(t+.08); }
   function tok(last){
     try {
       actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume();
