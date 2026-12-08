@@ -1531,20 +1531,25 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const box = document.createElement("div"); box.className = "hammer";
     // repère : la pointe du clou en (40,70) dans la boîte
     box.style.left = (cx-40)+"px"; box.style.top = (base-70)+"px";
-    box.innerHTML = `<svg viewBox="0 0 120 90" width="120" height="90" overflow="visible"><defs><radialGradient id="nh" cx=".35" cy=".3"><stop offset="0" stop-color="#d8d2c6"/><stop offset=".55" stop-color="#6b635a"/><stop offset="1" stop-color="#2a241e"/></radialGradient><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0a96a"/><stop offset=".35" stop-color="#b57a40"/><stop offset="1" stop-color="#6b4220"/></linearGradient><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a3b2a"/><stop offset=".4" stop-color="#5e2216"/><stop offset="1" stop-color="#2e0f08"/></linearGradient><linearGradient id="hm" x1="0" x2="1"><stop offset="0" stop-color="#3a3936"/><stop offset=".3" stop-color="#c9c6c0"/><stop offset=".55" stop-color="#8b8984"/><stop offset="1" stop-color="#2f2e2b"/></linearGradient><linearGradient id="hc" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9c9a95"/><stop offset="1" stop-color="#3b3a37"/></linearGradient><radialGradient id="ht" cx=".4" cy=".4"><stop offset="0" stop-color="#e6e3dc"/><stop offset="1" stop-color="#77756f"/></radialGradient><linearGradient id="hs" x1="0" x2="1"><stop offset="0" stop-color="#8d8a85"/><stop offset=".5" stop-color="#d9d6cf"/><stop offset="1" stop-color="#6d6a65"/></linearGradient></defs>
+    box.innerHTML = `<svg viewBox="0 0 120 90" width="120" height="90" overflow="visible"><defs><radialGradient id="nh" cx=".35" cy=".3"><stop offset="0" stop-color="#d8d2c6"/><stop offset=".55" stop-color="#6b635a"/><stop offset="1" stop-color="#2a241e"/></radialGradient><linearGradient id="hgd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbe08a"/><stop offset=".45" stop-color="#d39a26"/><stop offset="1" stop-color="#7a5310"/></linearGradient><linearGradient id="hb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6d8fd0"/><stop offset=".45" stop-color="#2f4f97"/><stop offset="1" stop-color="#15264d"/></linearGradient><linearGradient id="hst" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d9d8d4"/><stop offset=".5" stop-color="#a9a8a3"/><stop offset="1" stop-color="#6e6d69"/></linearGradient><linearGradient id="hss" x1="0" x2="1"><stop offset="0" stop-color="#6a6965"/><stop offset="1" stop-color="#3c3b38"/></linearGradient><linearGradient id="htp" x1="0" x2="1"><stop offset="0" stop-color="#f1f0ec"/><stop offset="1" stop-color="#b9b8b3"/></linearGradient><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0a96a"/><stop offset=".35" stop-color="#b57a40"/><stop offset="1" stop-color="#6b4220"/></linearGradient><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a3b2a"/><stop offset=".4" stop-color="#5e2216"/><stop offset="1" stop-color="#2e0f08"/></linearGradient><linearGradient id="hm" x1="0" x2="1"><stop offset="0" stop-color="#3a3936"/><stop offset=".3" stop-color="#c9c6c0"/><stop offset=".55" stop-color="#8b8984"/><stop offset="1" stop-color="#2f2e2b"/></linearGradient><linearGradient id="hc" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9c9a95"/><stop offset="1" stop-color="#3b3a37"/></linearGradient><radialGradient id="ht" cx=".4" cy=".4"><stop offset="0" stop-color="#e6e3dc"/><stop offset="1" stop-color="#77756f"/></radialGradient><linearGradient id="hs" x1="0" x2="1"><stop offset="0" stop-color="#8d8a85"/><stop offset=".5" stop-color="#d9d6cf"/><stop offset="1" stop-color="#6d6a65"/></linearGradient></defs>
       <ellipse class="hole" cx="40" cy="70" rx="5" ry="1.6" fill="rgba(40,25,10,.35)"/>
       <g class="nl"><rect class="shaft" x="38.6" y="54" width="2.8" height="16" fill="url(#hs)" stroke="#3a342d" stroke-width=".6"/><ellipse class="head" cx="40" cy="54" rx="5.2" ry="2.2" fill="url(#nh)" stroke="#2a241e" stroke-width=".6"/></g>
       <ellipse class="hsh" cx="44" cy="70.5" rx="9" ry="2" fill="rgba(30,18,8,.35)" opacity="0"/>
       <g class="hm">
-        <rect x="5" y="-8.6" width="50" height="5.2" rx="2.6" fill="url(#hw)" stroke="#3a2410" stroke-width=".7"/>
-        <rect x="44" y="-9.2" width="13" height="6.4" rx="3" fill="url(#hg)" stroke="#1e1208" stroke-width=".7"/><path d="M46.5 -9 v6 M49.5 -9 v6 M52.5 -9 v6" stroke="rgba(0,0,0,.35)" stroke-width=".7"/>
-        <ellipse cx="57" cy="-6" rx="1.2" ry="3.2" fill="#4a2e14" stroke="#1e1208" stroke-width=".5"/>
-        <path d="M-5.5 -13.6 h11 v11 h-11z" fill="url(#hm)" stroke="#1a1917" stroke-width=".7"/>
-        <path d="M5.5 -12.6 q6 -.6 9.5 -5.4 q-1.2 4.8 -9.5 8.4z" fill="url(#hc)" stroke="#1a1917" stroke-width=".6"/>
-        <ellipse cx="0" cy="-13.6" rx="5.5" ry="1.7" fill="url(#ht)" stroke="#1a1917" stroke-width=".6"/>
-        <path d="M-6.6 -2.6 h13.2 l-.4 2.6 h-12.4z" fill="url(#hm)" stroke="#1a1917" stroke-width=".7"/>
-        <ellipse cx="0" cy="-.1" rx="6.2" ry="1.2" fill="#9d9a94" stroke="#1a1917" stroke-width=".5"/>
-        <path d="M-3.8 -12.2 v9" stroke="rgba(255,255,255,.55)" stroke-width="1.1" stroke-linecap="round"/></g></svg>`;
+        <rect x="14" y="-13.4" width="38" height="6.2" rx="2" fill="url(#hw)" stroke="#2a1a0c" stroke-width=".8"/><path d="M15 -10.6 q12 -.8 24 .2" stroke="#7a4a22" stroke-width=".5" fill="none"/>
+        <rect x="42" y="-14.2" width="3.4" height="7.8" rx=".8" fill="url(#hgd)" stroke="#3a2a08" stroke-width=".6"/>
+        <rect x="45.4" y="-13.6" width="13" height="6.8" rx="1.4" fill="url(#hb)" stroke="#0e1a33" stroke-width=".7"/><path d="M47.5 -13 l2.2 6.2 M51 -13 l2.2 6.2 M54.5 -13 l2.2 6.2" stroke="#9fb6e0" stroke-width=".55" opacity=".7"/>
+        <path d="M58.4 -13.8 h3 q1.6 0 1.6 1.6 v4.4 q0 1.6 -1.6 1.6 h-3z" fill="url(#hgd)" stroke="#3a2a08" stroke-width=".6"/>
+        <g transform="scale(1.3)">
+        <path d="M6.6 -14.6 h7 v9.4 h-7z" fill="url(#hgd)" stroke="#3a2a08" stroke-width=".7"/><path d="M8.2 -14.6 v9.4 M12 -14.6 v9.4" stroke="#fff1b0" stroke-width=".45" opacity=".8"/>
+        <path d="M10.1 -12.4 l1.6 2.5 l-1.6 2.5 l-1.6 -2.5z" fill="#f2cf63" stroke="#6b4c0c" stroke-width=".4"/><path d="M10.1 -12.4 l1.6 2.5 h-3.2z" fill="#fff0a8"/>
+        <path d="M7 -20 l3.2 -3 v20.4 l-3.2 2.6z" fill="url(#hss)" stroke="#1d1c1a" stroke-width=".8" stroke-linejoin="round"/>
+        <path d="M-7 -20 h14 l3.2 -3 h-14z" fill="url(#htp)" stroke="#1d1c1a" stroke-width=".8" stroke-linejoin="round"/>
+        <path d="M-7 -20 h14 v20 h-14z" fill="url(#hst)" stroke="#1d1c1a" stroke-width=".9" stroke-linejoin="round"/>
+        <path d="M-5.6 -18.6 h11.2 v17.2 h-11.2z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7"/>
+        <path d="M-7 -3.2 h14 M-7 -16.8 h14" stroke="rgba(0,0,0,.28)" stroke-width=".7"/>
+        <path d="M-4.6 -15.4 l2 1.2 M3 -6 l1.4 1.6" stroke="rgba(30,30,30,.45)" stroke-width=".6" stroke-linecap="round"/>
+        <path d="M-4.4 -18.2 v13" stroke="rgba(255,255,255,.55)" stroke-width="1.2" stroke-linecap="round"/></g></g></svg>`;
     document.body.appendChild(box);
     const hsh = box.querySelector(".hsh"), hm = box.querySelector(".hm"), shaft = box.querySelector(".shaft"), head = box.querySelector(".head"), row = wrap.querySelector(".row");
     const LEN = [16, 9, 3.5, 0], HIT = [260, 560, 880], D = 1150, t0 = performance.now();
@@ -1562,7 +1567,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         sparks(cx, base-len-2, k===HIT.length?7:3, k===HIT.length?34:20);
         if(k===HIT.length){ (document.querySelector(`.rowwrap[data-id="${CSS.escape(wrap.dataset.id)}"]`)||wrap).classList.add("nailed"); box.querySelector(".nl").style.opacity = 0; } }
       const y = 70-len-2.2, a = ang(t);
-      hm.setAttribute("transform", `translate(40 ${y.toFixed(2)}) rotate(${a.toFixed(2)} 56 -6)`);
+      hm.setAttribute("transform", `translate(40 ${y.toFixed(2)}) rotate(${a.toFixed(2)} 62 -10)`);
       const near = Math.max(0, 1-a/60); hsh.setAttribute("opacity", (near*.9).toFixed(2)); hsh.setAttribute("rx", (4+6*near).toFixed(2)); hsh.setAttribute("cx", (40+10*(1-near)).toFixed(2));
       if(t > HIT[2]+60) box.style.opacity = Math.max(0, 1-(t-HIT[2]-60)/200).toFixed(2);
       if(t < D) requestAnimationFrame(step); else box.remove(); };
