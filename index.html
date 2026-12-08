@@ -533,7 +533,7 @@ textarea.fi{min-height:84px;resize:vertical}
 <div class="qmodal" id="qm" hidden role="dialog" aria-modal="true" aria-labelledby="qm_t"><div class="qbox">
   <h3 id="qm_t">Citations</h3>
   <p class="qhelp" id="qm_n"></p>
-  <p class="qhelp">Importe ton fichier : un .xlsx (la colonne dont l'en-tête contient « Citation », dans tous les onglets) ou un .txt (une citation par ligne). Il remplace la liste actuelle. Les citations restent dans tes données privées et ne sont jamais publiées.</p>
+  <p class="qhelp">Importe ton fichier : un .xlsx (la colonne dont l'en-tête contient « Citation », dans tous les onglets, et si présente la colonne « Auteur » ou « Film ») ou un .txt (une citation par ligne). Il remplace la liste actuelle. Les citations restent dans tes données privées et ne sont jamais publiées.</p>
   <input type="file" id="qm_file" accept=".xlsx,.txt" hidden>
   <p class="qhelp" id="qm_msg" role="status"></p>
   <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Tout effacer</button><span class="sp"></span><button type="button" class="ghost" id="qm_x">Fermer</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
@@ -1040,6 +1040,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   let quotes = []; try { quotes = JSON.parse(localStorage.getItem(QCACHE)||"[]"); if(!Array.isArray(quotes)) quotes = []; } catch(e){ quotes = []; }
   function setQuotes(l){ quotes = l; try { localStorage.setItem(QCACHE, JSON.stringify(l)); } catch(e){} const n = $("#btnQuotes"); if(n) n.textContent = `Citations (${l.length})`; }
   async function saveQuotes(l){ setQuotes(l); if(col && !local){ try { await col.doc(QDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
+  // Une citation est soit un texte (ancien format, signé François Pérusse), soit {t: texte, a: auteur ou film}
+  const qText = x => typeof x==="string" ? x : (x&&x.t)||"", qAuthor = x => (x&&typeof x==="object"&&x.a) || "François Pérusse";
   const cleanQ = t => String(t||"").replace(/\s+/g," ").trim().replace(/^[«"“\s]+|[»"”\s]+$/g,"").trim();
   // Lecture d'un .xlsx sans bibliothèque : on dézippe et on prend la colonne dont l'en-tête contient « citation »
   async function unzip(buf){
@@ -1060,15 +1062,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const ss = z["xl/sharedStrings.xml"] ? [...P(z["xl/sharedStrings.xml"]).getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].map(t=>t.textContent).join("")) : [];
     const res = [];
     Object.keys(z).filter(k=>k.includes("worksheets")).sort().forEach(k=>{
-      let colQ = null;
+      let colQ = null, colA = null;
       [...P(z[k]).getElementsByTagName("row")].forEach(r=>{
+        let q = "", a = "";
         [...r.getElementsByTagName("c")].forEach(c=>{
           const ref = c.getAttribute("r")||"", colL = ref.replace(/\d+/g,""), t = c.getAttribute("t");
           const vEl = c.getElementsByTagName("v")[0], txt = t==="s" ? (ss[+(vEl&&vEl.textContent)]||"") : t==="inlineStr" ? [...c.getElementsByTagName("t")].map(x=>x.textContent).join("") : (vEl?vEl.textContent:"");
-          if(r.getAttribute("r")==="1"){ if(colQ===null && txt.length<60 && /citation/i.test(txt)) colQ = colL; return; }
-          if(colQ===null) return;
-          if(colL===colQ && cleanQ(txt)) res.push(cleanQ(txt));
+          if(r.getAttribute("r")==="1"){ if(txt.length<60){ if(colQ===null && /citation/i.test(txt)) colQ = colL; else if(colA===null && /auteur|film/i.test(txt)) colA = colL; } return; }
+          if(colL===colQ) q = cleanQ(txt); else if(colL===colA) a = String(txt||"").replace(/\s+/g," ").trim();
         });
+        // Une citation avec son auteur (ou son film) s'enregistre {t, a} ; sans auteur, en simple texte comme avant
+        if(colQ!==null && q) res.push(a ? {t:q, a} : q);
       });
     });
     return res;
@@ -1077,7 +1081,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     let l = [];
     if(/\.xlsx$/i.test(file.name)) l = await quotesFromXlsx(await file.arrayBuffer());
     else l = (await file.text()).split(/\r?\n/).map(cleanQ).filter(Boolean);
-    l = [...new Set(l)];
+    const vu = new Set(); l = l.filter(x => { const t = qText(x); if(vu.has(t)) return false; vu.add(t); return true; });
     if(!l.length) throw new Error("aucune citation trouvée (il faut une colonne dont l'en-tête contient « Citation », ou un .txt avec une citation par ligne)");
     await saveQuotes(l); return l.length;
   }
@@ -1101,9 +1105,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function showQuote(){
     const pool = quotes; if(!pool.length) return flushRank();
     let line = pool[Math.floor(Math.random()*pool.length)];
-    if(line===lastQ && pool.length>1) line = pool[(pool.indexOf(line)+1)%pool.length];
-    lastQ = line;
-    queueOv(done => quoteScreen(line, "François Pérusse", done)); flushRank();
+    if(qText(line)===lastQ && pool.length>1) line = pool[(pool.indexOf(line)+1)%pool.length];
+    lastQ = qText(line);
+    queueOv(done => quoteScreen(qText(line), qAuthor(line), done)); flushRank();
   }
   function quoteScreen(text, author, done){
     const b = document.createElement("div"); b.className = "qup"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
