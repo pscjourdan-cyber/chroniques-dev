@@ -112,10 +112,17 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 
 /* Billets de parchemin */
 .board{display:flex;flex-direction:column;gap:8px}
-.thead,.row{grid-template-columns:minmax(0,1fr) 86px 86px 124px 124px}
+.thead,.row{grid-template-columns:minmax(0,1fr) 124px 124px}
 .thead{display:grid;gap:8px;padding:0 14px 0 20px}
 .thead button{cursor:pointer;background:none;border:none;color:#cbb88f;font-family:var(--fd);font-size:12px;font-weight:600;padding:2px 0;text-align:center;min-height:28px}
 .thead button:first-child{text-align:left}
+.thead .th1{display:flex;gap:14px;align-items:center}
+.thead .th1 button{text-align:left}
+.row .ti>*{vertical-align:middle}
+.row .ti .seal{margin-right:9px}
+.row .rd{display:inline-flex;align-items:center;gap:8px;margin-left:9px;white-space:nowrap}
+.row .rd>*{flex:none}
+.row .c-w{white-space:nowrap}
 .thead button[aria-sort]{color:var(--brass)}
 .rowwrap{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
 .rowwrap .hintL,.rowwrap .hintR{position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;font-weight:700;color:#fff;opacity:0}
@@ -125,7 +132,7 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .row.drag{transition:none}
 @media(hover:hover){.row:hover{background:linear-gradient(170deg,#f7edd3,#ebdab2)}}
 .row>span{text-align:center}
-.row .ti{text-align:left;font-weight:700;line-height:1.3;overflow-wrap:anywhere;display:flex;align-items:center;gap:9px}
+.row .ti{text-align:left;font-weight:700;line-height:1.3;overflow-wrap:anywhere;display:block}
 .row .c-a{text-align:right}
 .row.done .ti{color:var(--soft)}
 .act{cursor:pointer;border:1px solid var(--soft);background:#fbf4e1;color:var(--ink);border-radius:6px;padding:4px 10px;font-size:14px;font-weight:700;min-height:38px;white-space:nowrap}
@@ -176,8 +183,9 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .empty b{font-family:var(--fd);color:var(--ink);display:block;font-size:18px;margin-bottom:4px}
 @media(max-width:600px){
   .thead{display:none}
-  .row{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"t t t a" "r d w a";row-gap:6px;column-gap:10px;padding:10px 10px 10px 12px}
-  .row .ti{grid-area:t}.row .c-r{grid-area:r}.row .c-d{grid-area:d}.row .c-w{grid-area:w;text-align:left}.row .c-a{grid-area:a}
+  .row{grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;padding:10px 10px 10px 12px}
+  .row .rd{gap:6px;margin-left:7px}
+  .row .c-w{text-align:right;font-size:14px}
   .row .nil{display:none}
 }
 
@@ -844,7 +852,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
     el.className = "board";
     const cols = [["titre","Titre"],["rew","Récompense"],["dif","Difficulté"],["date", tab==="termine"?"Accomplie le":"Date"]];
-    const th = `<div class="thead">${cols.map(([k,l])=>`<button type="button" data-sort="${k}"${sort.k===k?` aria-sort="${sort.d===1?"descending":"ascending"}"`:""}>${l}${sort.k===k?(sort.d===1?" ▾":" ▴"):""}</button>`).join("")}<span></span></div>`;
+    const thB = ([k,l]) => `<button type="button" data-sort="${k}"${sort.k===k?` aria-sort="${sort.d===1?"descending":"ascending"}"`:""}>${l}${sort.k===k?(sort.d===1?" ▾":" ▴"):""}</button>`;
+    const th = `<div class="thead"><span class="th1">${cols.slice(0,3).map(thB).join("")}</span>${thB(cols[3])}<span></span></div>`;
     let body;
     if(tab==="termine"){
       const byM = {};
@@ -876,9 +885,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const left = isOpen(i) ? "Abandonner" : "";
     return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}" data-id="${esc(i.id)}"><div class="hintR">${esc(n.l)}</div><div class="hintL">${left}</div>
       <div class="row${isOpen(i)?"":" done"}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">
-      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${SEAL}</span>`:""}<span>${esc(i.titre)}</span></span>
-      <span class="c-r">${coinH(i.recompense)||'<span class="nil">—</span>'}</span>
-      <span class="c-d">${cransH(i.difficulte)||'<span class="nil">—</span>'}</span>
+      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${SEAL}</span>`:""}<span>${esc(i.titre)}</span>${(i.recompense||i.difficulte)?`<span class="rd">${coinH(i.recompense)}${cransH(i.difficulte)}</span>`:""}</span>
       <span class="c-w">${dateCell(i)}</span>
       <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${ACT_IC[n.to]||esc(n.l)}</button></span></div></div>`;
   }
