@@ -31,7 +31,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:#1a110a;min-height:100vh;color:var(--parch);font:17px/1.4 var(--fb);overflow-x:clip}
-body.lock{overflow:hidden}
+body.lock{overflow:hidden;overscroll-behavior:none}
+html:has(body.lock){overscroll-behavior:none}
 button,select,input,textarea{font:inherit}
 button{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--brass);outline-offset:2px}
@@ -294,6 +295,8 @@ textarea.fi{min-height:84px;resize:vertical}
   .sheet{max-height:calc(100dvh - 8px)}
   .grab{margin:6px auto 0;position:relative}
   .grab::before{content:"";position:absolute;left:-40px;right:-40px;top:-10px;bottom:-10px}
+  .grab,.sh-head{touch-action:none}
+  .modal,.sh-body{overscroll-behavior:none}
   .sh-head{padding:4px 6px 2px 14px}
   .sh-body{gap:9px;padding:2px 14px 8px}
   .sh-body .fl{font-size:12.5px;margin:0 0 3px}
@@ -1453,13 +1456,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     sheet.addEventListener("touchmove", e=>{
       if(!g) return;
       const dy = e.touches[0].clientY - g.y0, dx = e.touches[0].clientX - g.x0;
+      if(!g.dir){
+        // Le sens se décide au tout premier mouvement : il faut bloquer le geste natif (défilement, tirer pour rafraîchir) dès ce moment-là
+        if(Math.abs(dx) > Math.abs(dy) || dy < 0 || (g.inBody && body.scrollTop > 0)){ g = null; return; }
+        if(dy === 0) return;
+        g.dir = "down";
+      }
+      if(e.cancelable) e.preventDefault();
       if(!g.on){
-        if(Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)){ g = null; return; }   // défilement horizontal des pastilles
-        if(dy < 6){ if(dy < -6) g = null; return; }                                  // geste vers le haut : on laisse défiler
-        if(g.inBody && body.scrollTop > 0){ g = null; return; }
+        if(dy < 8) return;
         g.on = true; sheet.style.transition = "none"; closePops();
       }
-      e.preventDefault();
       g.dy = Math.max(0, dy);
       sheet.style.transform = `translateY(${g.dy}px)`;
       m.style.background = `rgba(10,6,3,${.72 * Math.max(0, 1 - g.dy / sheet.offsetHeight)})`;
