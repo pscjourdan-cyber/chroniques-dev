@@ -139,6 +139,17 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .row .ti{text-align:left;font-weight:700;line-height:1.3;overflow-wrap:anywhere;display:block}
 .row .c-a{text-align:right}
 .row.done .ti{color:var(--soft)}
+/* Chroniques abandonnées : couvertes de toiles d'araignée */
+.row.ab{background:linear-gradient(170deg,#e6dcc6,#cfc3a8);filter:saturate(.55)}
+.row.ab .ti{color:#6f6556}
+.row.ab .web{position:absolute;pointer-events:none;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M0 0L100.0 0.0M0 0L95.1 30.9M0 0L80.9 58.8M0 0L58.8 80.9M0 0L30.9 95.1M0 0L0.0 100.0M16.0 0.0Q12.8 2.0 15.2 4.9Q11.5 5.9 12.9 9.4Q9.2 9.2 9.4 12.9Q5.9 11.5 4.9 15.2Q2.0 12.8 0.0 16.0M32.0 0.0Q25.6 4.1 30.4 9.9Q23.1 11.8 25.9 18.8Q18.3 18.3 18.8 25.9Q11.8 23.1 9.9 30.4Q4.1 25.6 0.0 32.0M50.0 0.0Q40.0 6.3 47.6 15.5Q36.1 18.4 40.5 29.4Q28.6 28.6 29.4 40.5Q18.4 36.1 15.5 47.6Q6.3 40.0 0.0 50.0M68.0 0.0Q54.4 8.6 64.7 21.0Q49.1 25.0 55.0 40.0Q38.9 38.9 40.0 55.0Q25.0 49.1 21.0 64.7Q8.6 54.4 0.0 68.0M86.0 0.0Q68.8 10.9 81.8 26.6Q62.1 31.6 69.6 50.5Q49.3 49.3 50.5 69.6Q31.6 62.1 26.6 81.8Q10.9 68.8 0.0 86.0' fill='none' stroke='rgba(60,54,48,.6)' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;opacity:.9}
+.row.ab .web.w1{left:0;top:0;width:104px;height:104px;max-height:100%}
+.row.ab .web.w2{right:0;bottom:0;width:86px;height:86px;transform:rotate(180deg)}
+.row.ab .web.w3{right:0;top:0;width:62px;height:62px;transform:scaleX(-1)}
+.row.ab .web.w5{left:0;bottom:0;width:48px;height:48px;transform:scaleY(-1);opacity:.75}
+.row.ab .web.w4{left:6%;right:4%;top:30%;height:1px;background:linear-gradient(90deg,transparent,rgba(70,62,55,.4) 15%,rgba(70,62,55,.25) 70%,transparent);transform:rotate(3deg)}
+.row.ab .web.w6{left:20%;right:10%;top:72%;height:1px;background:linear-gradient(90deg,transparent,rgba(70,62,55,.3) 30%,transparent);transform:rotate(-4deg)}
+.row.ab .c-a{position:relative;z-index:2}
 .act{cursor:pointer;border:1px solid var(--soft);background:#fbf4e1;color:var(--ink);border-radius:6px;padding:4px 10px;font-size:14px;font-weight:700;min-height:38px;white-space:nowrap}
 .act.go{border-color:#2f6aa3;color:#2f6aa3}.act.ok{border-color:#3d7a3a;color:#3d7a3a}
 .act:hover{background:#fff}
@@ -902,7 +913,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const st = stOf(i), c = catOf(i.cat), n = NEXT[st];
     const left = isOpen(i) ? "Abandonner" : "";
     return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}" data-id="${esc(i.id)}"><div class="hintR">${esc(n.l)}</div><div class="hintL">${left}</div>
-      <div class="row${isOpen(i)?"":" done"}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">
+      <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
       <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${SEAL}</span>`:""}<span>${esc(i.titre)}</span>${(i.recompense||i.difficulte)?`<span class="rd">${coinH(i.recompense)}${cransH(i.difficulte)}</span>`:""}</span>
       <span class="c-w">${dateCell(i)}</span>
       <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${ACT_IC[n.to]||esc(n.l)}</button></span></div></div>`;
