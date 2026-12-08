@@ -130,6 +130,10 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .act{cursor:pointer;border:1px solid var(--soft);background:#fbf4e1;color:var(--ink);border-radius:6px;padding:4px 10px;font-size:14px;font-weight:700;min-height:38px;white-space:nowrap}
 .act.go{border-color:#2f6aa3;color:#2f6aa3}.act.ok{border-color:#3d7a3a;color:#3d7a3a}
 .act:hover{background:#fff}
+.act:has(.aic){border:none;background:transparent;box-shadow:none}
+.act:has(.aic):hover{background:rgba(120,90,50,.1)}
+.act:has(.aic) .aic{width:34px;height:30px}
+.dustp{position:fixed;z-index:30;width:5px;height:5px;border-radius:50%;background:rgba(150,135,110,.8);pointer-events:none}
 .act{display:inline-flex;align-items:center;gap:6px}
 .act .aic{width:30px;height:28px;flex:none;overflow:visible}
 .act:has(.aic){justify-content:center;min-width:52px;padding:4px 10px}
@@ -1249,7 +1253,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const ACT_IC = {
     encours:`<svg class="aic ic-ane" viewBox="0 0 40 30" aria-hidden="true"><g class="sil" fill="#2a1d12" opacity=".85"><ellipse cx="16" cy="16" rx="11" ry="6"/><rect x="8" y="19" width="2.4" height="9" rx="1"/><rect x="11.5" y="19" width="2.4" height="9" rx="1"/><rect x="20" y="19" width="2.4" height="9" rx="1"/><rect x="23.5" y="19" width="2.4" height="9" rx="1"/><path d="M6 14 q-4 3 -3 9 l1.5 0 q0 -5 3 -7z"/><path d="M23 13 L29 5 L33 8 L27 17 Z"/><ellipse cx="33" cy="10" rx="5.5" ry="3.6" transform="rotate(25 33 10)"/><g class="ears"><path d="M29.5 6 L27 -3 L31.5 5 Z"/><path d="M31.5 5 L35.5 -2 L33.5 6 Z"/></g></g></svg>`,
     termine:`<svg class="aic ic-tampon" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="ink" cx="12" cy="22" rx="9" ry="1.8" fill="#9b2c1f"/><g class="stp"><circle cx="12" cy="4" r="3.2" fill="#6e4320" stroke="#2a1d12" stroke-width="1.2"/><rect x="10.3" y="6.5" width="3.4" height="5" fill="#8a5a2b" stroke="#2a1d12" stroke-width="1"/><rect x="5" y="11" width="14" height="4.2" rx="1" fill="#6e4320" stroke="#2a1d12" stroke-width="1.2"/><rect x="4" y="15.2" width="16" height="3.4" rx=".8" fill="#9b2c1f" stroke="#2a1d12" stroke-width="1"/></g></svg>`,
-    backlog:`<svg class="aic ic-livre" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="1" fill="#f4e7c8" stroke="#2a1d12" stroke-width="1.2"/><path d="M7 8 h10 M7 11 h10 M7 14 h8 M7 17 h9" stroke="#b39b72" stroke-width="1"/><g class="cov"><rect x="4" y="3.5" width="16" height="18" rx="1.2" fill="#7a3b1c" stroke="#2a1d12" stroke-width="1.2"/><rect x="4" y="3.5" width="2.4" height="18" fill="#5a2a12"/><path d="M10 9 h7 M10 12 h5" stroke="#e0ac33" stroke-width="1.2"/></g></svg>`
+    backlog:`<svg class="aic ic-livre" viewBox="0 0 32 24" aria-hidden="true"><rect x="3" y="18" width="26" height="2.6" rx=".8" fill="#4a230f" stroke="#2a1d12" stroke-width=".8"/><rect x="4.5" y="12.2" width="24" height="6" fill="#efe0bc" stroke="#2a1d12" stroke-width=".8"/><path d="M5 14 h23 M5 15.6 h23 M5 17 h23" stroke="#c4ad83" stroke-width=".5"/><path d="M1.5 11 q-1 4.8 0 9.6 h3.2 v-9.6 z" fill="#5a2a12" stroke="#2a1d12" stroke-width=".8"/><g class="web" stroke="#e9e4da" stroke-width=".45" fill="none" opacity=".9"><path d="M24 12.2 L25 9.8 M26.5 12.2 L27.5 9.8 M28.5 12.4 L29.5 10.2"/><path d="M24.4 11.2 q1.5 .5 3 0 q1 -.3 1.8 .2"/></g><g class="cov"><rect x="3" y="9.6" width="26.5" height="2.6" rx=".8" fill="#6e3418" stroke="#2a1d12" stroke-width=".8"/><path d="M26 9.6 h3.5 v2.6 h-3.5z" fill="#b8862e"/><path d="M9 10.9 h10" stroke="#e0ac33" stroke-width=".6"/></g><g class="corner-web" stroke="#ece7de" stroke-width=".4" fill="none" opacity=".85"><path d="M29.5 9.6 L24.5 9.6 M29.5 9.6 L29.5 14.5 M29.5 9.6 L25.8 13.3"/><path d="M27 9.6 q.4 1.4 2.5 2.4 M25.6 9.6 q.6 2.2 3.9 3.6"/></g></svg>`
   };
   function animAct(btn, to){
     if(!btn || !motion()) return 0;
@@ -1272,9 +1276,18 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       btn.animate([{transform:"none"},{transform:"none",offset:.59},{transform:"translateY(1px)",offset:.62},{transform:"none",offset:.7}], {duration:700});
       return 0; }
     if(to==="backlog"){ const ic = btn.querySelector(".ic-livre"); if(!ic) return 0;
-      const cv = ic.querySelector(".cov"); cv.style.transformOrigin = "4px 12px";
-      cv.animate([{transform:"none"},{transform:"scaleX(.55)",offset:.2},{transform:"scaleX(.9)",offset:.33},{transform:"scaleX(.45)",offset:.5},{transform:"scaleX(.75)",offset:.6},{transform:"scaleX(.1)",offset:.78},{transform:"scaleX(-.95)"}], {duration:1000, easing:"ease-in-out", fill:"forwards"});
-      ic.animate([{transform:"none"},{transform:"translateX(-1px) rotate(-3deg)",offset:.25},{transform:"translateX(1px) rotate(2deg)",offset:.45},{transform:"translateX(-1px) rotate(-2deg)",offset:.65},{transform:"none"}], {duration:1000});
+      // le vieux grimoire : le couvercle force, retombe, cède ; les toiles se déchirent, la poussière s'envole
+      const cv = ic.querySelector(".cov"); cv.style.transformOrigin = "3px 11px";
+      cv.animate([{transform:"none"},{transform:"rotate(-14deg)",offset:.16},{transform:"rotate(-3deg)",offset:.27},{transform:"rotate(-24deg)",offset:.42},{transform:"rotate(-10deg)",offset:.52},{transform:"rotate(-40deg)",offset:.66},{transform:"rotate(-118deg)"}], {duration:1000, easing:"ease-in-out", fill:"forwards"});
+      const web = ic.querySelector(".web"); web.style.transformOrigin = "26px 12.2px";
+      web.animate([{transform:"none",opacity:.9},{transform:"scaleY(1.8)",opacity:.9,offset:.42},{transform:"scaleY(1.2)",offset:.52},{transform:"scaleY(2.6)",opacity:.9,offset:.64},{transform:"scaleY(.3)",opacity:0,offset:.72},{opacity:0}], {duration:1000, fill:"forwards"});
+      const cw = ic.querySelector(".corner-web"); cw.animate([{opacity:.85},{opacity:.85,offset:.6},{opacity:0,transform:"translate(2px,-3px)",offset:.8},{opacity:0}], {duration:1000, fill:"forwards"});
+      ic.animate([{transform:"none"},{transform:"translateX(-.5px) rotate(-2deg)",offset:.2},{transform:"translateX(.5px) rotate(2deg)",offset:.42},{transform:"translateX(-.5px) rotate(-2deg)",offset:.6},{transform:"none"}], {duration:1000});
+      const puff = (n, spread) => { const r = ic.getBoundingClientRect(); for(let i=0;i<n;i++){ const d = document.createElement("i"); d.className = "dustp"; const sz = 2+Math.random()*5; d.style.width = d.style.height = sz+"px";
+        d.style.left = (r.left+r.width*(.25+Math.random()*.6))+"px"; d.style.top = (r.top+r.height*.45)+"px"; document.body.appendChild(d);
+        const dx = (Math.random()-.5)*spread, dy = -10-Math.random()*spread;
+        d.animate([{transform:"translate(0,0) scale(.6)",opacity:.9},{transform:`translate(${dx}px,${dy}px) scale(1.6)`,opacity:0}], {duration:700+Math.random()*500, easing:"ease-out", fill:"forwards"}).onfinish = () => d.remove(); } };
+      setTimeout(()=>puff(5, 18), 160); setTimeout(()=>puff(6, 22), 420); setTimeout(()=>puff(14, 40), 680);
       return 1000; }
     return 0;
   }
