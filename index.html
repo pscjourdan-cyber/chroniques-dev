@@ -403,7 +403,7 @@ textarea.fi{min-height:84px;resize:vertical}
 #login button{font:700 1rem Alegreya,Georgia,serif;padding:12px 22px;border-radius:10px;border:1px solid #e6b94d;background:#e6b94d;color:#2a1306;cursor:pointer}
 #login .err{color:#ff9d8a;font-size:.9rem;min-height:1.2em}
 .foot{display:flex;gap:14px;justify-content:center;align-items:center;margin:22px 0 10px;font:.85rem Alegreya,Georgia,serif;color:#a98f66}
-.qup{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 45%,#2a1a0e,#0b0603 75%)}
+.qup{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 45%,rgba(20,12,6,.62),rgba(8,4,2,.8) 80%);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
 .q-box{margin:0;max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .q-box blockquote{margin:0;font-style:italic;font-size:clamp(21px,5.6vw,28px);line-height:1.45;color:#f8ecd0;text-shadow:0 2px 6px #000;overflow-wrap:anywhere}
 .q-box figcaption{margin-top:14px;font-family:var(--fd);font-size:14px;letter-spacing:.08em;color:#c9a96a}
@@ -1091,11 +1091,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     b.innerHTML = `<figure class="q-box"><blockquote>${esc(text)}</blockquote><figcaption>— ${esc(author)}</figcaption><button type="button" class="btn rk-go">Continuer ⚔</button></figure>`;
     document.body.appendChild(b);
     const mo = motion(); let gone = false;
-    const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(100% 0 0 0)"}], {duration:450, easing:"cubic-bezier(.6,0,.3,1)", fill:"forwards"}).onfinish = end; else end(); };
+    const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{opacity:1},{opacity:0}], {duration:400, fill:"forwards"}).onfinish = end; else end(); };
     const go = b.querySelector(".rk-go"); go.addEventListener("click", bye); setTimeout(()=>go.focus({preventScroll:true}), 50);
     if(!mo) return;
-    b.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:550, easing:"cubic-bezier(.6,0,.3,1)"});
-    [...b.querySelector(".q-box").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}], {duration:500, delay:550+i*280, easing:"ease-out", fill:"backwards"}));
+    b.animate([{opacity:0},{opacity:1}], {duration:600, easing:"ease-out"});
+    [...b.querySelector(".q-box").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}], {duration:500, delay:350+i*280, easing:"ease-out", fill:"backwards"}));
   }
   const centerRect = () => ({left:innerWidth/2, top:innerHeight/2, width:0, height:0});
   const rankMsg = r0 => { const r1 = rankIdx(purseTotal()); return r1>r0 ? ` · Nouveau rang : ${RANKS[r1][1]} !` : ""; };
