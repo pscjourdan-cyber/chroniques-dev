@@ -1650,7 +1650,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(doFold){ const r = sh.getBoundingClientRect(); pinF = {id:out.id, from:r, title:t}; sh.style.visibility = "hidden"; setTimeout(()=>{ sh.style.visibility = ""; }, 320); }
     closeSheet();
     if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out)), 380); }
-    else if(st==="encours" && (isNew || stOf(it)!=="encours")) gallop(null);
+    else if(st==="encours" && (isNew || stOf(it)!=="encours")){ if(doFold) setTimeout(()=>gallop(null), 1900); else gallop(null); } // après l'épinglage (repli + marteau), l'âne part
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" && !doFold ? out.id : null; }
     if(accomplished) quoteAfter(1300);
     save(out);
