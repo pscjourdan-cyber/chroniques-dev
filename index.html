@@ -946,6 +946,24 @@ html[data-theme="fl"] #p_rw [data-v="or"]{--mc:#d9a02a}html[data-theme="fl"] #p_
 .pmenu{display:flex;flex-direction:column;border-top:1px dashed var(--line);padding-top:6px}
 .pmenu button{background:none;border:none;text-align:left;cursor:pointer;font:600 15px var(--fb);color:var(--ink);padding:6px;min-height:38px;border-radius:6px}
 .pmenu button:hover{background:rgba(201,160,74,.2)}
+.peekopts{display:flex;flex-direction:column;margin:0 6px 4px 14px;border-left:2px solid var(--line);padding-left:6px}
+.peekopts button{min-height:34px;font-weight:400;font-size:14px}
+.peekopts button[aria-checked=true]{font-weight:700}
+.peekopts button[aria-checked=true]::before{content:"• "}
+/* Comparse qui passe la tête (âne / Bloub) */
+.peek{position:fixed;z-index:97;width:110px;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.peek svg{display:block;width:100%;height:100%;overflow:hidden}
+.peek.flip .pk-in{transform:scaleX(-1)}
+.peek .pk-in{width:100%;height:100%;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 98%);mask-image:linear-gradient(to bottom,#000 72%,transparent 98%)}
+.peek .ear1,.peek .ear2,.peek .ant{transform-box:view-box}
+.peek .ear1{transform-origin:144px 22px;animation:dEar .32s ease-in-out 6 alternate}
+.peek .ear2{transform-origin:148px 22px;animation:dEar2 .4s ease-in-out 5 alternate}
+.peek .a1{transform-origin:114px 38px;animation:dEar .3s ease-in-out 6 alternate}
+.peek .a2{transform-origin:138px 34px;animation:dEar .42s ease-in-out 5 alternate}
+.bubble.pkb{pointer-events:auto;cursor:pointer;z-index:98;max-width:min(240px,calc(100vw - 16px));width:max-content}
+.bubble.pkb::after{left:var(--tx,14px)}
+.bubble.pkb.dn::after{bottom:auto;top:-9px;transform:rotate(225deg) skew(10deg,10deg)}
+@media (min-width:900px){.peek{width:140px}}
 .btabs{display:flex;gap:12px;flex-wrap:wrap}
 .btab{flex:1 1 180px;border-collapse:collapse;font-size:15px}
 .btab caption{text-align:left;font:700 14px var(--fd);padding-bottom:4px}
@@ -1032,7 +1050,7 @@ html.still .tu-ring{animation:none}
     <div class="pop profpop" id="pop_prof" hidden>
       <span class="fl" data-t="rangs">Rangs</span>
       <ol class="ladder" id="ladder"></ol>
-      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar" data-t="bareme">Barème des pièces</button><button type="button" id="btnTheme">Thème : Médiéval</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
+      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPeek" aria-expanded="false" aria-controls="peekOpts">L'âne surgit : parfois ▾</button><div class="peekopts" id="peekOpts" role="radiogroup" aria-label="Fréquence" hidden><button type="button" role="radio" data-pf="souvent">Souvent (1 min max)</button><button type="button" role="radio" data-pf="parfois">Parfois (3 min max)</button><button type="button" role="radio" data-pf="rarement">Rarement (10 min max)</button><button type="button" role="radio" data-pf="jamais">Jamais</button></div><button type="button" id="btnSur">Répliques surprises</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar" data-t="bareme">Barème des pièces</button><button type="button" id="btnTheme">Thème : Médiéval</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
       <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
@@ -1342,10 +1360,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       "vide.encours":"Aucune chronique en route", "vide.encours.d":"Touche « Partir » sur une chronique à l'affiche pour te lancer.",
       "vide.termine":"Aucune chronique accomplie", "vide.termine.d":"Chaque chronique accomplie reçoit son sceau et remplit ta bourse.",
       "vide.annule":"Aucune chronique abandonnée", "vide.annule.d":"Les chroniques auxquelles tu renonces viendront se ranger ici.",
-      "tab.backlog":"À l'affiche", "tab.encours":"En route", "tab.termine":"Accomplies", "tab.annule":"Abandonnées", "cnt.backlog":"à l'affiche", "cnt.encours":"en route", "vide.backlog":"Rien à l'affiche", "unite":"pièce", "unites":"pièces", "rang.max":"rang suprême", "nouveau.rang":"Nouveau rang", "col.fini":"Accomplie le", "gain.fut":" une fois accomplie", "notes.ouvrir":"Dérouler le parchemin", "notes.fermer":"Refermer le parchemin", "notes.suite":"Dérouler le parchemin pour tout lire", "sq.nom":"Sous-quêtes", "sq.add":"Ajouter une sous-quête…", "sq.fin":"Toutes les sous-quêtes sont faites ! Accomplir la chronique ?", "login.d1":"Ton tableau de quêtes : maison, achats, démarches, lectures, films…", "splash":"Le carnet s'ouvre…", "bourse.titre":"Bourse : pièces gagnées en accomplissant des chroniques", "bareme":"Barème des pièces", "repliques":"Répliques de l'âne", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque chronique accomplie. Le texte reste une surprise.", "vide.carnet":"Le carnet est déjà vide.", "rangs":"Rangs", "repliques":"Répliques de l'âne", "wipe.t1":"Attention", "wipe.t2":"Vous êtes vraiment sûr ?", "wipe.ok2":"Oui, tout supprimer", "mt.cuivre":"Récompense de cuivre", "mt.argent":"Récompense d'argent", "mt.or":"Récompense d'or", "mt.platine":"Récompense de platine", "mv.encours":"est en route", "mv.backlog":"est de nouveau à l'affiche", "mv.annule":"abandonnée", "mv.termine":"accomplie"
+      "tab.backlog":"À l'affiche", "tab.encours":"En route", "tab.termine":"Accomplies", "tab.annule":"Abandonnées", "cnt.backlog":"à l'affiche", "cnt.encours":"en route", "vide.backlog":"Rien à l'affiche", "unite":"pièce", "unites":"pièces", "rang.max":"rang suprême", "nouveau.rang":"Nouveau rang", "col.fini":"Accomplie le", "gain.fut":" une fois accomplie", "notes.ouvrir":"Dérouler le parchemin", "notes.fermer":"Refermer le parchemin", "notes.suite":"Dérouler le parchemin pour tout lire", "sq.nom":"Sous-quêtes", "sq.add":"Ajouter une sous-quête…", "sq.fin":"Toutes les sous-quêtes sont faites ! Accomplir la chronique ?", "login.d1":"Ton tableau de quêtes : maison, achats, démarches, lectures, films…", "splash":"Le carnet s'ouvre…", "bourse.titre":"Bourse : pièces gagnées en accomplissant des chroniques", "bareme":"Barème des pièces", "repliques":"Répliques de l'âne", "surgit":"L'âne surgit", "surprises":"Répliques surprises", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque chronique accomplie. Le texte reste une surprise.", "vide.carnet":"Le carnet est déjà vide.", "rangs":"Rangs", "repliques":"Répliques de l'âne", "surgit":"L'âne surgit", "surprises":"Répliques surprises", "wipe.t1":"Attention", "wipe.t2":"Vous êtes vraiment sûr ?", "wipe.ok2":"Oui, tout supprimer", "mt.cuivre":"Récompense de cuivre", "mt.argent":"Récompense d'argent", "mt.or":"Récompense d'or", "mt.platine":"Récompense de platine", "mv.encours":"est en route", "mv.backlog":"est de nouveau à l'affiche", "mv.annule":"abandonnée", "mv.termine":"accomplie"
     }, sfx:{}},
     fl: {nom:"Mercenaire", t:{
-      "app.titre":"Chroniques", "rangs":"Grades", "repliques":"Répliques de Bloub", "chargement":"Allumage des réacteurs…", "stat.backlog":"Sur le radar", "stat.encours":"En orbite", "stat.termine":"Bouclée", "stat.annule":"Larguée", "tab.backlog":"Sur le radar", "tab.encours":"En orbite", "tab.termine":"Bouclées", "tab.annule":"Larguées", "cnt.backlog":"sur le radar", "cnt.encours":"en orbite", "btn.backlog":"Décoller ▶", "btn.encours":"Boucler ✓", "btn.termine":"Relancer ↺", "btn.annule":"Relancer ↺", "rew.cuivre":"Petite prime", "rew.argent":"Prime", "rew.or":"Grosse prime", "rew.platine":"Prime du siècle", "dif.facile":"Peinard", "dif.moyen":"Turbulences", "dif.difficile":"Zone rouge", "dif.combattant":"Trou noir", "rang.0":"Mousse de soute", "rang.1":"Porte-flingue", "rang.2":"Chasseur de primes", "rang.3":"Capitaine de fortune", "rang.4":"Baron du rafiot", "rang.5":"Légende galactique", "vide.backlog":"Rien sur le radar", "vide.encours":"Rien en orbite", "vide.encours.d":"Touche « Décoller » sur une chronique du radar pour te lancer.", "vide.termine":"Aucune mission bouclée", "vide.termine.d":"Chaque mission bouclée reçoit son autocollant et remplit ta réserve de crédits.", "vide.annule":"Rien de largué", "vide.annule.d":"Les chroniques larguées dérivent ici, quelque part dans le vide.", "unite":"crédit", "unites":"crédits", "rang.max":"grade suprême", "nouveau.rang":"Promotion", "col.fini":"Bouclée le", "gain.fut":" une fois bouclée", "notes.ouvrir":"Ouvrir le journal de bord", "notes.fermer":"Fermer le journal de bord", "notes.suite":"Ouvrir le journal de bord pour tout lire", "sq.nom":"Objectifs", "sq.add":"Ajouter un objectif…", "sq.fin":"Tous les objectifs sont atteints ! Boucler la mission ?", "login.d1":"Ton tableau de bord : maison, achats, démarches, lectures, films…", "splash":"Le vaisseau démarre…", "bourse.titre":"Réserve de crédits : crédits gagnés en bouclant des chroniques", "bareme":"Barème des crédits", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque mission bouclée. Le texte reste une surprise.", "vide.carnet":"La soute est déjà vide.", "wipe.t1":"Autodestruction du carnet ?", "wipe.t2":"Vraiment, vraiment sûr ? Le compte à rebours est lancé.", "wipe.ok2":"Oui, tout pulvériser", "mt.cuivre":"Petite prime", "mt.argent":"Prime", "mt.or":"Grosse prime", "mt.platine":"Prime du siècle", "mv.encours":"est en orbite", "mv.backlog":"est de nouveau sur le radar", "mv.annule":"larguée", "mv.termine":"bouclée"
+      "app.titre":"Chroniques", "rangs":"Grades", "repliques":"Répliques de Bloub", "surgit":"Bloub surgit", "chargement":"Allumage des réacteurs…", "stat.backlog":"Sur le radar", "stat.encours":"En orbite", "stat.termine":"Bouclée", "stat.annule":"Larguée", "tab.backlog":"Sur le radar", "tab.encours":"En orbite", "tab.termine":"Bouclées", "tab.annule":"Larguées", "cnt.backlog":"sur le radar", "cnt.encours":"en orbite", "btn.backlog":"Décoller ▶", "btn.encours":"Boucler ✓", "btn.termine":"Relancer ↺", "btn.annule":"Relancer ↺", "rew.cuivre":"Petite prime", "rew.argent":"Prime", "rew.or":"Grosse prime", "rew.platine":"Prime du siècle", "dif.facile":"Peinard", "dif.moyen":"Turbulences", "dif.difficile":"Zone rouge", "dif.combattant":"Trou noir", "rang.0":"Mousse de soute", "rang.1":"Porte-flingue", "rang.2":"Chasseur de primes", "rang.3":"Capitaine de fortune", "rang.4":"Baron du rafiot", "rang.5":"Légende galactique", "vide.backlog":"Rien sur le radar", "vide.encours":"Rien en orbite", "vide.encours.d":"Touche « Décoller » sur une chronique du radar pour te lancer.", "vide.termine":"Aucune mission bouclée", "vide.termine.d":"Chaque mission bouclée reçoit son autocollant et remplit ta réserve de crédits.", "vide.annule":"Rien de largué", "vide.annule.d":"Les chroniques larguées dérivent ici, quelque part dans le vide.", "unite":"crédit", "unites":"crédits", "rang.max":"grade suprême", "nouveau.rang":"Promotion", "col.fini":"Bouclée le", "gain.fut":" une fois bouclée", "notes.ouvrir":"Ouvrir le journal de bord", "notes.fermer":"Fermer le journal de bord", "notes.suite":"Ouvrir le journal de bord pour tout lire", "sq.nom":"Objectifs", "sq.add":"Ajouter un objectif…", "sq.fin":"Tous les objectifs sont atteints ! Boucler la mission ?", "login.d1":"Ton tableau de bord : maison, achats, démarches, lectures, films…", "splash":"Le vaisseau démarre…", "bourse.titre":"Réserve de crédits : crédits gagnés en bouclant des chroniques", "bareme":"Barème des crédits", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque mission bouclée. Le texte reste une surprise.", "vide.carnet":"La soute est déjà vide.", "wipe.t1":"Autodestruction du carnet ?", "wipe.t2":"Vraiment, vraiment sûr ? Le compte à rebours est lancé.", "wipe.ok2":"Oui, tout pulvériser", "mt.cuivre":"Petite prime", "mt.argent":"Prime", "mt.or":"Grosse prime", "mt.platine":"Prime du siècle", "mv.encours":"est en orbite", "mv.backlog":"est de nouveau sur le radar", "mv.annule":"larguée", "mv.termine":"bouclée"
     }, sfx:{}}
   };
   const THKEY = DEMO ? "pq-essai-theme" : "pq-theme", TDOC = "_prefs";
@@ -1371,6 +1389,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(id==="fl" && !document.getElementById("flFonts")) document.head.insertAdjacentHTML("beforeend", '<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&display=swap" rel="stylesheet">');
     if(typeof repStore!=="undefined"){ repliques = repStore[themeId]; const rb = document.getElementById("btnRepl"); if(rb) rb.textContent = `${tr("repliques")} (${repliques.length})`; }
     themeLabels(); if(ch) sealSprite();
+    try { peekLabels(); } catch(e){}
     if(ch && typeof render==="function" && ready) render();
     if(!fromAccount && col && !local){ Promise.resolve().then(()=>col.doc(TDOC).set({theme:id, maj:today()})).catch(()=>{}); }
   }
@@ -1445,7 +1464,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         const td = snap.docs.find(d => d.id===TDOC); if(td && td.data().theme && td.data().theme!==themeId) setTheme(td.data().theme, true);
         const rd = snap.docs.find(d => d.id===RDOC); setRepliques(rd ? rd.data().liste : null, "med");
         const rdf = snap.docs.find(d => d.id===RDOC_FL); setRepliques(rdf ? rdf.data().liste : null, "fl");
-        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC && d.id!==VDOC && d.id!==TDOC && d.id!==RDOC_FL).map(d => Object.assign({id:d.id}, d.data())));
+        const sd = snap.docs.find(d => d.id===SDOC); setSurprises(sd ? sd.data().liste : null, "med");
+        const sdf = snap.docs.find(d => d.id===SDOC_FL); setSurprises(sdf ? sdf.data().liste : null, "fl");
+        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC && d.id!==VDOC && d.id!==TDOC && d.id!==RDOC_FL && d.id!==SDOC && d.id!==SDOC_FL).map(d => Object.assign({id:d.id}, d.data())));
         try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch(e){}
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
@@ -1842,6 +1863,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Chaque thème a sa mascotte et ses répliques : l'âne (document _repliques) et Bloub (document _repliques_fl)
   const BLOUB0 = ["J'ai appuyé sur le gros bouton rouge. C'était pas le klaxon.", "On est arrivés ? Non ? Et là ?", "Mon scooter fait un bruit bizarre. Ah non, c'est mon ventre.", "J'adore les missions ! Surtout la partie où on rentre.", "Quelqu'un a vu mon autre chaussette ? Elle orbite quelque part.", "Le moteur tousse. Il a peut-être attrapé un rhume spatial.", "Je crois que j'ai pris un raccourci par un trou noir.", "Pilote automatique enclenché ! Ah, c'était l'essuie-glace.", "Bloub bloub ! Ça veut dire « en avant » dans ma langue.", "Si on se perd, on dira que c'était prévu.", "J'ai mis de l'antimatière dans le réservoir. Ou de la limonade.", "Tu crois que les astéroïdes ont des sentiments ?", "Ce scooter a deux vitesses : lente et panne.", "Je suis un pilote né. Né avant les permis.", "Attention, virage ! Ah non, c'est tout droit, l'espace.", "J'ai rangé la carte des étoiles dans le frigo. Pour la garder fraîche.", "Bonne nouvelle : on a du carburant. Mauvaise : il est dans le canard.", "On fait la course avec cette comète ? Elle a triché.", "Je ne suis pas perdu, j'explore.", "Mon œil voit tout. Sauf mes clés.", "Encore une mission ! C'est la meilleure journée de ma vie. Comme hier.", "Le gros bouton vert, c'est pour quoi ? Oups.", "Je pilote avec mes antennes. Les mains, c'est surfait.", "Tu as pensé à fermer le sas ? Moi non plus.", "Une petite pause gravité ? Juste deux minutes.", "Le voyant « danger » clignote. Il est joli, non ?", "J'ai appris à piloter dans un tuto de quarante secondes.", "Ce bruit de ferraille ? C'est la musique du vaisseau.", "Si je cale, applaudis. Ça encourage le moteur.", "Je vais te raconter ma vie. Elle tient en un bloub.", "On dirait que l'univers s'agrandit. Ou que je rétrécis.", "Mon scooter a été repeint trois fois. Par trois accidents.", "Les étoiles, c'est des lampes qu'on a oublié d'éteindre ?", "Je crois que la planète nous fait coucou.", "Tout va bien ! Ne regarde pas la fumée.", "J'ai un plan. Il n'est pas bon, mais c'est un plan.", "Accroche-toi, je connais un raccourci. Je l'ai inventé à l'instant.", "Je suis gélatineux, mais je suis déterminé.", "Un jour, j'aurai un vaisseau avec un vrai toit.", "Bloub ! Pardon, c'était le hoquet.", "On a décollé ! Enfin, moi. Le scooter réfléchit encore.", "Les missions, c'est comme les tartines : ça tombe toujours du mauvais côté.", "Ce n'est pas une panne, c'est une pause imprévue.", "J'ai réparé le moteur avec du scotch et de l'optimisme.", "Ne t'inquiète pas, je sais où on va. À peu près. Dans l'espace.", "J'ai lu le manuel. Enfin, j'ai regardé les images.", "Ma mère disait : « Bloub, ne pilote pas en mangeant. » Elle avait raison.", "Le compteur de vitesse indique « hmm ».", "On va battre le record du monde ! Du monde de la lenteur.", "Quelqu'un a commandé une pizza galactique ? C'est pour moi.", "Je fais des loopings exprès. Surtout ceux que je ne contrôle pas.", "Ce scooter et moi, on est une équipe. Lui casse, moi je pleure.", "Mission du jour : survivre. Bonus : la faire.", "J'adore l'odeur du carburant le matin. Ça pique l'œil.", "Tu crois qu'on peut se garer sur un anneau de planète ?", "Le GPS dit « recalcul ». Depuis trois semaines.", "Je suis prêt ! Attends, j'ai oublié mon casque. Je n'ai pas de tête de toute façon.", "Accélération maximale ! Ah, c'était le frein.", "Si tu entends « bloub » deux fois, c'est que tout va bien.", "Je me suis fait un ami astéroïde. Il ne parle pas beaucoup.", "On approche de la vitesse de la lumière. Celle d'une lampe de poche.", "Le moteur fait « teuf teuf ». C'est son prénom.", "Encore un petit effort, scooter ! Pense aux vacances.", "J'ai vu une étoile filante. J'ai fait le vœu de ne pas caler.", "Mon vœu n'a pas marché.", "Tu savais que l'espace sent un peu le steak grillé ? Moi oui.", "Je suis le meilleur pilote de ce scooter. Je suis le seul, aussi.", "Freins vérifiés ! Ils sont toujours là, au moins.", "Pourquoi le vide est si vide ? On devrait y mettre des coussins.", "Je chante pour donner du courage au moteur. Bloub bloub bloub !", "J'ai trouvé une vis en trop. Ça doit être une vis bonus.", "Personne ne m'a dit que l'espace était si grand. C'est de la triche.", "Tiens bon, mission ! J'arrive. Lentement, mais j'arrive.", "Je viens d'inventer la marche arrière. Par accident.", "Ce n'est pas de la fumée, c'est de l'ambiance.", "Les héros ne calent jamais. Moi, je suis un héros en pause.", "Si on rencontre des aliens, laisse-moi parler. Je parle bloub.", "Ma carrosserie a des bosses. Ce sont des souvenirs.", "Le tableau de bord affiche une tête de mort. C'est sûrement un smiley.", "Je crois qu'on a semé quelque chose. Peut-être une roue.", "On a de la chance : le canard en caoutchouc nous porte bonheur.", "Décollage dans 3… 2… euh, il est passé où, le 1 ?", "Je ne fais jamais demi-tour. Je ne sais pas comment on fait.", "La gravité me tire vers le bas. Le moral aussi, parfois.", "Courage ! Il ne reste qu'une infinité de kilomètres.", "J'ai klaxonné une planète. Elle n'a pas bougé.", "Je suis une boule d'énergie ! Enfin, de gelée.", "On roule à l'énergie positive. Et un peu au jus de pomme.", "Le scooter a soupiré. Je te jure qu'il a soupiré.", "Je fais tout ça pour toi, tu sais. Et pour les crédits.", "Un jour, on écrira des chansons sur moi. Des chansons courtes.", "Mon œil pique. C'est l'émotion ou la poussière d'étoile.", "Un pas de plus vers la légende galactique ! Enfin, un tour de roue.", "Si je disparais, cherche-moi près du distributeur de snacks.", "Tout est sous contrôle. Sauf le scooter, l'espace et moi.", "J'ai dit à mon moteur qu'il était beau. Il a démarré.", "Le secret d'un bon pilote ? Fermer l'œil et espérer.", "Promis, la prochaine fois, je fais le plein avant.", "Bloub ! (Ça veut dire « je t'aime bien », mais garde-le pour toi.)", "Allez, on boucle ça et on rentre manger des étoiles en sucre."];
   const RDOC_FL = "_repliques_fl", REPDEF = {med:ANE0, fl:BLOUB0}, REPDOC = {med:RDOC, fl:RDOC_FL}, REPCACHE = {med:RCACHE, fl:RCACHE+"-fl"};
+  // Répliques « surprises » : celles que le comparse lâche quand il passe la tête (documents _surprises et _surprises_fl)
+  const SUR0 = ["Psst ! C'est moi. Je passais par là.", "Tu travailles ou tu fais semblant ? Moi, je fais semblant.", "Coucou ! Non, je ne surveille pas. Si peu.", "J'ai senti une odeur de quête. Ou de foin. Souvent, c'est pareil.", "Tu as pensé à boire de l'eau ? Moi, j'en bois un seau.", "Je ne dis rien, je regarde. Les ânes regardent beaucoup.", "Hi-han ! Pardon, c'est sorti tout seul.", "On s'ennuyait derrière l'écran. Enfin, moi.", "Tu sais ce qui est bien, avec une liste ? On peut la regarder sans rien faire.", "J'ai fait le tour de l'écurie. Rien à signaler, à part une carotte suspecte.", "Tu crois que les héros font des listes ? Les bons, oui.", "J'ai mis mes plus beaux sabots pour te voir.", "Je viens vérifier que tout le monde suit. Le scribe, c'est toi ?", "Une petite quête, vite fait ? Je porte rien, hein.", "Moi, j'ai une seule tâche par jour : manger. Et je la réussis.", "On m'a dit qu'il y avait du travail ici. J'ai préféré venir voir de loin.", "Ce parchemin est bien rangé. Ça me donne presque envie d'aider.", "Je t'ai apporté du courage. Il est dans ma sacoche, sous les cailloux.", "Tu as une tête à finir une chronique aujourd'hui.", "Le tavernier dit que tu travailles trop. Le tavernier dit beaucoup de choses.", "Juste une chose : tu es formidable. Voilà, je retourne à ma paille.", "Une chronique par jour, et l'âne est content.", "Tu fais quoi, là ? Ah, tu réfléchis. Je reviens plus tard.", "J'ai rêvé que je portais un dragon. Il était lourd.", "Quelqu'un a prononcé le mot « pause » ? Non ? Dommage.", "Si tu as besoin de moi, je suis là. Si tu as besoin d'un cheval, cherche ailleurs.", "Je viens prendre l'air. Et des nouvelles de la bourse.", "Pas mal, cette liste. Un peu longue, mais pas mal.", "Les grandes aventures commencent par une petite case à cocher.", "Je suis venu, j'ai vu, je suis reparti brouter.", "On dit que le travail paie. Moi, on me paie en carottes.", "Tu as l'air concentré. Je vais faire semblant aussi, par solidarité.", "Le barde m'a demandé de te saluer. Je n'aime pas le barde.", "Tu as vu cette chronique ? Elle te regarde.", "Une auberge, un feu, une chronique accomplie. Le bonheur, quoi.", "Je compte les pièces de ta bourse. J'arrive à « beaucoup ».", "Rappel amical de ton âne : tu peux le faire.", "J'ai mangé un parchemin une fois. Il était trop sec.", "Les chevaliers ont des destriers. Toi, tu m'as moi. Chanceux.", "Je ne juge pas. Bon, un peu.", "Tu sais que je compte les jours ? Non, je ne sais pas compter.", "Hop, une tête qui passe ! Personne ne m'a vu.", "Je viens te dire que la taverne est ouverte. Après ta quête.", "Encore toi ? Moi aussi, je suis content de te voir.", "Une quête en cours, c'est une quête à moitié finie. Ou à moitié commencée.", "Tu as une plume, j'ai des oreilles. On fait une bonne équipe.", "J'ai entendu des pièces tinter. C'était toi ?", "Le dragon du coin a fini ses chroniques, lui.", "Je suis un âne de peu de mots. Hi-han.", "Si on finit celle-ci, on va brouter ensemble ?", "Ma grand-mère disait : « Une chose à la fois, et du foin à volonté. »", "Tu remets à demain ? Demain, je serai fatigué.", "Petit conseil d'âne : commence par la plus facile.", "Petit conseil d'âne, bis : ou par la plus courte.", "Je passe la tête, je ne m'installe pas. Promis.", "J'ai vu un écuyer faire une liste. Il l'a perdue. Toi, tu as l'appli.", "Il fait beau dehors ? Je demande pour une prairie.", "La gloire t'attend. Elle n'est pas pressée, mais elle attend.", "Je garde un œil sur tes quêtes. L'autre sur le seau d'avoine.", "Une chronique accomplie, c'est une étoile sur ta selle.", "Tu as besoin d'un coup de sabot pour démarrer ?", "Je ne suis pas têtu, je suis déterminé.", "Qui a laissé traîner cette quête ? Ah, c'est la tienne.", "Je reviens de la forge. Le forgeron t'envoie un clin d'œil.", "Le secret, c'est de commencer. Le reste, c'est du foin.", "Si tu accomplis une chronique, je fais une pirouette. Non, je mens.", "Tu veux une anecdote ? J'ai mordu un baron, un jour.", "Je surveille la bourse. Personne n'y touche, à part toi.", "Ce serait bien, une petite victoire avant le repas.", "Les quêtes, c'est comme les carottes : meilleures quand on les croque.", "Bonjour, je suis l'âne du service client. Rien à déclarer ?", "Courage, scribe. L'encre sèche plus vite qu'on croit.", "Le roi a dix mille chroniques. Il n'en finit aucune.", "J'ai fait une sieste. Tu as avancé, toi ?", "Je trouve que tu as bonne mine aujourd'hui. L'âne a l'œil.", "On m'appelle « l'âne qui passe la tête ». C'est un métier.", "Tu as cinq minutes ? C'est assez pour une petite quête.", "Un pas, puis un autre. C'est comme ça que les ânes traversent les montagnes.", "Bravo pour tout ce que tu as déjà fait. Je le dis rarement.", "Il faut que je te dise un truc… J'ai oublié. Hi-han.", "J'écoute les murs de la taverne. Ils disent que tu gères.", "Si tu abandonnes une quête, personne ne le saura. Sauf moi.", "Les légendes aussi ont commencé apprenties.", "Tu veux que je porte quelque chose ? Non ? Ouf.", "Je viens juste dire bonjour. Bonjour.", "Une quête ça va, trois quêtes bonjour les dégâts.", "Allez, une de plus, et je te laisse tranquille. Peut-être.", "Les sabots au chaud, la tête dans l'écran. Je suis bien, là.", "J'ai rangé l'écurie. C'est-à-dire que j'ai poussé la paille dans un coin.", "Le tavernier a demandé si tu voulais une bière. J'ai dit oui pour toi.", "On fait la course jusqu'à la prochaine chronique ? Je pars devant.", "Ton carnet a l'air en forme. Le mien est mangé.", "Tu sais ce que j'aime chez toi ? Tu ne me fais pas porter d'armure.", "À l'affiche, en route, accomplie : la vie est simple, vue d'ici.", "Mes oreilles sifflent. Tu parlais de moi ?", "Je ne suis pas là. Tu n'as rien vu. Bon, si.", "Une pièce de plus et tu montes en rang. Peut-être. Je ne sais pas compter.", "Il y a des jours avec et des jours sans. Aujourd'hui, c'est avec, non ?", "J'ai vu la liste. Je suis fier de toi. Un peu jaloux aussi.", "Allez, je file. Le foin ne va pas se manger tout seul."];
+  const SURB0 = ["Bloub ! C'est moi. Je passais en orbite basse.", "Tu bosses ou tu regardes les étoiles ? Moi, les étoiles.", "Coucou ! Non, je n'espionne pas. Mon œil est juste très grand.", "J'ai capté un signal de mission. Ou c'était le micro-ondes.", "Tu as bu de l'eau ? Moi, j'ai bu du liquide de refroidissement. Par erreur.", "Je ne dis rien, j'observe. Avec mon œil unique, ça va vite.", "Bloub ! Pardon, c'est un réflexe.", "On s'ennuyait dans la soute. Enfin, moi et le canard.", "Une liste bien rangée, c'est comme un tableau de bord qui ne clignote pas.", "J'ai fait le tour du vaisseau. Rien à signaler, à part une fuite. Une petite.", "Tu crois que les capitaines font des listes ? Les vivants, oui.", "J'ai lustré mon scooter pour te voir.", "Je viens vérifier que l'équipage suit. L'équipage, c'est toi.", "Une petite mission, vite fait ? Je pilote, tu fais le reste.", "Moi, j'ai une seule mission par jour : ne pas exploser. Et je la réussis.", "On m'a dit qu'il y avait du boulot ici. J'ai préféré venir voir de loin.", "Ce tableau de bord est bien rangé. Ça me donne presque envie d'aider.", "Je t'ai apporté du courage. Il est dans le frigo, à côté de la carte des étoiles.", "Tu as une tête à boucler une mission aujourd'hui.", "Le robot de bord dit que tu travailles trop. Le robot de bord dit « bip ».", "Juste un truc : tu es génial. Voilà, je retourne flotter.", "Une mission par jour, et Bloub est content.", "Tu fais quoi ? Ah, tu réfléchis. Je repasse au prochain tour d'orbite.", "J'ai rêvé que je pilotais un vrai vaisseau. Avec un toit.", "Quelqu'un a dit « pause » ? Non ? Dommage.", "Besoin d'un pilote ? Je suis là. Besoin d'un bon pilote ? Hmm.", "Je viens prendre l'air. Enfin, le vide.", "Pas mal, ce radar. Un peu chargé, mais pas mal.", "Les grandes aventures commencent par un petit bouton. Pas le rouge.", "Je suis venu, j'ai vu, j'ai calé.", "On dit que le travail paie. Moi, on me paie en écrous.", "Tu as l'air concentré. Je vais faire pareil, par solidarité. Bloub.", "Le robot de bord te salue. Il a dit « bip bip ». C'est affectueux.", "Tu as vu cette mission ? Elle te fait de l'œil. Moi aussi.", "Un hamac, un hublot, une mission bouclée. Le bonheur, quoi.", "Je compte tes crédits. J'arrive à « plein ».", "Rappel amical de ton pilote : tu peux le faire.", "J'ai mangé un écrou une fois. Croustillant.", "Les capitaines ont des vaisseaux. Toi, tu m'as moi. Chanceux.", "Je ne juge pas. Bon, un peu. Avec mon œil.", "Tu sais que je compte les jours ? Non, je compte les étoiles. Je suis à trois.", "Hop, une tête qui passe ! Personne ne m'a vu.", "Je viens te dire que la cantina est ouverte. Après ta mission.", "Encore toi ? Moi aussi, je suis content de te voir.", "Une mission en orbite, c'est une mission à moitié bouclée.", "Tu as les mains, j'ai les antennes. On fait une bonne équipe.", "J'ai entendu des crédits tinter. C'était toi ?", "Le pirate du secteur a bouclé ses missions, lui. Enfin, il dit.", "Je suis un blob de peu de mots. Bloub.", "Si on boucle celle-ci, on va manger des étoiles en sucre ?", "Ma mère disait : « Une mission à la fois, et toujours un casque. »", "Tu remets à demain ? Demain, le moteur sera froid.", "Petit conseil de pilote : commence par la plus peinarde.", "Petit conseil de pilote, bis : ou par la plus courte.", "Je passe la tête, je ne m'installe pas. Promis, juré, bloub.", "J'ai vu un mousse faire une liste. Il l'a larguée. Toi, tu as l'appli.", "Il fait beau dans l'espace ? Toujours noir, ici.", "La gloire galactique t'attend. Elle orbite tranquille.", "Je garde un œil sur tes missions. Mon seul œil, d'ailleurs.", "Une mission bouclée, c'est un autocollant de plus sur la carlingue.", "Tu as besoin d'une poussée de réacteur pour démarrer ?", "Je ne suis pas gélatineux, je suis souple.", "Qui a laissé traîner cette mission sur le radar ? Ah, c'est la tienne.", "Je reviens de l'atelier. La clé à molette t'envoie un clin d'œil.", "Le secret, c'est de décoller. Le reste, c'est de l'orbite.", "Si tu boucles une mission, je fais un looping. Un vrai, cette fois.", "Tu veux une anecdote ? J'ai klaxonné un trou noir, un jour.", "Je surveille ta réserve de crédits. Personne n'y touche, à part toi.", "Ce serait bien, une petite victoire avant le repas lyophilisé.", "Les missions, c'est comme les astéroïdes : mieux vaut les prendre de face.", "Bonjour, ici Bloub, service après-vente du vaisseau. Un souci ?", "Courage, pilote. Le carburant revient toujours. Enfin, souvent.", "L'empereur galactique a dix mille missions. Il n'en boucle aucune.", "J'ai fait une sieste en apesanteur. Tu as avancé, toi ?", "Tu as bonne mine aujourd'hui. Mon œil ne ment jamais.", "On m'appelle « le blob qui passe la tête ». C'est un métier.", "Tu as cinq minutes ? C'est assez pour une petite mission.", "Un tour de roue, puis un autre. C'est comme ça qu'on traverse une galaxie.", "Bravo pour tout ce que tu as déjà bouclé. Je le dis rarement.", "Il fallait que je te dise un truc… J'ai oublié. Bloub.", "J'écoute les tuyaux du vaisseau. Ils disent que tu gères.", "Si tu largues une mission, personne ne le saura. Sauf moi et le canard.", "Les légendes galactiques aussi ont commencé mousses de soute.", "Tu veux que je transporte quelque chose ? Le scooter a de la place. Un peu.", "Je viens juste dire bonjour. Bloub bonjour.", "Une mission ça va, trois missions bonjour les turbulences.", "Allez, une de plus, et je te laisse tranquille. Peut-être.", "Les antennes au chaud, l'œil sur l'écran. Je suis bien, là.", "J'ai rangé la soute. C'est-à-dire que j'ai tout poussé dans le sas.", "La cantina demande si tu veux un jus de comète. J'ai dit oui pour toi.", "On fait la course jusqu'à la prochaine mission ? Je pars devant.", "Ton tableau de bord a l'air en forme. Le mien fume.", "Tu sais ce que j'aime chez toi ? Tu ne me fais pas sortir du vaisseau.", "Sur le radar, en orbite, bouclée : la vie est simple, vue d'ici.", "Mes antennes grésillent. Tu parlais de moi ?", "Je ne suis pas là. Tu n'as rien vu. Bon, si.", "Encore quelques crédits et tu prends du galon. Peut-être. Je suis nul en calcul.", "Il y a des jours avec et des jours sans. Aujourd'hui, c'est avec, non ?", "J'ai vu le radar. Je suis fier de toi. Un peu jaloux aussi.", "Allez, je file. Le scooter ne va pas tomber en panne tout seul."];
+  const SDOC = "_surprises", SDOC_FL = "_surprises_fl", SURDEF = {med:SUR0, fl:SURB0}, SURDOC = {med:SDOC, fl:SDOC_FL}, SURCACHE = {med:(DEMO ? "pq-essai-surprises" : "pq-surprises"), fl:(DEMO ? "pq-essai-surprises" : "pq-surprises")+"-fl"};
+  const surStore = {med:null, fl:null};
+  Object.keys(surStore).forEach(k=>{ try { surStore[k] = JSON.parse(localStorage.getItem(SURCACHE[k])||"null"); } catch(e){} if(!Array.isArray(surStore[k])) surStore[k] = SURDEF[k].slice(); });
+  function setSurprises(l, th){ th = th || themeId; surStore[th] = Array.isArray(l) ? l : SURDEF[th].slice(); try { localStorage.setItem(SURCACHE[th], JSON.stringify(surStore[th])); } catch(e){} try { peekLabels(); } catch(e){} }
+  async function saveSurprises(l){ setSurprises(l); if(col && !local){ try { await col.doc(SURDOC[themeId]).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des répliques refusé : "+(e&&e.message||e)); } } }
   const repStore = {med:null, fl:null};
   Object.keys(repStore).forEach(k=>{ try { repStore[k] = JSON.parse(localStorage.getItem(REPCACHE[k])||"null"); } catch(e){} if(!Array.isArray(repStore[k])) repStore[k] = REPDEF[k].slice(); });
   let repliques = repStore[themeId];
@@ -1861,8 +1890,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Tirage sans répétition : toutes les citations (et répliques) passent une fois avant de reboucler ----------
   // Déjà vues gardées dans le compte (document _vu), pour que ça suive l'utilisateur d'un appareil à l'autre
   const VDOC = "_vu", VCACHE = DEMO ? "pq-essai-vu" : "pq-vu";
-  let vu = {cit:[], ane:[]};
-  function setVu(d){ vu = {cit: Array.isArray(d&&d.cit) ? d.cit : [], ane: Array.isArray(d&&d.ane) ? d.ane : []}; try { localStorage.setItem(VCACHE, JSON.stringify(vu)); } catch(e){} }
+  let vu = {cit:[], ane:[], sur:[]};
+  function setVu(d){ vu = {cit: Array.isArray(d&&d.cit) ? d.cit : [], ane: Array.isArray(d&&d.ane) ? d.ane : [], sur: Array.isArray(d&&d.sur) ? d.sur : []}; try { localStorage.setItem(VCACHE, JSON.stringify(vu)); } catch(e){} }
   try { setVu(JSON.parse(localStorage.getItem(VCACHE)||"null")); } catch(e){ setVu(null); }
   function draw(kind, pool){
     const seen = new Set(vu[kind]); let left = pool.filter(x => !seen.has(qText(x)));
@@ -1958,7 +1987,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   // La même fenêtre gère les citations (qk "cit") et les répliques de l'âne (qk "ane")
   let qk = "cit";
-  const ANE = () => qk==="ane", curL = () => ANE() ? repliques : quotes, saveCur = l => ANE() ? saveRepliques(l) : saveQuotes(l);
+  // qk "sur" : répliques surprises (même fenêtre, même format que les répliques de l'âne)
+  const ANE = () => qk!=="cit", SUR = () => qk==="sur", curL = () => SUR() ? surStore[themeId] : ANE() ? repliques : quotes, saveCur = l => SUR() ? saveSurprises(l) : ANE() ? saveRepliques(l) : saveQuotes(l);
   const W = (n) => ANE() ? (n>1 ? "répliques" : "réplique") : (n>1 ? "citations" : "citation");
   async function importQuotes(file, add){
     let l = [];
@@ -1982,9 +2012,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const have = new Set(quotes.map(qText)), add = reserve.filter(x => !have.has(qText(x)));
     if(!add.length){ toast("Les citations de Pérusse sont déjà toutes dans ta liste."); return; }
     await saveQuotes(quotes.concat(add)); toast(`${add.length} citation${add.length>1?"s":""} de Pérusse ajoutée${add.length>1?"s":""}.`); });
-  const qmCount = () => { const n = curL().length; $("#qm_n").textContent = ANE() ? (n ? `${n} ${W(n)}. ${TT("L'âne en dit une au hasard quand il part en route.","Bloub en dit une au hasard quand il décolle.")}` : TT("Aucune réplique : l'âne part en silence.","Aucune réplique : Bloub décolle en silence.")) : n ? `${n} citations en réserve. Une s'affiche au hasard à chaque chronique accomplie.` : "Aucune citation pour l'instant."; };
+  const qmCount = () => { const n = curL().length; $("#qm_n").textContent = SUR() ? (n ? `${n} ${W(n)}. ${TT("L'âne en lâche une quand il passe la tête (ou une remarque sur ton carnet).","Bloub en lâche une quand il passe la tête (ou une remarque sur ton carnet).")}` : TT("Aucune réplique surprise : l'âne ne fera que des remarques sur ton carnet.","Aucune réplique surprise : Bloub ne fera que des remarques sur ton carnet.")) : ANE() ? (n ? `${n} ${W(n)}. ${TT("L'âne en dit une au hasard quand il part en route.","Bloub en dit une au hasard quand il décolle.")}` : TT("Aucune réplique : l'âne part en silence.","Aucune réplique : Bloub décolle en silence.")) : n ? `${n} citations en réserve. Une s'affiche au hasard à chaque chronique accomplie.` : "Aucune citation pour l'instant."; };
   function qmOpen(k){ qk = k; const a = ANE();
-    $("#qm_t").textContent = a ? tr("repliques") : "Citations";
+    $("#qm_t").textContent = SUR() ? tr("surprises") : a ? tr("repliques") : "Citations";
     $("#qm_q").placeholder = a ? "Chercher une réplique…" : "Chercher une citation, un auteur…"; $("#qm_q").setAttribute("aria-label", a ? "Chercher une réplique" : "Chercher une citation");
     $("label[for=qe_t]").textContent = a ? "Réplique" : "Citation"; $("#qe_more").hidden = a;
     $("#qm_help").textContent = a ? "Importe un .xlsx (colonne « Réplique ») ou un .txt (une réplique par ligne). L'export .xlsx se réimporte tel quel. Tes répliques restent dans tes données privées." : "Importe un .xlsx (colonne « Citation », et si présentes « Auteur » ou « Film », « Œuvre », « Personnage ») ou un .txt (une citation par ligne). L'export .xlsx se réimporte tel quel. Tes citations restent dans tes données privées.";
@@ -2006,6 +2036,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#qm_msg").textContent = on ? "" : "Aucun type coché : plus de citation après une chronique accomplie.";
     await saveQuotes(quotes); });
   $("#btnRepl").addEventListener("click", ()=>qmOpen("ane"));
+  $("#btnSur").addEventListener("click", ()=>qmOpen("sur"));
   // Liste des citations : chercher, corriger, ajouter, supprimer
   let qeIdx = -1;
   function qmList(){ if(!ANE() && !$("#qm").hidden) qmTypes();
@@ -2053,7 +2084,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function quotesXlsx(){
     const X = v => String(v||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
     const cell = (col,r,v) => `<c r="${col}${r}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
-    const rows = ANE() ? [["Réplique"]].concat(repliques.map(x => [qText(x)])) : [["Citation","Auteur","Œuvre","Personnage","Type"]].concat(quotes.map(x => { const o = typeof x==="object" ? x : {}; return [qText(x), o.a||"", o.o||"", o.p||"", (QTYPES.find(t=>t[0]===qType(x))||[,""])[1]]; }));
+    const rows = ANE() ? [["Réplique"]].concat(curL().map(x => [qText(x)])) : [["Citation","Auteur","Œuvre","Personnage","Type"]].concat(quotes.map(x => { const o = typeof x==="object" ? x : {}; return [qText(x), o.a||"", o.o||"", o.p||"", (QTYPES.find(t=>t[0]===qType(x))||[,""])[1]]; }));
     const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell("ABCDE"[j],i+1,v)).join("")}</row>`).join("")}</sheetData></worksheet>`;
     return zipStore([
       ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
@@ -2064,7 +2095,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   $("#qm_exp").addEventListener("click", ()=>{
     const n = curL().length; if(!n){ $("#qm_msg").textContent = `Aucune ${W(1)} à exporter.`; return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(quotesXlsx()); a.download = `${ANE() ? "repliques-ane" : "citations"}-${today()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(quotesXlsx()); a.download = `${SUR() ? "repliques-surprises" : ANE() ? "repliques-ane" : "citations"}-${today()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     $("#qm_msg").textContent = `${n} ${W(n)} exportées.`; });
   $("#qm_x").addEventListener("click", ()=>{ $("#qm").hidden = true; });
   $("#qm").addEventListener("click", e=>{ if(e.target.id==="qm") $("#qm").hidden = true; });
@@ -2077,7 +2108,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     catch(err){ $("#qm_msg").textContent = "Import impossible : "+((err&&err.message)||err); } qmList(); });
   $("#qm_clear").addEventListener("click", async e=>{ const b = e.currentTarget, lab = () => "Remettre celles d'origine";
     if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = `Confirmer (tes ${W(2)} seront remplacées)`; setTimeout(()=>{ delete b.dataset.c; b.textContent = lab(); }, 4000); return; }
-    delete b.dataset.c; b.textContent = lab(); await saveCur(ANE() ? REPDEF[themeId].slice() : QUOTES0.slice()); qmCount(); qmList(); $("#qm_msg").textContent = ANE() ? "Répliques d'origine remises." : "Citations d'origine remises."; });
+    delete b.dataset.c; b.textContent = lab(); await saveCur(SUR() ? SURDEF[themeId].slice() : ANE() ? REPDEF[themeId].slice() : QUOTES0.slice()); qmCount(); qmList(); $("#qm_msg").textContent = ANE() ? "Répliques d'origine remises." : "Citations d'origine remises."; });
   // Ordre : la citation d'abord, puis l'éventuelle montée en rang
   let quoteDue = false, pendingRank = null;
   function flushRank(){ quoteDue = false; if(pendingRank!==null){ const lvl = pendingRank; pendingRank = null; queueOv(d=>rankUp(lvl, d)); } }
@@ -2153,7 +2184,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
-    busy.add(id); lastAct = Date.now(); if(to==="annule") snd("abandonner");
+    busy.add(id); lastAct = Date.now(); peekAction(); if(to==="annule") snd("abandonner");
     const goRow = document.querySelector(`.rowwrap[data-id="${id}"]`), goBtn = goRow && goRow.querySelector(".act");
     if(to==="encours" && !(motion() && goBtn && goBtn.querySelector(".ic-ane"))) gallop(goRow);
     const out = setGain(Object.assign({}, it, {statut:to, fini: CLOSED.includes(to) ? today() : ""}), it);
@@ -2847,6 +2878,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const r0 = rankIdx(purseTotal());
     const sh = $("#editForm"), doFold = isNew && !accomplished && view==="list" && motion();
     if(doFold){ const r = sh.getBoundingClientRect(); pinF = {id:out.id, from:r, title:t}; sh.style.visibility = "hidden"; setTimeout(()=>{ sh.style.visibility = ""; }, 320); }
+    peekAction();
     if(st==="annule" && (isNew || stOf(it)!=="annule")) snd("abandonner"); else if(!accomplished && (isNew || stOf(it)===st)) snd("enregistrer");
     closeSheet(true);
     if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out), metalOf(out.recompense)), 380); }
@@ -2924,6 +2956,141 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#btnAnim").addEventListener("click", ()=>{ animOn = !animOn; try { localStorage.setItem("pq-anim", animOn?"1":"0"); } catch(e){} syncPrefs(); });
   syncPrefs();
 
+  // ---------- Le comparse passe la tête (âne / Bloub) : de temps en temps, une réplique, là où il ne cache pas de texte ----------
+  // Déclencheurs mêlés : au hasard, après 30 s sans rien toucher, ou après une action (1 fois sur 4) ; écart minimal réglable dans Profil.
+  // Jamais pendant une saisie, une fenêtre ouverte, le tuto ou une autre animation ; coupé avec « Animations : non ».
+  const PEEK_GAP = {souvent:60e3, parfois:180e3, rarement:600e3}, PEEK_LAB = {souvent:"souvent", parfois:"parfois", rarement:"rarement", jamais:"jamais"};
+  let peekFreq = (()=>{ try { const v = localStorage.getItem("pq-peek"); return v in PEEK_LAB ? v : "parfois"; } catch(e){ return "parfois"; } })();
+  let peekLast = Date.now() - (PEEK_GAP[peekFreq]||180e3) + 45e3, peekNext = 0, peekInput = Date.now(), peekIdle = true, peekAct = 0, peekTry = 0, peekEl = null, peekCtxLast = "";
+  const peekGap = () => PEEK_GAP[peekFreq] || 180e3;
+  const peekPlan = () => { peekNext = peekLast + peekGap() + Math.random()*peekGap(); };
+  peekPlan();
+  function peekLabels(){
+    const b = document.getElementById("btnPeek"); if(b) b.textContent = `${tr("surgit")} : ${PEEK_LAB[peekFreq]} ▾`;
+    document.querySelectorAll("#peekOpts [data-pf]").forEach(o => o.setAttribute("aria-checked", o.dataset.pf===peekFreq));
+    const s = document.getElementById("btnSur"); if(s) s.textContent = `${tr("surprises")} (${surStore[themeId].length})`;
+  }
+  peekLabels();
+  $("#btnPeek").addEventListener("click", e=>{ e.stopPropagation(); const o = $("#peekOpts"); o.hidden = !o.hidden; $("#btnPeek").setAttribute("aria-expanded", !o.hidden); });
+  $("#peekOpts").addEventListener("click", e=>{ const b = e.target.closest("[data-pf]"); if(!b) return; e.stopPropagation();
+    peekFreq = b.dataset.pf; try { localStorage.setItem("pq-peek", peekFreq); } catch(e){} peekPlan(); peekLabels();
+    $("#peekOpts").hidden = true; $("#btnPeek").setAttribute("aria-expanded","false"); });
+  function peekAction(){ if(Math.random() < .25) peekAct = Date.now(); }
+  // Remarques selon le carnet (une fois sur trois quand l'une s'applique)
+  function peekCtx(){
+    const fl = themeId==="fl", T = (m, f) => fl ? f : m, cut = t => { t = String(t||"").trim(); return t.length>38 ? t.slice(0,36).trim()+"…" : t; };
+    const pick = a => a[Math.floor(Math.random()*a.length)], open = items.filter(isOpen), now = new Date(), h = now.getHours(), wd = now.getDay(), td = today();
+    const late = open.filter(isLate), dueT = open.filter(i => i.echeance===td), doneT = items.filter(i => stOf(i)==="termine" && i.fini===td);
+    const enc = items.filter(i => stOf(i)==="encours"), back = items.filter(i => stOf(i)==="backlog");
+    const done = items.filter(i => stOf(i)==="termine" && i.fini).map(i => i.fini).sort(), lastDone = done[done.length-1];
+    const old = back.filter(i => i.cree && daysTo(String(i.cree).slice(0,10)) <= -60).sort((a,b) => String(a.cree).localeCompare(String(b.cree)))[0];
+    const sq = open.filter(i => Array.isArray(i.etapes) && i.etapes.length>1 && i.etapes.some(x=>x.ok) && i.etapes.some(x=>!x.ok));
+    const tot = purseTotal(), rk = rankIdx(tot), nx = RANKS[rk+1], U = n => n>1 ? tr("unites") : tr("unite");
+    const R = [];
+    if(late.length){ const t = cut(pick(late).titre); R.push(["late", late.length>1
+      ? T(`${late.length} chroniques en retard… Je dis ça, je dis rien.`, `${late.length} missions en retard. Le voyant danger s'amuse beaucoup.`)
+      : T(`« ${t} » est en retard. Moi, j'aurais déjà brouté le formulaire.`, `« ${t} » clignote en rouge sur le radar. C'est pas bon signe.`)]); }
+    if(dueT.length){ const t = cut(pick(dueT).titre); R.push(["dueT", T(`« ${t} », c'est pour aujourd'hui. Je dis ça pour ton bien.`, `« ${t} » arrive à échéance aujourd'hui. Accroche ta ceinture.`)]); }
+    if(doneT.length>=3) R.push(["doneT", T(`${doneT.length} chroniques accomplies aujourd'hui ! Tu me fatigues, rien qu'à regarder.`, `${doneT.length} missions bouclées aujourd'hui ! Le moteur n'en revient pas.`)]);
+    else if(!doneT.length && h>=17 && open.length) R.push(["rienT", T("Rien d'accompli aujourd'hui pour l'instant. Il reste un peu de jour, je crois.", "Aucune mission bouclée aujourd'hui pour l'instant. Le réacteur est encore chaud.")]);
+    if(lastDone && daysTo(lastDone) <= -7 && open.length) R.push(["semaine", T("Rien d'accompli depuis une semaine. Même moi je bouge plus.", "Aucune mission bouclée depuis une semaine. Le scooter prend la poussière.")]);
+    if(enc.length>=5) R.push(["enc", T(`${enc.length} chroniques en route en même temps ? Je n'ai que quatre sabots.`, `${enc.length} missions en orbite à la fois ? Gare aux collisions.`)]);
+    if(back.length>=15) R.push(["back", T(`${back.length} chroniques à l'affiche. L'affiche va craquer.`, `${back.length} missions sur le radar. Il commence à saturer.`)]);
+    if(old){ const d = -daysTo(String(old.cree).slice(0,10)); R.push(["old", T(`« ${cut(old.titre)} » attend à l'affiche depuis ${d} jours. Elle prend racine.`, `« ${cut(old.titre)} » est sur le radar depuis ${d} jours. Elle a de la barbe.`)]); }
+    if(sq.length){ const i = pick(sq), k = i.etapes.filter(x=>x.ok).length; R.push(["sq", T(`« ${cut(i.titre)} » : ${k} sous-quêtes sur ${i.etapes.length}. On tient le bon bout.`, `« ${cut(i.titre)} » : ${k} objectifs sur ${i.etapes.length}. On tient le cap.`)]); }
+    if(nx && nx[0]-tot>0 && nx[0]-tot<=10) R.push(["rang", T(`Plus que ${nx[0]-tot} ${U(nx[0]-tot)} avant ${nx[1]}. Je le sens bien.`, `Plus que ${nx[0]-tot} ${U(nx[0]-tot)} avant ${nx[1]}. Je le sens bien.`)]);
+    if(!open.length && items.length) R.push(["vide", T("Plus rien à l'affiche ! Tu m'as pris tout mon travail de surveillance.", "Radar vide ! Je n'ai plus rien à surveiller. Je vais compter les étoiles.")]);
+    if(h>=23 || h<5) R.push(["nuit", T("Il est tard. Même les ânes dorment, à cette heure.", "Il est tard. Même le robot de bord s'est mis en veille.")]);
+    else if(h<8) R.push(["matin", T("Déjà debout ? Respect. Moi, j'ai encore de la paille dans les oreilles.", "Déjà debout ? Respect. Moi, j'ai encore l'œil collé.")]);
+    else if(h===12 || h===13) R.push(["midi", T("C'est l'heure du repas. Une chronique, puis du foin ?", "C'est l'heure du repas lyophilisé. Une mission avant ?")]);
+    if(wd===1) R.push(["lundi", T("Lundi. Le jour préféré de personne. Courage.", "Lundi. Même les comètes traînent. Courage.")]);
+    else if(wd===5) R.push(["vendredi", T("Vendredi ! Une dernière avant le week-end ?", "Vendredi ! Une dernière mission avant la permission ?")]);
+    else if(wd===0 || wd===6) R.push(["weekend", T("C'est le week-end. Une petite quête tranquille, ou rien du tout ?", "C'est le week-end. Une petite mission peinarde, ou rien du tout ?")]);
+    const l = R.filter(r => r[0]!==peekCtxLast); if(!l.length) return null;
+    const r = pick(l); peekCtxLast = r[0]; return r[1];
+  }
+  function peekLine(){
+    const pool = surStore[themeId] || [], c = Math.random() < 1/3 || !pool.length ? peekCtx() : null;
+    if(c) return c; if(!pool.length) return null; return qText(draw("sur", pool));
+  }
+  // Une fenêtre, un menu, un champ de saisie ou une autre animation : le comparse attend
+  function peekModal(){
+    const vis = e => e && !e.hidden && !e.closest("[hidden]") && e.getClientRects().length>0;
+    if(!$("#m").hidden || tuto || !motion() || ["#login","#tuto","#sq_fin"].some(s => vis($(s)))) return true;
+    if([...document.querySelectorAll(".pop,.qmodal,[aria-modal=true],.qup,.rankup")].some(vis)) return true;
+    const a = document.activeElement; return !!(a && a.matches && a.matches("input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]"));
+  }
+  function peekBlocked(){
+    if(peekFreq==="jamais" || !ready || document.visibilityState!=="visible" || peekModal()) return true;
+    return ovOn || quoteDue || !calmNow() || !!document.querySelector(".bubble");
+  }
+  // Rectangles à ne pas couvrir : tout le texte visible, les boutons et les champs
+  function peekObstacles(vw, vh){
+    const out = [], add = r => { if(r.width && r.height && r.bottom>0 && r.top<vh && r.right>0 && r.left<vw) out.push(r); };
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => !n.nodeValue.trim() || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(n.parentNode.nodeName) || n.parentNode.closest(".peek,.pkb,[hidden],[aria-hidden=true]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+    const rg = document.createRange(); let n; while((n = w.nextNode())){ rg.selectNodeContents(n); [...rg.getClientRects()].forEach(add); }
+    document.querySelectorAll("button,input,textarea,select,[role=button],.seal,.coin").forEach(e => { if(!e.closest(".peek,.pkb,[hidden]")) add(e.getBoundingClientRect()); });
+    return out;
+  }
+  function peekShow(){
+    const line = peekLine(); if(!line) return true;
+    const fl = themeId==="fl", vw = innerWidth, vh = innerHeight, S = vw>=900 ? 140 : 110, H = Math.round(S*(fl ? 90/108 : 76/80));
+    const svg = (fl ? BLOUB : HORSE).replace(/viewBox="[^"]*"/, `viewBox="${fl ? "86 2 108 90" : "110 -4 80 76"}"`);
+    const b = document.createElement("div"); b.className = "bubble pkb"; b.setAttribute("role","status"); b.textContent = line; b.style.visibility = "hidden"; b.style.left = "0px"; b.style.top = "0px"; document.body.appendChild(b);
+    const bw = b.offsetWidth, bh = b.offsetHeight, obs = peekObstacles(vw, vh), M = 4;
+    const hit = (x, y, w, h) => obs.some(r => x < r.right+M && x+w > r.left-M && y < r.bottom+M && y+h > r.top-M);
+    const ok = [];
+    for(let k=0; k<500 && ok.length<40; k++){
+      const x = Math.round(-S*.25 + Math.random()*(vw - S*.5)), y = Math.round(56 + Math.random()*(vh - 56 - H*.65));
+      const hx = Math.max(x, 0), hw = Math.min(x+S, vw) - hx, hh = Math.min(y+H, vh) - y; if(hit(hx, y, hw, hh)) continue;
+      const right = x + S/2 > vw/2, bx = Math.max(6, Math.min(vw-bw-6, right ? x + S*.6 - bw : x + S*.4));
+      const up = y - bh - 8, dn = y + H + 8;
+      if(up >= 56 && !hit(bx, up, bw, bh)) ok.push({x, y, bx, by:up, right, dn:false});
+      else if(y+H < vh-6 && dn+bh <= vh-6 && !hit(bx, dn, bw, bh)) ok.push({x, y, bx, by:dn, right, dn:true});
+    }
+    if(!ok.length){ b.remove(); return false; }
+    const c = ok[Math.floor(Math.random()*ok.length)];
+    const h = document.createElement("div"); h.className = "peek"+(c.right ? " flip" : ""); h.setAttribute("aria-hidden","true");
+    h.style.cssText = `left:${c.x}px;top:${c.y}px;height:${H}px`; h.innerHTML = `<div class="pk-in">${svg}</div>`;
+    document.body.appendChild(h);
+    b.classList.toggle("dn", c.dn); b.style.left = c.bx+"px"; b.style.top = c.by+"px";
+    const tip = Math.max(12, Math.min(bw-24, (c.right ? c.x + S*.35 : c.x + S*.62) - c.bx)); b.style.setProperty("--tx", tip+"px");
+    b.style.visibility = "";
+    peekEl = {h, b, t:0};
+    sfx(peekPop);
+    h.animate([{transform:"translateY(28px) scale(.25)", opacity:0}, {transform:"translateY(-4px) scale(1.08)", opacity:1, offset:.7}, {transform:"none", opacity:1}], {duration:380, easing:"ease-out"});
+    b.animate([{opacity:0, transform:"scale(.85)"}, {opacity:0, transform:"scale(.85)", offset:.5}, {opacity:1, transform:"none"}], {duration:520, easing:"ease-out"});
+    peekEl.t = setTimeout(peekHide, Math.max(3000, Math.min(7000, 2600 + line.length*45)));
+    return true;
+  }
+  function peekHide(){
+    if(!peekEl) return; const {h, b, t} = peekEl; peekEl = null; clearTimeout(t);
+    if(!motion()){ h.remove(); b.remove(); return; }
+    b.animate([{opacity:1}, {opacity:0}], {duration:160, fill:"forwards"}).onfinish = () => b.remove();
+    h.animate([{transform:"none", opacity:1}, {transform:"translateY(24px) scale(.3)", opacity:0}], {duration:240, easing:"ease-in", fill:"forwards"}).onfinish = () => h.remove();
+  }
+  // « Pop » de bouchon, discret (respecte le bouton son)
+  function peekPop(ac, t, dest){
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
+    o.frequency.setValueAtTime(950, t); o.frequency.exponentialRampToValueAtTime(260, t+.07);
+    g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t+.006); g.gain.exponentialRampToValueAtTime(.001, t+.12);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t+.14);
+  }
+  const peekTouch = e => { peekInput = Date.now(); peekIdle = true; if(peekEl) peekHide(); };
+  ["pointerdown","keydown","wheel","touchmove"].forEach(ev => window.addEventListener(ev, peekTouch, {capture:true, passive:true}));
+  window.addEventListener("scroll", ()=>{ peekInput = Date.now(); if(peekEl) peekHide(); }, {capture:true, passive:true});
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden && peekEl) peekHide(); });
+  setInterval(()=>{
+    const now = Date.now();
+    if(peekEl){ if(peekModal() || peekFreq==="jamais") peekHide(); return; }
+    if(peekAct && now-peekAct > 15e3) peekAct = 0;
+    if(now-peekLast < peekGap() || now-peekTry < 20e3) return;
+    const idle = peekIdle && now-peekInput >= 30e3, act = peekAct && now-peekAct >= 1200;
+    if(!(idle || act || now >= peekNext)) return;
+    if(peekBlocked()) return;
+    if(peekShow()){ peekLast = now; peekAct = 0; peekIdle = false; peekPlan(); } else peekTry = now;
+  }, 1000);
+
   // ---------- En-tête : retard cliquable, menu profil, filtres rappelés, bouton flottant ----------
   $("#count").addEventListener("click", e=>{ if(!e.target.closest(".late")) return; lateOnly = true; view = "list";
     if(!items.some(i=>stOf(i)===tab && isLate(i))){ const t = ["backlog","encours"].find(s=>items.some(i=>stOf(i)===s && isLate(i))); if(t) tab = t; }
@@ -2931,7 +3098,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#fchips").addEventListener("click", e=>{ const b = e.target.closest("[data-unf]"); if(!b) return; const k = b.dataset.unf;
     if(k==="late") lateOnly = false; else if(k==="cat"){ fcat = ""; renderCats(); } else { q = ""; $("#q").value = ""; } render(); });
   $("#rank").addEventListener("click", e=>{ e.stopPropagation(); const pop = $("#pop_prof"), open = pop.hidden; closePops(); if(!open) return; snd("profil"); pop.hidden = false; $("#rank").setAttribute("aria-expanded","true"); });
-  $("#pop_prof").addEventListener("click", e=>{ if(e.target.closest("#btnQuotes,#btnRepl")) closePops(); });
+  $("#pop_prof").addEventListener("click", e=>{ if(e.target.closest("#btnQuotes,#btnRepl,#btnSur")) closePops(); });
   document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#pop_prof").hidden) closePops(true); });
   { const fab = $("#fab"), add = $("#addForm"), bar = document.querySelector(".bar");
     const onScroll = () => { const r = add.getBoundingClientRect(); fab.hidden = r.bottom > 0; bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 0 && window.scrollY > 0); };
