@@ -1249,7 +1249,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Passage de rang : fanfare et bannière ----------
   let actx = null;
   function fanfare(rk){
-    if(!soundOn) return;
+    if(!soundOn) return; sfxAt = performance.now();
     try {
       actx = actx || new (window.AudioContext||window.webkitAudioContext)();
       if(actx.state==="suspended") actx.resume();
@@ -1793,7 +1793,25 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   // Le marteau enfonce le clou en trois coups
   // Petits bruits discrets : sabots de l'âne, grincement et bruit sourd du grimoire
-  function sfxCtx(){ if(!soundOn) return null; try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; } catch(e){ return null; } }
+  let sfxAt = 0;
+  function sfxCtx(){ if(!soundOn) return null; sfxAt = performance.now(); try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; } catch(e){ return null; } }
+  // Crayon qui écrit : léger grattement sur le papier à chaque clic utile (respecte l'interrupteur son)
+  function pencilBuf(ac, sec){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0), n = d.length;
+    let grain = 1, k = 0, lp = 0; const gl = ac.sampleRate/90|0;
+    for(let i=0;i<n;i++){ if(--k<=0){ k = gl*(.5+Math.random()); grain = .35+.65*Math.random(); }
+      const w = Math.random()*2-1; lp += (w-lp)*.5; const x = i/n;
+      d[i] = (w*.6+lp*.4)*grain*Math.sin(Math.PI*Math.min(1, x*1.15))*(Math.random()<.004 ? 2.2 : 1); }
+    return b; }
+  function pencil(){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+.005;
+    const strokes = Math.random()<.4 ? [[0,.075],[.095,.06]] : [[0,.12+.05*Math.random()]];
+    strokes.forEach(([at,dur])=>{ const n = ac.createBufferSource(), hp = ac.createBiquadFilter(), bp = ac.createBiquadFilter(), g = ac.createGain(), f0 = 3000+900*Math.random();
+      n.buffer = pencilBuf(ac, dur); hp.type = "highpass"; hp.frequency.value = 1500;
+      bp.type = "bandpass"; bp.Q.value = .9; bp.frequency.setValueAtTime(f0, t+at); bp.frequency.linearRampToValueAtTime(f0*1.25, t+at+dur);
+      g.gain.setValueAtTime(0, t+at); g.gain.linearRampToValueAtTime(.11, t+at+.012); g.gain.setValueAtTime(.09, t+at+dur*.7); g.gain.linearRampToValueAtTime(0, t+at+dur);
+      n.connect(hp).connect(bp).connect(g).connect(ac.destination); n.start(t+at); n.stop(t+at+dur+.01); }); }
+  const CLIC_UTILE = "button, a[href], [role=button], [role=tab], [role=switch], [role=menuitem], [role=radio], .pill, .row, .ev, [data-sort], [data-nav], [data-clear], summary, select, input[type=checkbox], input[type=radio]";
+  window.addEventListener("click", e=>{ const el = e.target.closest && e.target.closest(CLIC_UTILE); if(!el || el.disabled || el.getAttribute("aria-disabled")==="true") return;
+    const t0 = performance.now(); setTimeout(()=>{ if(soundOn && sfxAt < t0-5) pencil(); }, 0); }, true);
   function noiseBuf(ac, sec){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1; return b; }
   function hoof(at, vol=.16){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+at;
     [[0,900,vol],[.07,700,vol*.7]].forEach(([dt,f,v])=>{ const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
@@ -1821,7 +1839,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const n = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = noiseBuf(ac, .08); lp.type = "lowpass"; lp.frequency.value = 900;
     ng.gain.setValueAtTime(.12, t); ng.gain.exponentialRampToValueAtTime(.001, t+.07); n.connect(lp).connect(ng).connect(ac.destination); n.start(t); n.stop(t+.08); }
   function tok(last){
-    if(!soundOn) return;
+    if(!soundOn) return; sfxAt = performance.now();
     try {
       actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume();
       const t = actx.currentTime+.005, out = actx.createGain(); out.gain.value = .55; out.connect(actx.destination);
