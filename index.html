@@ -1631,9 +1631,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     for(let i=0;i<6;i++) at(i*.05, dust);
     at(.09, ()=>say(ANE_DIT[Math.floor(Math.random()*ANE_DIT.length)], 1500));
     at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
-    at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); say("Pfff…", 900); });
+    at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); });
     at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
-    at(.64, ()=>{ h.classList.add("trip"); say("Hi... HAN\u00a0!", 1000); for(let i=0;i<4;i++) dust(); });
+    at(.64, ()=>{ h.classList.add("trip"); for(let i=0;i<4;i++) dust(); });
     at(.75, ()=>{ h.classList.remove("trip"); h.style.setProperty("--lt",".55s"); sweat(2); });
   }
   // répliques de l'âne, tirées au hasard pendant la traversée
