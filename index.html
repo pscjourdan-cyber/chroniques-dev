@@ -2460,7 +2460,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     setTimeout(done, 520); a.onfinish = () => pg.animate([{opacity:1},{opacity:0}], {duration:160, fill:"forwards"}).onfinish = () => pg.remove();
   }
   // ===== Perceuses Mercenaire : propositions A-D (choix via ?perceuse=a|b|c|d, 0 = actuelle ; gardé sur l'appareil) =====
-  const DRV = (()=>{ try { const m = location.search.match(/[?&]perceuse=([a-d0])/i); if(m) localStorage.setItem("pq-perceuse", m[1].toUpperCase()); return localStorage.getItem("pq-perceuse")||""; } catch(e){ return ""; } })();
+  const DRV = (()=>{ try { const m = location.search.match(/[?&]perceuse=([a-e0])/i); if(m) localStorage.setItem("pq-perceuse", m[1].toUpperCase()); return localStorage.getItem("pq-perceuse")||""; } catch(e){ return ""; } })();
   function flMot(ac, out, t0, len, f0, f1, v, am){ const o = ac.createOscillator(), g = ac.createGain(), lp = sfxF(ac,"lowpass",1500), m = ac.createOscillator(), mg = ac.createGain(); o.type = "sawtooth";
     o.frequency.setValueAtTime(f0, t0); o.frequency.linearRampToValueAtTime(f1, t0+len); m.frequency.value = am||38; mg.gain.value = v*.4; m.connect(mg).connect(g.gain);
     g.gain.value = 0; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0+.03); g.gain.setValueAtTime(v, t0+Math.max(.04, len-.06)); g.gain.linearRampToValueAtTime(0, t0+len);
@@ -2594,7 +2594,44 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       s.at(1640, ()=>{ puff(s.x-26, s.y-80, 9, {c:"rgba(60,54,48,.95)", c2:"rgba(30,26,22,.6)", dx:-10, dy:4});
         s.A(dn, [{transform:"translate(0,-40px) rotate(-4deg)"},{transform:"translate(-3px,-30px) rotate(9deg)",offset:.3},{transform:"translate(140px,-230px) rotate(16deg)",opacity:.9,offset:.98},{transform:"translate(140px,-230px)",opacity:0}], {duration:460, easing:"ease-in"});
         [120,220,320].forEach((dl,i)=>puff(s.x-20+i*40, s.y-90-i*55, 7, {delay:dl, c:"rgba(60,54,48,.9)", c2:"rgba(30,26,22,.5)", dy:6, d:600})); });
-      s.end(2150); }
+      s.end(2150); },
+    // E « Drone-riveteuse » : le drone porte une riveteuse branchée sur le vaisseau par un tuyau, ta-ta-tac, pshhh, tousse et repart (2 s)
+    E(wrap){ const s = drillStage(wrap), k = "de"+(++drN); snd("percE");
+      const rv = s.add(`<div style="position:absolute;left:-6.5px;top:-6.5px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f2e6d2,#b9875a 45%,#5a3418);border:1.5px solid #120d09;box-shadow:0 1px 2px #000;transform:scale(0)"></div>`).firstChild;
+      const dn = s.add(`<svg width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible"><defs>
+        <radialGradient id="${k}b" cx=".38" cy=".3"><stop offset="0" stop-color="#f29150"/><stop offset=".55" stop-color="#c4561d"/><stop offset="1" stop-color="#5e2309"/></radialGradient>
+        <linearGradient id="${k}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a280b"/><stop offset=".35" stop-color="#f29150"/><stop offset=".55" stop-color="#c4561d"/><stop offset="1" stop-color="#5e2309"/></linearGradient>
+        <linearGradient id="${k}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3e3832"/><stop offset=".4" stop-color="#f2eee6"/><stop offset="1" stop-color="#5a534a"/></linearGradient></defs>
+        <g stroke="#120d09" stroke-width="1.8" stroke-linejoin="round">
+        <path class="hose" d="M2 -60 C 2 -110, 60 -120, 50 -190 S 90 -300, 70 -420" fill="none" stroke="#120d09" stroke-width="8" stroke-linecap="round"/><path d="M2 -60 C 2 -110, 60 -120, 50 -190 S 90 -300, 70 -420" fill="none" stroke="#3a332b" stroke-width="4.6"/><path d="M1 -61 C 1 -111, 59 -121, 49 -191 S 89 -301, 69 -421" fill="none" stroke="#8a8072" stroke-width="1" stroke-dasharray="3 9"/>
+        <rect x="-3.5" y="-13" width="7" height="13" fill="url(#${k}c)"/><rect x="-6" y="-17" width="12" height="4.5" rx="1" fill="#2a241e"/>
+        <rect x="-10" y="-36" width="20" height="20" rx="4" fill="url(#${k}r)"/><path d="M-10 -26 h20" stroke="#4a1a06" stroke-width="2"/>
+        <rect x="-15" y="-30" width="5" height="6" rx="1" fill="#2a241e"/>
+        <circle cx="15" cy="-27" r="6.5" fill="#e9e4d8"/><path d="M10.5 -29 a5 5 0 0 1 9 0" stroke="#9e2a1f" stroke-width="1.6" fill="none"/><path class="ndl" d="M15 -27 L18.5 -31.5" stroke="#120d09" stroke-width="1.5" stroke-linecap="round" style="transform-origin:15px -27px;transform-box:view-box"/><circle cx="15" cy="-27" r="1.2" fill="#120d09"/>
+        <path d="M-22 -50 L-46 -58 M22 -50 L46 -58" stroke-width="3.2"/><path d="M-22 -50 L-46 -58 M22 -50 L46 -58" stroke="#8a8072" stroke-width="1.2"/>
+        <rect x="-48" y="-64" width="4" height="7" fill="#2a241e"/><rect x="44" y="-64" width="4" height="7" fill="#2a241e"/>
+        <ellipse cx="-46" cy="-65" rx="17" ry="2.6" fill="rgba(200,192,178,.55)" stroke-width="1"><animate attributeName="rx" values="17;5;17" dur=".08s" repeatCount="indefinite"/></ellipse>
+        <ellipse cx="46" cy="-65" rx="17" ry="2.6" fill="rgba(200,192,178,.55)" stroke-width="1"><animate attributeName="rx" values="5;17;5" dur=".08s" repeatCount="indefinite"/></ellipse>
+        <path d="M-12 -59 L-18 -74" stroke-width="1.6"/><circle cx="-18" cy="-75" r="2.4" fill="#e8b923" stroke-width="1"/>
+        <ellipse cx="0" cy="-47" rx="26" ry="13" fill="url(#${k}b)"/>
+        <path d="M-24 -44 q24 9 48 0" fill="none" stroke="#4a1a06" stroke-width="2"/>
+        <rect x="-19" y="-55" width="16" height="6" fill="#bdb4a0" stroke-width="1" transform="rotate(-18 -11 -52)"/>
+        <circle cx="-20" cy="-44" r="1.6" fill="#e9e4d8" stroke-width=".8"/><circle cx="20" cy="-44" r="1.6" fill="#e9e4d8" stroke-width=".8"/>
+        <circle cx="9" cy="-49" r="6.5" fill="#1a1612"/><circle class="eye" cx="10" cy="-49.5" r="3" fill="#ff4a3a" stroke="none"/><circle cx="11.2" cy="-51" r="1" fill="#fff" stroke="none"/>
+        </g></svg>`); const eye = dn.querySelector(".eye"), ndl = dn.querySelector(".ndl");
+      s.A(dn, [{transform:"translate(-150px,-190px) rotate(-14deg)",opacity:0},{transform:"translate(-70px,-110px) rotate(12deg)",opacity:1,offset:.35},{transform:"translate(-6px,-70px) rotate(-10deg)",offset:.65},{transform:"translate(6px,-30px) rotate(5deg)",offset:.85},{transform:"translate(0,-26px) rotate(0)"}], {duration:560, easing:"ease-in-out"});
+      s.at(560, ()=>s.A(dn, [{transform:"translate(0,-26px)"},{transform:"translate(0,-31px)",offset:.4},{transform:"translate(0,0)"}], {duration:240, easing:"ease-in-out"}));
+      [820,980,1140].forEach((t,i)=>s.at(t, ()=>{ const last = i===2;
+        s.A(dn, [{transform:"translate(0,0)"},{transform:`translate(0,${last?-11:-7}px) rotate(${last?-5:-2}deg)`,offset:.3},{transform:"translate(0,0)"}], {duration:140});
+        s.A(rv, [{transform:`scale(${[0,.55,.8][i]})`},{transform:`scale(${[.7,.95,1.15][i]})`,offset:.5},{transform:`scale(${[.55,.8,1][i]})`}], {duration:120});
+        s.A(ndl, [{transform:`rotate(${-i*40}deg)`},{transform:`rotate(${-(i+1)*40}deg)`}], {duration:120});
+        puff(s.x-15, s.y-27, 6+i*2, {dx:-20-i*6, dy:-4, d:500}); chips(s.x, s.y-3, 3); s.bump(last?2.6:1.6); if(last){ s.nailed(); sparks(s.x, s.y, 7, 28); } }));
+      s.at(1190, ()=>{ eye.setAttribute("fill", "#7dff6a"); [0,80,160].forEach((dl,i)=>puff(s.x-12+i*10, s.y-24-i*5, 10+i*3, {delay:dl, dx:-26+i*22, dy:-30, d:850, s:2.1})); });
+      s.at(1420, ()=>{ puff(s.x-26, s.y-48, 9, {c:"rgba(60,54,48,.95)", c2:"rgba(30,26,22,.6)", dx:-10, dy:4});
+        s.A(dn, [{transform:"translate(0,0)"},{transform:"translate(-3px,8px) rotate(9deg)",offset:.25},{transform:"translate(130px,-240px) rotate(14deg)",opacity:.9,offset:.98},{transform:"translate(130px,-240px)",opacity:0}], {duration:480, easing:"ease-in"});
+        s.A(rv, [{opacity:1},{opacity:0}], {duration:150, delay:120});
+        [120,220,320].forEach((dl,i)=>puff(s.x-18+i*38, s.y-60-i*55, 7, {delay:dl, c:"rgba(60,54,48,.9)", c2:"rgba(30,26,22,.5)", dy:6, d:600})); });
+      s.end(1960); }
   };
   // Fantastique : la perceuse (gag) arrive, bzz d'essai, visse, la vis part en vrille, la carte finit scotchée à la va-vite (~2 s)
   function armNail(wrap){
@@ -2800,6 +2837,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       [1.56,1.75].forEach(d=>{ sfxPl(ac, sfxNz(ac,.16), t+d-.1, out, [sfxF(ac,"bandpass",2600,1.2)], [[.01,.05],[.1,.14],[.16,0]]); sfxPl(ac, sfxNz(ac,.04,x=>Math.pow(1-x,2)), t+d+.06, out, [sfxF(ac,"lowpass",900)], [[.002,.2],[.04,0]]); }); },
     percC(ac, t, out){ [.45,.62,.79].forEach((d,i)=>{ const L = i===2; sfxPl(ac, sfxNz(ac,.05,x=>Math.pow(1-x,3)), t+d, out, [sfxF(ac,"bandpass",2500,1.5)], [[.002,L?.28:.2],[.05,0]]); flOsc(ac, t+d, out, "square", 170, 70, .08, L?.09:.06, .002); });
       sfxPl(ac, sfxNz(ac,.7), t+.84, out, [sfxF(ac,"highpass",2600)], [[.03,.09],[.25,.06],[.7,0]]); },
+    percE(ac, t, out){ flMot(ac, out, t, 1.95, 95, 120, .03, 47); flMot(ac, out, t+1.42, .5, 120, 240, .03, 60);
+      [.82,.98,1.14].forEach((d,i)=>{ const L = i===2; sfxPl(ac, sfxNz(ac,.05,x=>Math.pow(1-x,3)), t+d, out, [sfxF(ac,"bandpass",2500,1.5)], [[.002,L?.28:.2],[.05,0]]); flOsc(ac, t+d, out, "square", 170, 70, .08, L?.09:.06, .002); });
+      sfxPl(ac, sfxNz(ac,.6), t+1.19, out, [sfxF(ac,"highpass",2600)], [[.03,.08],[.22,.05],[.6,0]]); flOsc(ac, t+1.22, out, "sine", 1200, 1200, .07, .04); flOsc(ac, t+1.31, out, "sine", 1600, 1600, .09, .04);
+      [1.42,1.5,1.6].forEach(d=>sfxPl(ac, sfxNz(ac,.06,x=>Math.pow(1-x,2)), t+d, out, [sfxF(ac,"lowpass",500)], [[.003,.25],[.06,0]])); },
     percD(ac, t, out){ flMot(ac, out, t, 2.05, 95, 120, .03, 47); flMot(ac, out, t+1.62, .45, 120, 240, .03, 60);
       flMot(ac, out, t+.76, .56, 220, 360, .05); flOsc(ac, t+1.34, out, "sine", 1200, 1200, .08, .05); flOsc(ac, t+1.44, out, "sine", 1600, 1600, .1, .05);
       [1.64,1.72,1.83].forEach(d=>sfxPl(ac, sfxNz(ac,.06,x=>Math.pow(1-x,2)), t+d, out, [sfxF(ac,"lowpass",500)], [[.003,.25],[.06,0]])); },
