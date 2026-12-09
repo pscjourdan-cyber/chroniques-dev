@@ -602,6 +602,10 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 @media(max-width:520px){.qedit .row2{grid-template-columns:1fr 1fr}.qedit .row2>div:first-child{grid-column:1/-1}}
 .qmore summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
 .qmore[open]{display:flex;flex-direction:column;gap:8px}
+.qman{border-top:1px dashed #d9c79d;padding-top:4px}.qman>summary{color:var(--soft);font-size:14px}
+#qm_types[hidden]{display:none}
+.qchk input{border-radius:5px}.qchk input::before{border-radius:2px}
+.qchk label small{margin-left:auto;color:var(--soft);font-size:13px}
 
 /* Lot 2 : fiche */
 .more{min-width:46px;padding:4px 10px;font-size:20px;line-height:1;font-weight:700}
@@ -832,12 +836,15 @@ html.still .tu-ring{animation:none}
 
 <div class="qmodal" id="qm" hidden role="dialog" aria-modal="true" aria-labelledby="qm_t"><div class="qbox">
   <div class="qhead"><h3 id="qm_t">Citations</h3><button type="button" class="x" id="qm_x" aria-label="Fermer">×</button></div>
+  <div id="qm_types"><p class="qhelp">Coche les types dans lesquels l'appli pioche une citation à chaque chronique accomplie. Le texte reste une surprise.</p>
+    <fieldset class="qmode qchk" id="qm_tl"><legend>Types de citations</legend></fieldset></div>
+  <details class="qmore qman" id="qm_man"><summary id="qm_ms">Gérer les citations</summary>
   <p class="qhelp" id="qm_n"></p>
   <div class="qtools"><input type="search" class="fi" id="qm_q" placeholder="Chercher une citation, un auteur…" aria-label="Chercher une citation"><button type="button" class="btn" id="qm_new">Ajouter</button></div>
   <div class="qlist" id="qm_list" role="list"></div>
   <form class="qedit" id="qm_edit" hidden autocomplete="off">
     <label class="fl" for="qe_t">Citation</label><textarea class="fi" id="qe_t" rows="3" required></textarea>
-    <div class="row2" id="qe_more"><div><label class="fl" for="qe_a">Auteur ou film</label><input class="fi" id="qe_a" placeholder="vide = François Pérusse"></div><div><label class="fl" for="qe_o">Œuvre</label><input class="fi" id="qe_o"></div><div><label class="fl" for="qe_p">Personnage</label><input class="fi" id="qe_p"></div></div>
+    <div class="row2" id="qe_more"><div><label class="fl" for="qe_a">Auteur ou film</label><input class="fi" id="qe_a" placeholder="vide = François Pérusse"></div><div><label class="fl" for="qe_o">Œuvre</label><input class="fi" id="qe_o"></div><div><label class="fl" for="qe_p">Personnage</label><input class="fi" id="qe_p"></div><div><label class="fl" for="qe_k">Type</label><select class="fi" id="qe_k"></select></div></div>
     <div class="qfoot"><button type="button" class="del" id="qe_del">Supprimer</button><span class="sp"></span><button type="button" class="ghost" id="qe_x">Annuler</button><button type="submit" class="btn" id="qe_ok">Enregistrer</button></div>
   </form>
   <details class="qmore"><summary>Importer, exporter</summary>
@@ -848,6 +855,7 @@ html.still .tu-ring{animation:none}
     </fieldset>
     <input type="file" id="qm_file" accept=".xlsx,.txt" hidden>
     <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Remettre celles d'origine</button><span class="sp"></span><button type="button" class="ghost" id="qm_exp">Exporter (.xlsx)</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
+  </details>
   </details>
   <p class="qhelp" id="qm_msg" role="status"></p>
 </div></div>
@@ -1078,11 +1086,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       let migrated = false;
       unsub = c.onSnapshot(snap => {
         const wasReady = ready; synced = true; ready = true; banner("");
+        const vd = snap.docs.find(d => d.id===VDOC); if(vd) setVu(vd.data());
         const pd = snap.docs.find(d => d.id===PDOC); setReserve(pd ? pd.data().liste : null);
-        const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? qd.data().liste : null); keepReserve();
+        const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? qd.data().liste : null); setOff(qd ? qd.data().off : null); keepReserve(); if(!$("#qm").hidden && qk==="cit") qmTypes();
         const bd = snap.docs.find(d => d.id===BDOC); setBareme(bd ? bd.data() : null);
         const rd = snap.docs.find(d => d.id===RDOC); setRepliques(rd ? rd.data().liste : null);
-        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC).map(d => Object.assign({id:d.id}, d.data())));
+        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC && d.id!==VDOC).map(d => Object.assign({id:d.id}, d.data())));
         try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch(e){}
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
@@ -1447,6 +1456,20 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const have = new Set(reserve.map(qText)), add = quotes.filter(x => isPer(x) && !have.has(qText(x))); if(!add.length) return;
     const l = reserve.concat(add); setReserve(l);
     if(col && !local){ try { await col.doc(PDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement de la réserve refusé : "+(e&&e.message||e)); } } }
+  // ---------- Tirage sans répétition : toutes les citations (et répliques) passent une fois avant de reboucler ----------
+  // Déjà vues gardées dans le compte (document _vu), pour que ça suive l'utilisateur d'un appareil à l'autre
+  const VDOC = "_vu", VCACHE = DEMO ? "pq-essai-vu" : "pq-vu";
+  let vu = {cit:[], ane:[]};
+  function setVu(d){ vu = {cit: Array.isArray(d&&d.cit) ? d.cit : [], ane: Array.isArray(d&&d.ane) ? d.ane : []}; try { localStorage.setItem(VCACHE, JSON.stringify(vu)); } catch(e){} }
+  try { setVu(JSON.parse(localStorage.getItem(VCACHE)||"null")); } catch(e){ setVu(null); }
+  function draw(kind, pool){
+    const seen = new Set(vu[kind]); let left = pool.filter(x => !seen.has(qText(x)));
+    if(!left.length){ const last = vu[kind][vu[kind].length-1]; vu[kind] = []; left = pool.filter(x => qText(x)!==last); if(!left.length) left = pool; }
+    const x = left[Math.floor(Math.random()*left.length)];
+    setVu(Object.assign({}, vu, {[kind]: vu[kind].concat(qText(x))}));
+    if(col && !local){ Promise.resolve().then(()=>col.doc(VDOC).set(vu)).catch(()=>{}); }
+    return x;
+  }
   // ---------- Barème des pièces (Profil) ----------
   const BDOC = "_bareme", BCACHE = DEMO ? "pq-essai-bareme" : "pq-bareme";
   const okNum = (v, ch) => typeof v==="number" && ch.includes(v);
@@ -1482,11 +1505,18 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     setBareme(d); bmClose(); render(); toast("Barème enregistré");
     if(col && !local){ try { await col.doc(BDOC).set(d); } catch(e){ banner("Enregistrement du barème refusé : "+(e&&e.message||e)); } }
   });
-  async function saveQuotes(l){ setQuotes(l); keepReserve(); if(col && !local){ try { await col.doc(QDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
+  async function saveQuotes(l){ setQuotes(l); keepReserve(); if(col && !local){ try { await col.doc(QDOC).set({liste:l, off:qOff, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
   // Une citation est soit un texte (ancien format, signé François Pérusse), soit {t: texte, a: auteur ou film}
   const qText = x => typeof x==="string" ? x : (x&&x.t)||"", qAuthor = x => (x&&typeof x==="object"&&x.a) || "François Pérusse";
   // Ligne de source (œuvre · personnage), seulement ce qui est connu
   const qSrc = x => x&&typeof x==="object" ? [x.o, x.p].filter(Boolean).join(" · ") : "";
+  // Types de citations : donné par le champ k, sinon déduit de l'auteur
+  const QTYPES = [["penseurs","Grands penseurs"],["films","Films cultes"],["taverne","Proverbes de taverne"],["perusse","François Pérusse"],["autres","Autres"]];
+  const qType = x => { if(x && typeof x==="object" && x.k) return x.k; if(isPer(x)) return "perusse"; const a = (x&&x.a)||""; if(a==="Proverbe de taverne") return "taverne"; if(/\(\d{4}\)\s*$/.test(a)) return "films"; return "penseurs"; };
+  const qTypeOf = lab => { const f = fold(String(lab||"").trim()); const t = QTYPES.find(([k,l]) => fold(l)===f || k===f); return t ? t[0] : ""; };
+  // Types écartés du tirage (gardés avec la liste, dans le document _citations)
+  let qOff = []; try { qOff = JSON.parse(localStorage.getItem(QCACHE+"-off")||"[]"); if(!Array.isArray(qOff)) qOff = []; } catch(e){ qOff = []; }
+  function setOff(l){ qOff = Array.isArray(l) ? l : []; try { localStorage.setItem(QCACHE+"-off", JSON.stringify(qOff)); } catch(e){} }
   // Garde d'une case ce qui est sûr : on retire les morceaux « à vérifier », « ? » ou un simple tiret
   const known = v => String(v||"").replace(/\s+/g," ").trim().split(/\s+—\s+/).filter(x => x && !/v[ée]rifier|\s\?$/i.test(x) && !/^[—–-]$/.test(x)).join(" — ");
   const cleanQ = t => String(t||"").replace(/\s+/g," ").trim().replace(/^[«"“\s]+|[»"”\s]+$/g,"").trim();
@@ -1509,17 +1539,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const ss = z["xl/sharedStrings.xml"] ? [...P(z["xl/sharedStrings.xml"]).getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].map(t=>t.textContent).join("")) : [];
     const res = [];
     Object.keys(z).filter(k=>k.includes("worksheets")).sort().forEach(k=>{
-      let colQ = null, colA = null, colO = null, colP = null;
+      let colQ = null, colA = null, colO = null, colP = null, colK = null;
       [...P(z[k]).getElementsByTagName("row")].forEach(r=>{
-        let q = "", a = "", o = "", pe = "";
+        let q = "", a = "", o = "", pe = "", k = "";
         [...r.getElementsByTagName("c")].forEach(c=>{
           const ref = c.getAttribute("r")||"", colL = ref.replace(/\d+/g,""), t = c.getAttribute("t");
           const vEl = c.getElementsByTagName("v")[0], txt = t==="s" ? (ss[+(vEl&&vEl.textContent)]||"") : t==="inlineStr" ? [...c.getElementsByTagName("t")].map(x=>x.textContent).join("") : (vEl?vEl.textContent:"");
-          if(r.getAttribute("r")==="1"){ if(txt.length<60){ if(colQ===null && /citation|r[ée]plique/i.test(txt)) colQ = colL; else if(colA===null && /auteur|film/i.test(txt)) colA = colL; else if(colO===null && /œuvre|oeuvre/i.test(txt)) colO = colL; else if(colP===null && /personnage/i.test(txt)) colP = colL; } return; }
-          if(colL===colQ) q = cleanQ(txt); else if(colL===colA) a = String(txt||"").replace(/\s+/g," ").trim(); else if(colL===colO) o = known(txt); else if(colL===colP) pe = known(txt);
+          if(r.getAttribute("r")==="1"){ if(txt.length<60){ if(colQ===null && /citation|r[ée]plique/i.test(txt)) colQ = colL; else if(colA===null && /auteur|film/i.test(txt)) colA = colL; else if(colO===null && /œuvre|oeuvre/i.test(txt)) colO = colL; else if(colP===null && /personnage/i.test(txt)) colP = colL; else if(colK===null && /^type/i.test(txt)) colK = colL; } return; }
+          if(colL===colQ) q = cleanQ(txt); else if(colL===colA) a = String(txt||"").replace(/\s+/g," ").trim(); else if(colL===colO) o = known(txt); else if(colL===colP) pe = known(txt); else if(colL===colK) k = qTypeOf(txt);
         });
         // Une citation avec son auteur (ou son film) s'enregistre {t, a} ; sans auteur, en simple texte comme avant
-        if(colQ!==null && q){ const e = {t:q}; if(a) e.a = a; if(o) e.o = o; if(pe) e.p = pe; res.push(Object.keys(e).length>1 ? e : q); }
+        if(colQ!==null && q){ const e = {t:q}; if(a) e.a = a; if(o) e.o = o; if(pe) e.p = pe; if(k && k!==qType(Object.assign({}, e))) e.k = k; res.push(Object.keys(e).length>1 ? e : q); }
       });
     });
     return res;
@@ -1557,20 +1587,33 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("label[for=qe_t]").textContent = a ? "Réplique" : "Citation"; $("#qe_more").hidden = a;
     $("#qm_help").textContent = a ? "Importe un .xlsx (colonne « Réplique ») ou un .txt (une réplique par ligne). L'export .xlsx se réimporte tel quel. Tes répliques restent dans tes données privées." : "Importe un .xlsx (colonne « Citation », et si présentes « Auteur » ou « Film », « Œuvre », « Personnage ») ou un .txt (une citation par ligne). L'export .xlsx se réimporte tel quel. Tes citations restent dans tes données privées.";
     $("#qm_ma").textContent = `Ajouter aux ${W(2)} existantes`; $("#qm_mr").textContent = `Remplacer les ${W(2)} existantes`;
+    $("#qm_types").hidden = a; $("#qm_man").open = a; $("#qm_ms").textContent = a ? "Gérer les répliques" : `Gérer les citations (${quotes.length})`; if(!a) qmTypes();
     const c = $("#qm_clear"); delete c.dataset.c; c.textContent = "Remettre celles d'origine";
     qmCount(); $("#qm_msg").textContent = ""; $("#qm_q").value = ""; qeClose(); qmList(); $("#qm").hidden = false; $("#qm_q").focus({preventScroll:true}); }
   $("#btnQuotes").addEventListener("click", ()=>qmOpen("cit"));
+  // Cases à cocher des types (seulement ceux qui ont des citations)
+  function qmTypes(){
+    const n = {}; quotes.forEach(x => { const t = qType(x); n[t] = (n[t]||0)+1; });
+    const l = QTYPES.filter(([k]) => n[k]);
+    $("#qm_tl").innerHTML = `<legend>Types de citations</legend>` + (l.length ? l.map(([k,lab]) => `<label><input type="checkbox" data-k="${k}"${qOff.includes(k)?"":" checked"}><span>${esc(lab)}</span><small>${n[k]}</small></label>`).join("") : `<span class="qhelp">Aucune citation pour l'instant.</span>`);
+    $("#qm_ms").textContent = `Gérer les citations (${quotes.length})`;
+  }
+  $("#qm_tl").addEventListener("change", async e=>{ const k = e.target.dataset.k; if(!k) return;
+    setOff(e.target.checked ? qOff.filter(x=>x!==k) : qOff.concat(k));
+    const on = $("#qm_tl").querySelectorAll("input:checked").length;
+    $("#qm_msg").textContent = on ? "" : "Aucun type coché : plus de citation après une chronique accomplie.";
+    await saveQuotes(quotes); });
   $("#btnRepl").addEventListener("click", ()=>qmOpen("ane"));
   // Liste des citations : chercher, corriger, ajouter, supprimer
   let qeIdx = -1;
-  function qmList(){
+  function qmList(){ if(!ANE() && !$("#qm").hidden) qmTypes();
     const f = fold($("#qm_q").value.trim()), el = $("#qm_list"), quotes = curL(), a = ANE();
     const rows = quotes.map((x,i)=>[x,i]).filter(([x]) => !f || fold(a ? qText(x) : [qText(x), qAuthor(x), qSrc(x)].join(" ")).includes(f));
     el.innerHTML = !quotes.length ? "" : rows.length ? rows.map(([x,i]) => `<button type="button" class="qit" role="listitem" data-i="${i}"><q>${esc(qText(x))}</q>${a ? "" : `<small>${esc(qAuthor(x))}${qSrc(x) ? " · "+esc(qSrc(x)) : ""}</small>`}</button>`).join("") : `<div class="qnone">Aucune ${W(1)} ne correspond.</div>`;
   }
   function qeOpen(i){
     qeIdx = i; const x = i>=0 ? curL()[i] : null, o = x && typeof x==="object" ? x : {};
-    $("#qe_t").value = x ? qText(x) : ""; $("#qe_a").value = o.a||""; $("#qe_o").value = o.o||""; $("#qe_p").value = o.p||"";
+    $("#qe_t").value = x ? qText(x) : ""; $("#qe_a").value = o.a||""; $("#qe_o").value = o.o||""; $("#qe_p").value = o.p||""; $("#qe_k").innerHTML = `<option value="">${x ? "Auto ("+esc((QTYPES.find(t=>t[0]===qType(Object.assign({}, o, {k:""})))||[,""])[1])+")" : "Auto"}</option>` + QTYPES.map(([k,l]) => `<option value="${k}">${esc(l)}</option>`).join(""); $("#qe_k").value = o.k||"";
     $("#qe_del").hidden = i<0; delete $("#qe_del").dataset.c; $("#qe_del").textContent = "Supprimer";
     $("#qm_edit").hidden = false; $("#qm_list").hidden = true; $("#qe_t").focus();
   }
@@ -1581,7 +1624,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#qe_x").addEventListener("click", qeClose);
   $("#qm_edit").addEventListener("submit", async e=>{ e.preventDefault();
     const t = cleanQ($("#qe_t").value); if(!t){ $("#qe_t").focus(); return; }
-    const y = {t}; [["a","#qe_a"],["o","#qe_o"],["p","#qe_p"]].forEach(([k,id])=>{ const v = $(id).value.replace(/\s+/g," ").trim(); if(v) y[k] = v; });
+    const y = {t}; [["a","#qe_a"],["o","#qe_o"],["p","#qe_p"],["k","#qe_k"]].forEach(([k,id])=>{ const v = $(id).value.replace(/\s+/g," ").trim(); if(v) y[k] = v; });
     if(ANE()) Object.keys(y).forEach(k => { if(k!=="t") delete y[k]; });
     const item = Object.keys(y).length>1 ? y : t, l = curL().slice(), Wd = ANE() ? "Réplique" : "Citation";
     if(l.some((x,j) => j!==qeIdx && qText(x)===t)){ $("#qm_msg").textContent = `Cette ${W(1)} est déjà dans ta liste.`; return; }
@@ -1608,8 +1651,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function quotesXlsx(){
     const X = v => String(v||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
     const cell = (col,r,v) => `<c r="${col}${r}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
-    const rows = ANE() ? [["Réplique"]].concat(repliques.map(x => [qText(x)])) : [["Citation","Auteur","Œuvre","Personnage"]].concat(quotes.map(x => { const o = typeof x==="object" ? x : {}; return [qText(x), o.a||"", o.o||"", o.p||""]; }));
-    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell("ABCD"[j],i+1,v)).join("")}</row>`).join("")}</sheetData></worksheet>`;
+    const rows = ANE() ? [["Réplique"]].concat(repliques.map(x => [qText(x)])) : [["Citation","Auteur","Œuvre","Personnage","Type"]].concat(quotes.map(x => { const o = typeof x==="object" ? x : {}; return [qText(x), o.a||"", o.o||"", o.p||"", (QTYPES.find(t=>t[0]===qType(x))||[,""])[1]]; }));
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell("ABCDE"[j],i+1,v)).join("")}</row>`).join("")}</sheetData></worksheet>`;
     return zipStore([
       ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
       ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
@@ -1638,10 +1681,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function flushRank(){ quoteDue = false; if(pendingRank!==null){ const lvl = pendingRank; pendingRank = null; queueOv(d=>rankUp(lvl, d)); } }
   function quoteAfter(ms){ quoteDue = true; setTimeout(showQuote, ms); }
   function showQuote(){
-    const pool = quotes; if(!pool.length) return flushRank();
-    let line = pool[Math.floor(Math.random()*pool.length)];
-    if(qText(line)===lastQ && pool.length>1) line = pool[(pool.indexOf(line)+1)%pool.length];
-    lastQ = qText(line);
+    const pool = quotes.filter(x => !qOff.includes(qType(x))); if(!pool.length) return flushRank();
+    const line = draw("cit", pool);
     queueOv(done => quoteScreen(qText(line), qAuthor(line), done, qSrc(line))); flushRank();
   }
   function quoteScreen(text, author, done, src){
@@ -1695,7 +1736,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
     at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); });
     at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
-    if(repliques.length) at(.58, ()=>say(qText(repliques[Math.floor(Math.random()*repliques.length)]), 1600)); // réplique au hasard juste avant qu'il trébuche
+    if(repliques.length) at(.58, ()=>say(qText(draw("ane", repliques)), 1600)); // réplique au hasard juste avant qu'il trébuche
     at(.64, ()=>{ h.classList.add("trip"); for(let i=0;i<4;i++) dust(); });
     at(.75, ()=>{ h.classList.remove("trip"); h.style.setProperty("--lt",".55s"); sweat(2); });
   }
