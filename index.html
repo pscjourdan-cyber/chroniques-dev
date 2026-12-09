@@ -1208,11 +1208,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const tick = () => { if(ovOn || quoteDue){ toastTimer = setTimeout(tick, 300); return; } left -= 300; if(left <= 0){ t.hidden = true; undo = null; } else toastTimer = setTimeout(tick, 300); };
     toastTimer = setTimeout(tick, 300);
   }
-  $("#toastUndo").addEventListener("click", ()=>{ if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
+  $("#toastUndo").addEventListener("click", ()=>{ sfx(sEraser); if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
   // Pièces d'or qui volent vers la bourse, nombre selon le gain
   let purseFly = 0, lastAct = 0;
-  function fly(r, n){
-    if(!motion()) return;
+  function fly(r, n, metal){
+    if(!motion()){ sfx(sCoins, metal); return; }
     const purse = $("#purse"), pn = $("#purseN"), p = purse.getBoundingClientRect();
     const k = Math.max(2, Math.min(10, Math.ceil(n/3)));
     const x0 = r.left+r.width/2, y0 = r.top+r.height/2;
@@ -1238,6 +1238,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         fr.push({transform:`translate(-50%,-50%) translate(${(bx-sx).toFixed(1)}px,${(by-sy).toFixed(1)}px) scale(${t<.3?1.15:(1.15-.45*u).toFixed(2)},${t<.3?1.15:(1.15-.45*u).toFixed(2)}) rotateY(${Math.round(t*720)}deg)`, opacity:1, offset:t});
       }
       const a = c.animate(fr, {duration:820, delay:i*75, easing:"ease-in", fill:"backwards"});
+      if(i<6) setTimeout(()=>sfx(sfxCoin, {cuivre:1900, argent:2600, or:3300, platine:3900}[metal]||2600, .06), 820+i*75);
       a.onfinish = () => {
         c.remove(); landed++;
         pn.textContent = from + Math.round(n*landed/k);
@@ -1565,7 +1566,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const ANE_DIT = ["C'est encore loin ?", "J'suis pas payé pour ça…", "Encore une quête…", "Mes sabots, mes pauvres sabots…", "On fait une pause ?", "Qui c'est qui porte, hein ?", "J'avais dit : pas de bagages !", "Je suis un âne, pas un destrier !", "Elle est quand, ma retraite ?", "Ça sent l'auberge par là…", "Un jour, je mordrai.", "Héros de mes deux…", "Et la carotte promise ?"];
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
-    busy.add(id); lastAct = Date.now();
+    busy.add(id); lastAct = Date.now(); if(to==="annule") sfx(sCrumple);
     const goRow = document.querySelector(`.rowwrap[data-id="${id}"]`), goBtn = goRow && goRow.querySelector(".act");
     if(to==="encours" && !(motion() && goBtn && goBtn.querySelector(".ic-ane"))) gallop(goRow);
     const out = Object.assign({}, it, {statut:to, fini: CLOSED.includes(to) ? today() : ""});
@@ -1585,7 +1586,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
           if(mt==="or"||mt==="platine") setTimeout(()=>{ const r = s.getBoundingClientRect(); sparks(r.left+r.width/2, r.top+r.height/2, 14, 60); }, 580);
           row.classList.add("thud");
           const btn = wrap.querySelector(".act");
-          setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g), 620);
+          setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g, mt), 620);
           await wait(1150);
         }
         wrap.style.height = wrap.offsetHeight+"px"; void wrap.offsetHeight; wrap.classList.add("leaving");
@@ -1593,6 +1594,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       } finally { hold--; }
     }
     busy.delete(id);
+    if(to==="termine" && !(motion() && wrap)) sfx(sCoins, metalOf(out.recompense));
     if(to==="termine") quoteAfter(350);
     save(out);
     toast(to==="termine" ? `« ${it.titre} » accomplie · +${plural(g)}${rankMsg(r0)}` : moveMsg(it,to), it);
@@ -1760,7 +1762,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#p_cat").addEventListener("click", e=>{ if(!e.target.closest(".pill")) return; readFields(); renderFields(getPill("p_cat")); if(editing) setFold($("#editForm").classList.contains("fold")); });
 
   function openSheet(it, isNew, fromEl){
-    editing = {it, isNew}; closePops();
+    editing = {it, isNew}; closePops(); sfx(sScroll);
     $("#mt").textContent = isNew ? "Nouvelle chronique" : "Fiche de chronique";
     $("#e_ok").textContent = isNew ? "Ajouter une chronique" : "Enregistrer";
     $("#editForm").classList.toggle("is-new", !!isNew); $("#leave").hidden = true;
@@ -1819,21 +1821,62 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       bp.type = "bandpass"; bp.Q.value = .9; bp.frequency.setValueAtTime(f0, t+at); bp.frequency.linearRampToValueAtTime(f0*1.25, t+at+dur);
       g.gain.value = 0; g.gain.setValueAtTime(0, t+at); g.gain.linearRampToValueAtTime(.11, t+at+.012); g.gain.setValueAtTime(.09, t+at+dur*.7); g.gain.linearRampToValueAtTime(0, t+at+dur);
       n.connect(hp).connect(bp).connect(g).connect(ac.destination); n.start(t+at); n.stop(t+at+dur+.01); }); }
-  // Page qu'on tourne (changement d'onglet, de vue ou de mois) : souffle qui monte, froissement, puis la page qui retombe
-  function sfxNoise(ac, sec, shape){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0), n = d.length; for(let i=0;i<n;i++) d[i] = (Math.random()*2-1)*(shape ? shape(i/n) : 1); return b; }
-  function sfxPlay(ac, buf, t, chain, pts){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; let nd = s; chain.forEach(f=>{ nd.connect(f); nd = f; });
-    g.gain.value = 0; g.gain.setValueAtTime(0, t); pts.forEach(([dt,v])=>g.gain.linearRampToValueAtTime(v, t+dt)); nd.connect(g).connect(ac.destination); s.start(t); }
-  function sfxFilt(ac, type, f, q){ const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; if(q!=null) b.Q.value = q; return b; }
-  function pageTurn(){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+.005, D = .42, T = t+D*.82;
-    const bp = sfxFilt(ac,"bandpass",900,.7); bp.frequency.setValueAtTime(700,t); bp.frequency.exponentialRampToValueAtTime(3200,t+D*.55); bp.frequency.exponentialRampToValueAtTime(1400,t+D);
-    sfxPlay(ac, sfxNoise(ac,D,()=>Math.random()<.012 ? 3 : 1), t, [sfxFilt(ac,"highpass",350), bp], [[.04,.05],[D*.55,.16],[D*.8,.07],[D,0]]);
-    sfxPlay(ac, sfxNoise(ac,.07,x=>Math.pow(1-x,3)), T, [sfxFilt(ac,"bandpass",1800,1)], [[.004,.14],[.07,0]]);
-    const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; o.frequency.setValueAtTime(140,T); o.frequency.exponentialRampToValueAtTime(70,T+.08);
-    g.gain.setValueAtTime(.06,T); g.gain.exponentialRampToValueAtTime(.001,T+.1); o.connect(g).connect(ac.destination); o.start(T); o.stop(T+.12); }
+  // Sons d'ambiance (papier, encre, pièces) : chaque fonction reçoit (ac, t, out) ; sfx(fn, ...) les joue si le son est activé
+  function sfxNz(ac, sec, shape){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0), n = d.length;
+    for(let i=0;i<n;i++) d[i] = (Math.random()*2-1)*(shape ? shape(i/n, i) : 1); return b; }
+  function sfxPl(ac, buf, t, out, chain, gainPts){ const s = ac.createBufferSource(); s.buffer = buf; let node = s;
+    chain.forEach(f=>{ node.connect(f); node = f; }); const g = ac.createGain(); g.gain.value = 0; g.gain.setValueAtTime(0, t);
+    gainPts.forEach(([dt,v,lin])=> lin===false ? g.gain.exponentialRampToValueAtTime(Math.max(v,.0001), t+dt) : g.gain.linearRampToValueAtTime(v, t+dt));
+    node.connect(g).connect(out); s.start(t); return s; }
+  function sfxF(ac, type, f, q){ const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; if(q!=null) b.Q.value = q; return b; }
+  // Page qu'on tourne : souffle qui monte, froissement, puis la page qui retombe
+  function sPage(ac, t, out){ const D = .42;
+    const crack = (x)=> (Math.random()<.012 ? 3 : 1);
+    const bp = sfxF(ac,"bandpass",900,.7); bp.frequency.setValueAtTime(700,t); bp.frequency.exponentialRampToValueAtTime(3200,t+D*.55); bp.frequency.exponentialRampToValueAtTime(1400,t+D);
+    sfxPl(ac, sfxNz(ac,D,crack), t, out, [sfxF(ac,"highpass",350), bp], [[.04,.05],[D*.55,.16],[D*.8,.07],[D,0]]);
+    // retombée : petit claquement doux
+    sfxPl(ac, sfxNz(ac,.07,x=>Math.pow(1-x,3)), t+D*.82, out, [sfxF(ac,"bandpass",1800,1)], [[.004,.14],[.07,0]]);
+    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140,t+D*.82); o.frequency.exponentialRampToValueAtTime(70,t+D*.82+.08);
+    g.gain.setValueAtTime(.06,t+D*.82); g.gain.exponentialRampToValueAtTime(.001,t+D*.82+.1); o.connect(g).connect(out); o.start(t+D*.82); o.stop(t+D);
+  }
+  // Parchemin qu'on déroule (ouvrir une fiche)
+  function sScroll(ac, t, out){ const D = .5; let k=0, gr=1;
+    const sh = (x)=>{ if(--k<=0){ k = 300+Math.random()*900; gr = .3+Math.random(); } return gr*(Math.random()<.01?2.5:1); };
+    const bp = sfxF(ac,"bandpass",1100,.8); bp.frequency.setValueAtTime(800,t); bp.frequency.linearRampToValueAtTime(1600,t+D);
+    sfxPl(ac, sfxNz(ac,D,sh), t, out, [sfxF(ac,"highpass",300), bp], [[.05,.12],[D*.7,.1],[D,0]]); }
+  // Livre qu'on referme doucement (fermer la fiche)
+  function sClose(ac, t, out){ sfxPl(ac, sfxNz(ac,.15), t, out, [sfxF(ac,"lowpass",2200)], [[.1,.06],[.14,0]]);
+    const o = ac.createOscillator(), g = ac.createGain(); const T = t+.12; o.frequency.setValueAtTime(110,T); o.frequency.exponentialRampToValueAtTime(55,T+.1);
+    g.gain.setValueAtTime(0,t); g.gain.setValueAtTime(.0001,T); g.gain.linearRampToValueAtTime(.22,T+.005); g.gain.exponentialRampToValueAtTime(.001,T+.15); o.connect(g).connect(out); o.start(T); o.stop(T+.16);
+    sfxPl(ac, sfxNz(ac,.25,x=>Math.pow(1-x,2)), T, out, [sfxF(ac,"lowpass",900)], [[.005,.08],[.25,0]]); }
+  // Pièces qui tintent dans la bourse (Accomplir) : n pièces, hauteur selon le métal
+  function sfxCoin(ac, t, out, f, v){ [[1,1],[2.76,.5],[5.4,.25],[8.9,.12]].forEach(([m,a])=>{ const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; o.frequency.value = f*m*(1+Math.random()*.004);
+    g.gain.setValueAtTime(v*a,t); g.gain.exponentialRampToValueAtTime(.0005,t+.5/m+.08); o.connect(g).connect(out); o.start(t); o.stop(t+.7); });
+    sfxPl(ac, sfxNz(ac,.01), t, out, [sfxF(ac,"highpass",5000)], [[.001,v*.6],[.01,0]]); }
+  function sCoins(ac, t, out, metal){ const f = {cuivre:1900, argent:2600, or:3300, platine:3900}[metal]||2600, n = {cuivre:2, argent:3, or:5, platine:6}[metal]||3;
+    for(let i=0;i<n;i++) sfxCoin(ac, t+i*.075+Math.random()*.03, out, f*(.92+Math.random()*.16), .07); }
+  // Plume trempée dans l'encrier (Enregistrer) : tintement de verre + goutte
+  function sInk(ac, t, out){ sfxCoin(ac, t, out, 3100, .05);
+    const o = ac.createOscillator(), g = ac.createGain(); const T = t+.12; o.type = "sine"; o.frequency.setValueAtTime(500,T); o.frequency.exponentialRampToValueAtTime(1500,T+.05);
+    g.gain.setValueAtTime(.0001,t); g.gain.setValueAtTime(.0001,T); g.gain.linearRampToValueAtTime(.14,T+.008); g.gain.exponentialRampToValueAtTime(.001,T+.07); o.connect(g).connect(out); o.start(T); o.stop(T+.08); }
+  // Papier déchiré (Supprimer)
+  function sTear(ac, t, out){ const D = .38; let k=0, gr=1; const sh = (x)=>{ if(--k<=0){ k = 40+Math.random()*220; gr = Math.random()<.5 ? .15 : 1.2; } return gr; };
+    const bp = sfxF(ac,"bandpass",2200,.6); bp.frequency.setValueAtTime(1500,t); bp.frequency.linearRampToValueAtTime(3500,t+D);
+    sfxPl(ac, sfxNz(ac,D,sh), t, out, [bp], [[.02,.18],[D*.85,.16],[D,0]]); }
+  // Feuille froissée (Abandonner)
+  function sCrumple(ac, t, out){ for(let i=0;i<7;i++){ const T = t+i*.06+Math.random()*.04, d = .03+Math.random()*.05;
+    sfxPl(ac, sfxNz(ac,d,x=>Math.pow(1-x,2)), T, out, [sfxF(ac,"bandpass",1200+Math.random()*2500,.9)], [[.003,.12+Math.random()*.08],[d,0]]); } }
+  // Gomme (Annuler)
+  function sEraser(ac, t, out){ const D = .45, g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 11; lg.gain.value = .5;
+    lfo.connect(lg).connect(g.gain); g.gain.value = .5; g.connect(out); lfo.start(t); lfo.stop(t+D);
+    sfxPl(ac, sfxNz(ac,D), t, g, [sfxF(ac,"bandpass",700,1.4)], [[.04,.22],[D*.8,.2],[D,0]]); }
+  // Bourse de cuir (menu Profil) : frottement + petit cliquetis
+  function sPurse(ac, t, out){ sfxPl(ac, sfxNz(ac,.18), t, out, [sfxF(ac,"lowpass",900)], [[.04,.1],[.18,0]]); sfxCoin(ac, t+.1, out, 2400, .035); sfxCoin(ac, t+.16, out, 2900, .025); }
+  function sfx(fn, ...a){ const ac = sfxCtx(); if(!ac) return; try { fn(ac, ac.currentTime+.005, ac.destination, ...a); } catch(e){} }
   const CLIC_UTILE = "button, a[href], [role=button], [role=tab], [role=switch], [role=menuitem], [role=radio], .pill, .row, .ev, [data-sort], [data-nav], [data-clear], summary, select, input[type=checkbox], input[type=radio]";
   window.addEventListener("click", e=>{ const el = e.target.closest && e.target.closest(CLIC_UTILE); if(!el || el.disabled || el.getAttribute("aria-disabled")==="true") return;
     const t0 = performance.now(); const page = el.matches("[data-tab], [data-view], [data-nav]");
-    setTimeout(()=>{ if(soundOn && sfxAt < t0-5) (page ? pageTurn : pencil)(); }, 0); }, true);
+    setTimeout(()=>{ if(soundOn && sfxAt < t0-5) (page ? sfx(sPage) : pencil()); }, 0); }, true);
   function noiseBuf(ac, sec){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1; return b; }
   function hoof(at, vol=.16){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+at;
     [[0,900,vol],[.07,700,vol*.7]].forEach(([dt,f,v])=>{ const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
@@ -1955,9 +1998,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   let sig0 = "";
   function formSig(){ readFields(); return JSON.stringify([$("#e_t").value.trim(), getPill("p_rw"), getPill("p_dif"), getPill("p_st"), getPill("p_cat"), $("#e_d").value, $("#e_n").value, draft]); }
   function askClose(){
-    if(!editing) return closeSheet();
+    if(!editing){ sfx(sClose); return closeSheet(); }
     if(!$("#leave").hidden){ $("#leave").hidden = true; return; }
-    if(formSig() === sig0) return closeSheet();
+    if(formSig() === sig0){ sfx(sClose); return closeSheet(); }
     closePops(); $("#leave").hidden = false; $("#leave_no").focus();
   }
   function closeSheet(){
@@ -1990,8 +2033,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const r0 = rankIdx(purseTotal());
     const sh = $("#editForm"), doFold = isNew && !accomplished && view==="list" && motion();
     if(doFold){ const r = sh.getBoundingClientRect(); pinF = {id:out.id, from:r, title:t}; sh.style.visibility = "hidden"; setTimeout(()=>{ sh.style.visibility = ""; }, 320); }
+    if(st==="annule" && (isNew || stOf(it)!=="annule")) sfx(sCrumple); else if(!accomplished && (isNew || stOf(it)===st)) sfx(sInk);
     closeSheet();
-    if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out)), 380); }
+    if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out), metalOf(out.recompense)), 380); }
     else if(st==="encours" && (isNew || stOf(it)!=="encours")){ if(doFold) setTimeout(()=>gallop(null), 1900); else gallop(null); } // après l'épinglage (repli + marteau), l'âne part
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" && !doFold ? out.id : null; }
     if(accomplished) quoteAfter(1300);
@@ -2002,7 +2046,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   });
   $("#e_del").addEventListener("click", e=>{
     const d = e.currentTarget; if(!editing || editing.isNew) return;
-    if(d.dataset.confirm){ const it = editing.it; remove(it.id); closeSheet(); toast(`« ${it.titre} » supprimée`, it); }
+    if(d.dataset.confirm){ const it = editing.it; sfx(sTear); remove(it.id); closeSheet(); toast(`« ${it.titre} » supprimée`, it); }
     else { d.dataset.confirm = "1"; d.textContent = "Confirmer la suppression"; }
   });
   $("#e_ab").addEventListener("click", ()=>{ if(!editing || editing.isNew) return; setPill("p_st","annule"); $("#editForm").requestSubmit(); });
@@ -2010,7 +2054,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_x").addEventListener("click", askClose);
   $("#m").addEventListener("click", e=>{ if(e.target.id==="m") askClose(); });
   $("#leave_no").addEventListener("click", ()=>{ $("#leave").hidden = true; });
-  $("#leave_ok").addEventListener("click", closeSheet);
+  $("#leave_ok").addEventListener("click", ()=>{ sfx(sClose); closeSheet(); });
   // Téléphone : glisser la fiche vers le bas pour la refermer
   (()=>{
     const sheet = $("#editForm"), body = $("#shBody"), m = $("#m"), phone = matchMedia("(max-width:600px)");
@@ -2069,7 +2113,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     savePrefs(); render(); });
   $("#fchips").addEventListener("click", e=>{ const b = e.target.closest("[data-unf]"); if(!b) return; const k = b.dataset.unf;
     if(k==="late") lateOnly = false; else if(k==="cat"){ fcat = ""; renderCats(); } else { q = ""; $("#q").value = ""; } render(); });
-  $("#rank").addEventListener("click", e=>{ e.stopPropagation(); const pop = $("#pop_prof"), open = pop.hidden; closePops(); if(!open) return; pop.hidden = false; $("#rank").setAttribute("aria-expanded","true"); });
+  $("#rank").addEventListener("click", e=>{ e.stopPropagation(); const pop = $("#pop_prof"), open = pop.hidden; closePops(); if(!open) return; sfx(sPurse); pop.hidden = false; $("#rank").setAttribute("aria-expanded","true"); });
   $("#pop_prof").addEventListener("click", e=>{ if(e.target.closest("#btnQuotes")) closePops(); });
   document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#pop_prof").hidden) closePops(true); });
   { const fab = $("#fab"), add = $("#addForm"), bar = document.querySelector(".bar");
