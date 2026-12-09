@@ -1732,6 +1732,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(to==="termine" && !(motion() && wrap)) sfx(sCoins, metalOf(out.recompense));
     if(to==="termine") quoteAfter(350);
     save(out);
+    if(to==="backlog") reopenShow(out.id);
     toast(to==="termine" ? `« ${it.titre} » accomplie · +${plural(g)}${rankMsg(r0)}` : moveMsg(it,to), it);
     tutoEv("moved", {id, to});
   }
@@ -2120,6 +2121,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         g.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"}).onfinish = () => g.remove();
         setTimeout(()=>{ if(pinF===f) pinF = null; }, 1300); };
   }
+  // Après « Rouvrir » : on passe sur l'onglet À l'affiche et on ouvre la fiche de la chronique rouverte
+  function reopenShow(id){
+    if(tuto) return;
+    tab = "backlog"; savePrefs(); render();
+    setTimeout(()=>{ const it = items.find(x=>x.id===id); if(!it || editing || stOf(it)!=="backlog") return;
+      const row = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"]`);
+      if(row) row.scrollIntoView({block:"nearest", behavior: motion() ? "smooth" : "auto"});
+      openSheet(it, false, row); }, motion() ? 450 : 0);
+  }
   // Bouton d'étape suivante (Partir, Accomplir, Rouvrir) dans le pied de fiche
   function syncNext(){ const b = $("#e_next"); if(!editing || editing.isNew){ b.hidden = true; return; } const n = NEXT[getPill("p_st")||"backlog"]; b.hidden = false; b.textContent = n.l; b.className = "ghost next "+n.c; b.dataset.to = n.to; }
   $("#e_next").addEventListener("click", e=>{ if(!editing) return; setPill("p_st", e.currentTarget.dataset.to); $("#editForm").requestSubmit(); });
@@ -2180,6 +2190,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(doFold) foldIntoRow();
     if(accomplished) toast(`« ${out.titre} » accomplie · +${plural(gainOf(out))}${rankMsg(r0)}`, isNew ? null : it);
     else if(!isNew && stOf(it)!==st) toast(moveMsg(out, st), it);
+    if(!isNew && st==="backlog" && CLOSED.includes(stOf(it))) reopenShow(out.id);
     tutoEv("saved", {id:out.id, isNew, st});
   });
   $("#e_del").addEventListener("click", e=>{
