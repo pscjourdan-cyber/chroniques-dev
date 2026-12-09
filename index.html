@@ -1632,10 +1632,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
     at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); });
     at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
-    at(.64, ()=>{ h.classList.add("trip"); say(ANE_DIT[Math.floor(Math.random()*ANE_DIT.length)], 1500); for(let i=0;i<4;i++) dust(); });
+    at(.58, ()=>say(ANE_DIT[Math.floor(Math.random()*ANE_DIT.length)], 1600));
+    at(.64, ()=>{ h.classList.add("trip"); for(let i=0;i<4;i++) dust(); });
     at(.75, ()=>{ h.classList.remove("trip"); h.style.setProperty("--lt",".55s"); sweat(2); });
   }
-  // répliques de l'âne, une tirée au hasard quand il trébuche
+  // répliques de l'âne, une tirée au hasard juste avant qu'il trébuche
   const ANE_DIT = ["C'est encore loin ?", "J'suis pas payé pour ça…", "Encore une quête…", "Mes sabots, mes pauvres sabots…", "On fait une pause ?", "Qui c'est qui porte, hein ?", "J'avais dit : pas de bagages !", "Je suis un âne, pas un destrier !", "Elle est quand, ma retraite ?", "Ça sent l'auberge par là…", "Un jour, je mordrai.", "Héros de mes deux…", "Et la carotte promise ?"];
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
