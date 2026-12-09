@@ -690,6 +690,26 @@ header{position:relative;z-index:7}
 .wbox p{margin:0}
 .btn.danger{background:linear-gradient(#b3261e,#7a130d)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- Tuto de première connexion ---------- */
+.tuto{position:fixed;inset:0;z-index:35;pointer-events:none}
+.tuto[hidden]{display:none}
+.tu-dim{position:absolute;inset:0;background:rgba(8,4,2,.78);pointer-events:auto}
+.tuto.free .tu-dim{pointer-events:none}
+.tu-ring{position:absolute;border:2px solid var(--gold);border-radius:10px;pointer-events:none;box-shadow:0 0 0 3px rgba(224,172,51,.3),0 0 18px rgba(255,211,90,.55);animation:tuPulse 1.6s ease-in-out infinite}
+.tuto.lock .tu-ring{pointer-events:auto}
+.tu-ring[hidden]{display:none}
+@keyframes tuPulse{50%{box-shadow:0 0 0 6px rgba(224,172,51,.15),0 0 26px rgba(255,211,90,.8)}}
+html.still .tu-ring{animation:none}
+.tu-bub{position:absolute;pointer-events:auto;width:min(340px,calc(100vw - 24px));background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border:1px solid #b9a274;border-radius:12px;padding:12px 14px 10px;box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 3px rgba(201,160,74,.35)}
+.tu-n{margin:0 0 2px;font:600 12px var(--fd);letter-spacing:.06em;color:var(--soft);text-transform:uppercase}
+.tu-bub h3{margin:0 0 4px;font:700 18px var(--fd);color:var(--wax)}
+.tu-t{margin:0;font-size:16px;line-height:1.35}
+.tu-f{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tu-f .sp{flex:1}
+.tu-skip{background:none;border:none;color:var(--soft);font:600 14px var(--fb);text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:38px}
+.tu-f .btn,.tu-f .ghost{min-height:40px;padding:6px 14px}
+.tu-f [hidden]{display:none}
+.tu-wait{font-style:italic;color:var(--soft);font-size:14px}
 </style>
 </head>
 <body>
@@ -715,7 +735,7 @@ header{position:relative;z-index:7}
     <div class="pop profpop" id="pop_prof" hidden>
       <span class="fl">Rangs</span>
       <ol class="ladder" id="ladder"></ol>
-      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button></div>
+      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
       <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
@@ -761,6 +781,7 @@ header{position:relative;z-index:7}
 </div>
 
 <button type="button" class="fab" id="fab" hidden aria-label="Ajouter une chronique" title="Ajouter une chronique">+</button>
+<div class="tuto" id="tuto" hidden><div class="tu-dim"></div><div class="tu-ring" hidden></div><div class="tu-bub" role="dialog" aria-labelledby="tu_h" aria-live="polite"><p class="tu-n" id="tu_n"></p><h3 id="tu_h"></h3><p class="tu-t" id="tu_t"></p><div class="tu-f"><button type="button" class="tu-skip" id="tu_skip">Quitter le tuto</button><span class="sp"></span><span class="tu-wait" id="tu_wait" hidden></span><button type="button" class="ghost" id="tu_alt" hidden></button><button type="button" class="btn" id="tu_next">Suivant</button></div></div></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="toastUndo">Annuler</button></div>
 
 <div class="modal" id="m" hidden>
@@ -1036,7 +1057,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#who").textContent = "Mode essai : tes chroniques restent sur cet appareil.";
     const o = $("#btnOut"); o.hidden = false; o.textContent = "Quitter l'essai";
     o.addEventListener("click", ()=>{ try { localStorage.removeItem("pq-essai-on"); } catch(e){} location.href = location.pathname; });
-    render();
+    render(); tutoMaybe();
   }
   async function init(){
     $("#btnEssai").addEventListener("click", ()=>{ location.href = location.pathname + "?essai"; });
@@ -1064,7 +1085,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
         if(changed) render();
-        if(!migrated){ migrated = true; migrateLocal(); }
+        if(!migrated){ migrated = true; migrateLocal(); tutoMaybe(); }
       }, err => banner("Lecture impossible : "+(err&&err.message||err)));
     });
   }
@@ -1672,6 +1693,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(to==="termine") quoteAfter(350);
     save(out);
     toast(to==="termine" ? `« ${it.titre} » accomplie · +${plural(g)}${rankMsg(r0)}` : moveMsg(it,to), it);
+    tutoEv("moved", {id, to});
   }
 
   // ---------- Icônes animées des boutons Partir / Accomplir / Rouvrir ----------
@@ -1859,6 +1881,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ m.classList.add("open");
       if(gust) windPage(fromEl.getBoundingClientRect(), sh.getBoundingClientRect()).then(()=>{ sh.style.visibility = ""; sh.animate([{opacity:0},{opacity:1}], {duration:240, easing:"ease-out"}); requestAnimationFrame(()=>{ sh.style.transition = ""; }); if(!it.titre && editing) $("#e_t").focus(); }); }));
     if(!it.titre && !gust) setTimeout(()=>$("#e_t").focus(), 80);
+    tutoEv("open");
   }
   // Une page s'envole du bouton et se pose en fiche
   function windPage(from, to){
@@ -2077,9 +2100,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(formSig() === sig0){ sfx(sClose); return closeSheet(); }
     closePops(); $("#leave").hidden = false; $("#leave_no").focus();
   }
-  function closeSheet(){
+  function closeSheet(saved){
     $("#leave").hidden = true;
-    const m = $("#m"); m.classList.remove("open"); editing = null; document.body.classList.remove("lock");
+    const m = $("#m"); m.classList.remove("open"); editing = null; document.body.classList.remove("lock"); if(!saved) tutoEv("close");
     if(motion()) setTimeout(()=>{ if(!m.classList.contains("open")) m.hidden = true; }, 260); else m.hidden = true;
   }
   const openById = id => { const it = items.find(x=>x.id===id); if(it) openSheet(it, false); };
@@ -2108,7 +2131,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const sh = $("#editForm"), doFold = isNew && !accomplished && view==="list" && motion();
     if(doFold){ const r = sh.getBoundingClientRect(); pinF = {id:out.id, from:r, title:t}; sh.style.visibility = "hidden"; setTimeout(()=>{ sh.style.visibility = ""; }, 320); }
     if(st==="annule" && (isNew || stOf(it)!=="annule")) sfx(sCrumple); else if(!accomplished && (isNew || stOf(it)===st)) sfx(sInk);
-    closeSheet();
+    closeSheet(true);
     if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out), metalOf(out.recompense)), 380); }
     else if(st==="encours" && (isNew || stOf(it)!=="encours")){ if(doFold) setTimeout(()=>gallop(null), 1900); else gallop(null); } // après l'épinglage (repli + marteau), l'âne part
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" && !doFold ? out.id : null; }
@@ -2117,6 +2140,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(doFold) foldIntoRow();
     if(accomplished) toast(`« ${out.titre} » accomplie · +${plural(gainOf(out))}${rankMsg(r0)}`, isNew ? null : it);
     else if(!isNew && stOf(it)!==st) toast(moveMsg(out, st), it);
+    tutoEv("saved", {id:out.id, isNew, st});
   });
   $("#e_del").addEventListener("click", e=>{
     const d = e.currentTarget; if(!editing || editing.isNew) return;
@@ -2221,7 +2245,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     e.preventDefault();
     openSheet({id:uid(), titre:$("#newTitle").value.trim(), statut: tab==="encours" ? "encours" : "backlog", cat: fcat || DEF_CAT, recompense:"cuivre", difficulte:"facile", cree:today()}, true, e.submitter || $("#addForm .btn"));
   });
-  $("#tabs").addEventListener("click", e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab = b.dataset.tab; savePrefs(); render(); b.scrollIntoView({block:"nearest", inline:"nearest"}); });
+  $("#tabs").addEventListener("click", e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab = b.dataset.tab; savePrefs(); render(); b.scrollIntoView({block:"nearest", inline:"nearest"}); tutoEv("tab", {tab}); });
   document.querySelector(".views").addEventListener("click", e=>{ const b=e.target.closest("[data-view]"); if(!b) return; view = b.dataset.view; savePrefs(); render(); });
   $("#sortSel").addEventListener("change", e=>{ const [k,d] = e.target.value.split(":"); sort = {k, d:+d}; savePrefs(); render(); });
   $("#searchBtn").addEventListener("click", ()=>{ const f=$("#filters"), open=f.hidden; f.hidden = !open; $("#searchBtn").setAttribute("aria-expanded", open); if(open) $("#q").focus(); });
@@ -2277,6 +2301,141 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   $("#list").addEventListener("pointerup", endSwipe);
   $("#list").addEventListener("pointercancel", endSwipe);
+
+  // ---------- Tuto de première connexion (relançable depuis le profil) ----------
+  const TUTO_K = DEMO ? "pq-essai-tuto" : "pq-tuto";
+  let tuto = null, tutoAsked = false;
+  function tutoEv(t, d){ if(tuto) tuto.ev.forEach(f=>f(Object.assign({t}, d||{}))); }
+  function tutoSeen(){ try { return localStorage.getItem(TUTO_K)==="1"; } catch(e){ return true; } }
+  // Lancement automatique : premier passage sur un carnet vide (ou premier essai), ou lien ?tuto
+  function tutoMaybe(){
+    if(tutoAsked) return; tutoAsked = true;
+    const force = /[?&]tuto(=|&|$)/.test(location.search);
+    if(!force && (tutoSeen() || (!DEMO && items.length))) return;
+    const go = () => { if(needLogin || tuto) return; if(!$("#m").hidden || !$("#wm").hidden || !$("#qm").hidden){ return setTimeout(go, 1500); } tutoStart(); };
+    setTimeout(go, document.getElementById("splash") ? 2600 : 400);
+  }
+  $("#btnTuto").addEventListener("click", ()=>{ closePops(); tutoStart(); });
+
+  function tutoStart(){
+    if(tuto) return;
+    closePops(); if(!$("#m").hidden) closeSheet();
+    tuto = {stop:false, ev:new Set(), get:null, raf:0};
+    const T = tuto, box = $("#tuto"); box.hidden = false;
+    const loop = () => { if(T.stop) return; tutoPlace(); T.raf = requestAnimationFrame(loop); }; loop();
+    tutoRun(T).catch(()=>{}).finally(()=>tutoEnd(T));
+  }
+  function tutoEnd(T){
+    if(T.stop && tuto!==T) return;
+    T.stop = true; cancelAnimationFrame(T.raf); T.ev.clear();
+    try { localStorage.setItem(TUTO_K, "1"); } catch(e){}
+    $("#tuto").hidden = true; tuto = null;
+  }
+  // Place le voile (avec un trou autour de l'élément montré), l'anneau et la bulle
+  function tutoPlace(){
+    const T = tuto; if(!T) return;
+    const W = innerWidth, H = innerHeight, dim = $("#tuto .tu-dim"), ring = $("#tuto .tu-ring"), bub = $("#tuto .tu-bub");
+    let el = T.get ? T.get() : null, r = el && el.getBoundingClientRect();
+    if(r && (!r.width || !r.height)) r = null;
+    const bw = bub.offsetWidth, bh = bub.offsetHeight, m = 12;
+    if(!r){
+      dim.style.clipPath = ""; ring.hidden = true;
+      bub.style.left = Math.max(m, (W-bw)/2)+"px"; bub.style.top = Math.max(m, (H-bh)/2)+"px"; return;
+    }
+    const p = 6, x = Math.max(2, r.left-p), y = Math.max(2, r.top-p), w = Math.min(W-2, r.right+p)-x, h = Math.min(H-2, r.bottom+p)-y;
+    dim.style.clipPath = `path(evenodd, "M0 0H${W}V${H}H0Z M${x} ${y}h${w}v${h}h${-w}Z")`;
+    ring.hidden = false; Object.assign(ring.style, {left:x+"px", top:y+"px", width:w+"px", height:h+"px"});
+    let top;
+    if(y+h+m+bh <= H-m) top = y+h+m;                 // en dessous
+    else if(y-m-bh >= m) top = y-m-bh;               // au-dessus
+    else top = (y+h/2 < H/2) ? H-bh-m : m;           // l'élément est grand : bulle à l'opposé
+    const left = Math.min(W-bw-m, Math.max(m, r.left + r.width/2 - bw/2));
+    bub.style.left = left+"px"; bub.style.top = Math.max(m, top)+"px";
+  }
+  // Une étape : texte + élément montré ; se termine sur « Suivant », sur un geste attendu, ou sur « Quitter »
+  function tutoStep(T, o){
+    if(T.stop) return Promise.reject("stop");
+    return new Promise((res, rej)=>{
+      const sel = o.el;
+      T.get = !sel ? null : typeof sel==="function" ? sel : () => document.querySelector(sel);
+      const box = $("#tuto"); box.classList.toggle("lock", !o.wait); box.classList.toggle("free", !!o.free); box.style.visibility = "";
+      $("#tu_n").textContent = o.n||""; $("#tu_h").textContent = o.title||""; $("#tu_t").textContent = o.text||"";
+      const nx = $("#tu_next"), alt = $("#tu_alt"), wt = $("#tu_wait");
+      nx.hidden = !o.next; nx.textContent = o.next||""; alt.hidden = !o.alt; alt.textContent = o.alt||"";
+      wt.hidden = !o.hint; wt.textContent = o.hint||"";
+      const el = T.get && T.get();
+      if(el && o.scroll!==false){ const r = el.getBoundingClientRect(); if(r.top < 60 || r.bottom > innerHeight-160) el.scrollIntoView({block:"center", behavior: motion() ? "smooth" : "auto"}); }
+      const done = v => { nx.onclick = alt.onclick = $("#tu_skip").onclick = null; if(fn) T.ev.delete(fn); res(v); };
+      nx.onclick = () => { if(o.check && !o.check()) return; sfx(sPage); done("next"); };
+      alt.onclick = () => done("alt");
+      $("#tu_skip").onclick = () => { if(fn) T.ev.delete(fn); T.stop = true; rej("stop"); };
+      const fn = o.wait ? e => { if(o.wait(e)) done(e); } : null;
+      if(fn) T.ev.add(fn);
+      if(!o.wait) setTimeout(()=>{ if(!nx.hidden) nx.focus({preventScroll:true}); }, 50);
+    });
+  }
+  const tutoHide = on => { $("#tuto").style.visibility = on ? "hidden" : ""; };
+  const tutoPause = async (T, ms) => { tutoHide(true); T.get = null; await wait(ms); if(T.stop) throw "stop"; tutoHide(false); };
+  const tutoEvent = (T, pred) => new Promise(res=>{ const f = e => { if(pred(e)){ T.ev.delete(f); res(e); } }; T.ev.add(f); });
+  async function tutoRun(T){
+    const phone = matchMedia("(max-width:600px)").matches;
+    view = "list"; tab = "backlog"; q = ""; fcat = ""; lateOnly = false; $("#q").value = ""; $("#filters").hidden = true; renderCats(); savePrefs(); render();
+    window.scrollTo({top:0});
+    const P = "Présentation", C = "Première chronique";
+    await tutoStep(T, {n:P+" · 1/7", title:"Bienvenue, aventurier !", text:"Chroniques est ton tableau de quêtes : tâches, achats, démarches, livres, films… Un petit tour de l'interface, puis tu mènes ta première chronique de bout en bout.", next:"C'est parti"});
+    await tutoStep(T, {n:P+" · 2/7", el:"#addForm", title:"Ajouter une chronique", text: phone ? "Écris un titre ici puis touche « + » pour créer une chronique. Plus bas dans la liste, le bouton rond « + » fait pareil." : "Écris un titre ici puis « Ajouter une chronique » pour créer une chronique.", next:"Suivant"});
+    await tutoStep(T, {n:P+" · 3/7", el:"#tabs", title:"Le parcours d'une chronique", text:"À l'affiche : ce qui t'attend. En route : ce que tu as commencé. Accomplies : tes exploits. Abandonnées : ce que tu as laissé tomber.", next:"Suivant"});
+    await tutoStep(T, {n:P+" · 4/7", el:".tools", title:"Chercher, trier, regarder", text:"La loupe cherche et filtre par catégorie, ↕ trie, et tu choisis la vue : liste, semaine ou mois.", next:"Suivant"});
+    await tutoStep(T, {n:P+" · 5/7", el:"#purse", title:"Ta bourse", text:"Chaque chronique accomplie y verse des pièces, selon sa récompense (cuivre, argent, or, platine) et sa difficulté. Le détail est dans le barème des pièces, depuis ton profil.", next:"Suivant"});
+    await tutoStep(T, {n:P+" · 6/7", el:"#rank", title:"Ton rang", text:"Plus ta bourse grossit, plus tu montes : Apprenti, Écuyer, Chevalier, Champion, Héros, Légende. Touche ton rang pour ouvrir ton profil : citations, barème des pièces, animations… et ce tuto.", next:"Suivant"});
+    await tutoStep(T, {n:P+" · 7/7", el:"#sndBtn", title:"Les sons", text:"Ils sont coupés au départ. Touche ici pour entendre la plume, le parchemin et les pièces.", next:"À toi de jouer"});
+
+    // ---- Première chronique de bout en bout ----
+    let id = null;
+    while(!id){
+      window.scrollTo({top:0, behavior: motion() ? "smooth" : "auto"});
+      await tutoStep(T, {n:C+" · 1/6", el:"#addForm", scroll:false, title:"Ta première chronique", text:`Écris un titre, par exemple « Arroser les plantes », puis touche ${phone ? "« + »" : "« Ajouter une chronique »"}.`, hint:"J'attends ton titre…", wait:e=>e.t==="open"});
+      await tutoPause(T, motion() ? 950 : 120);
+      const shut = e => e.t==="close" || e.t==="saved";
+      const fiche = [
+        {el:"#e_t", title:"La fiche de chronique", text:"Voici sa fiche. Le titre se modifie ici.", check:()=>{ if($("#e_t").value.trim()) return true; $("#e_t").focus(); $("#e_t").placeholder = "Donne un titre à ta chronique"; return false; }},
+        {el:"#w_rw", title:"La récompense", text:"Choisis ce que vaut la chronique : cuivre, argent, or ou platine. Plus c'est précieux, plus ta bourse se remplit."},
+        {el:"#w_dif", title:"La difficulté", text:"Facile, Moyen, Difficile ou Inhumain : les crânes multiplient la récompense. Le gain s'affiche juste en dessous."},
+        {el:()=>document.querySelector("#p_date").parentElement, title:"La date prévue", text:"Aujourd'hui, demain, ce week-end… ou une date précise. Les chroniques en retard sont signalées en haut."},
+        {el:()=>document.querySelector("#p_cat").parentElement, title:"La catégorie", text:"Maison, Achats, Démarches, Lire, Regarder… Chaque catégorie ajoute ses propres champs (budget, auteur, plateforme…)."}
+      ];
+      let closed = false;
+      for(let k=0; k<fiche.length && !closed; k++){
+        const r = await tutoStep(T, Object.assign({n:C+" · 2/6", next:"Suivant", free:true, wait:shut}, fiche[k]));
+        if(r!=="next"){ closed = true; if(r.t==="saved") id = r.id; }
+      }
+      if(closed) continue;
+      const r = await tutoStep(T, {n:C+" · 3/6", el:"#e_ok", free:true, title:"Épingle-la au tableau", text:`Touche « ${$("#e_ok").textContent} » : ta chronique rejoint À l'affiche.`, hint:"J'attends ton geste…", wait:e=>e.t==="saved"||e.t==="close"});
+      if(r.t==="saved") id = r.id;
+    }
+    const itOf = () => items.find(x=>x.id===id);
+    const rowAct = () => document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"] .act`);
+    await tutoPause(T, motion() ? 2900 : 250);
+    const gone = e => e.t==="moved" && e.id===id;
+    let it = itOf();
+    if(it && stOf(it)==="backlog"){
+      if(tab!=="backlog"){ tab = "backlog"; render(); }
+      await tutoStep(T, {n:C+" · 4/6", el:rowAct, title:"Partir à l'aventure", text:"Ta chronique est À l'affiche. Quand tu t'y mets, touche l'âne « Partir » : elle passe En route.", hint:"Touche « Partir »…", wait:gone});
+      await tutoPause(T, motion() ? 1800 : 250);
+    }
+    it = itOf();
+    if(it && stOf(it)==="encours"){
+      if(tab!=="encours") await tutoStep(T, {n:C+" · 5/6", el:'[data-tab="encours"]', title:"Elle est en route", text:"Ouvre l'onglet En route pour la retrouver.", hint:"Touche l'onglet…", wait:e=>e.t==="tab" && e.tab==="encours"});
+      await tutoStep(T, {n:C+" · 5/6", el:rowAct, title:"Mission accomplie ?", text:"Une fois la chronique faite, touche le tampon « Accomplir » pour encaisser ta récompense.", hint:"Touche « Accomplir »…", wait:gone});
+      // laisser passer le tampon, les pièces, la citation et un éventuel nouveau rang
+      tutoHide(true); T.get = null; await wait(900);
+      for(let calm=0; calm<4;){ if(T.stop) throw "stop"; await wait(400); calm = (quoteDue || ovOn || document.querySelector(".qup,.rankup")) ? 0 : calm+1; }
+      tutoHide(false);
+    }
+    it = itOf();
+    await tutoStep(T, {n:C+" · 6/6", el:"#purse", title:"Bravo !", text:`${it && stOf(it)==="termine" ? `Les pièces de « ${it.titre} » sont tombées dans ta bourse, et la chronique rejoint les Accomplies.` : "Tu as fait le tour du parcours d'une chronique."} Tu peux revoir ce tuto à tout moment : touche ton rang, puis « Revoir le tuto ».`, next:"Garder ma chronique", alt: it ? "La supprimer" : ""})
+      .then(v => { if(v==="alt" && itOf()){ const x = itOf(); sfx(sTear); remove(x.id); toast(`« ${x.titre} » supprimée`, x); } });
+  }
 
   renderCats();
   render();
