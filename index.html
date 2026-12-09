@@ -2357,7 +2357,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       flOsc(ac, t, out, "triangle", 131, 0, 1.5, .1, .02); }
   };
   THEMES.fl.sfx = FLS;
-  function snd(moment, ...a){ const f = THEMES[themeId].sfx[moment] || SFX_MED[moment]; if(f) sfx(f, ...a); }
+  // volume propre à certains moments (onglets / vues : page tournée trop forte, demande de Pascal)
+  const SFX_VOL = {page:.35};
+  function snd(moment, ...a){ const f = THEMES[themeId].sfx[moment] || SFX_MED[moment]; if(!f) return; const v = SFX_VOL[moment];
+    if(v==null) return sfx(f, ...a);
+    const ac = sfxCtx(); if(!ac) return; try { const g = ac.createGain(); g.gain.value = v; g.connect(ac.destination); f(ac, ac.currentTime+.005, g, ...a); } catch(e){} }
   function sfx(fn, ...a){ const ac = sfxCtx(); if(!ac) return; try { fn(ac, ac.currentTime+.005, ac.destination, ...a); } catch(e){} }
   const CLIC_UTILE = "button, a[href], [role=button], [role=tab], [role=switch], [role=menuitem], [role=radio], .pill, .row, .ev, [data-sort], [data-nav], [data-clear], summary, select, input[type=checkbox], input[type=radio]";
   window.addEventListener("click", e=>{ const el = e.target.closest && e.target.closest(CLIC_UTILE); if(!el || el.disabled || el.getAttribute("aria-disabled")==="true") return;
