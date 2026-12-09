@@ -596,7 +596,7 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 .qit small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
 .qnone{padding:12px;text-align:center;color:var(--soft);font-size:14px}
 .qedit{display:flex;flex-direction:column;gap:6px;border:1px solid var(--brass);border-radius:8px;padding:10px;background:rgba(255,255,255,.4)}
-.qedit[hidden]{display:none}
+.qedit[hidden],#qe_more[hidden]{display:none}
 .qedit .fl{font-size:13px;font-weight:700;color:var(--soft)}
 .qedit .row2{grid-template-columns:1fr 1fr 1fr}
 @media(max-width:520px){.qedit .row2{grid-template-columns:1fr 1fr}.qedit .row2>div:first-child{grid-column:1/-1}}
@@ -735,7 +735,7 @@ html.still .tu-ring{animation:none}
     <div class="pop profpop" id="pop_prof" hidden>
       <span class="fl">Rangs</span>
       <ol class="ladder" id="ladder"></ol>
-      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
+      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
       <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
@@ -837,14 +837,14 @@ html.still .tu-ring{animation:none}
   <div class="qlist" id="qm_list" role="list"></div>
   <form class="qedit" id="qm_edit" hidden autocomplete="off">
     <label class="fl" for="qe_t">Citation</label><textarea class="fi" id="qe_t" rows="3" required></textarea>
-    <div class="row2"><div><label class="fl" for="qe_a">Auteur ou film</label><input class="fi" id="qe_a" placeholder="vide = François Pérusse"></div><div><label class="fl" for="qe_o">Œuvre</label><input class="fi" id="qe_o"></div><div><label class="fl" for="qe_p">Personnage</label><input class="fi" id="qe_p"></div></div>
+    <div class="row2" id="qe_more"><div><label class="fl" for="qe_a">Auteur ou film</label><input class="fi" id="qe_a" placeholder="vide = François Pérusse"></div><div><label class="fl" for="qe_o">Œuvre</label><input class="fi" id="qe_o"></div><div><label class="fl" for="qe_p">Personnage</label><input class="fi" id="qe_p"></div></div>
     <div class="qfoot"><button type="button" class="del" id="qe_del">Supprimer</button><span class="sp"></span><button type="button" class="ghost" id="qe_x">Annuler</button><button type="submit" class="btn" id="qe_ok">Enregistrer</button></div>
   </form>
   <details class="qmore"><summary>Importer, exporter</summary>
-    <p class="qhelp">Importe un .xlsx (colonne « Citation », et si présentes « Auteur » ou « Film », « Œuvre », « Personnage ») ou un .txt (une citation par ligne). L'export .xlsx se réimporte tel quel. Tes citations restent dans tes données privées.</p>
+    <p class="qhelp" id="qm_help">Importe un .xlsx (colonne « Citation », et si présentes « Auteur » ou « Film », « Œuvre », « Personnage ») ou un .txt (une citation par ligne). L'export .xlsx se réimporte tel quel. Tes citations restent dans tes données privées.</p>
     <fieldset class="qmode" id="qm_mode"><legend>À l'import</legend>
-      <label><input type="radio" name="qm_mode" value="add" checked><span>Ajouter aux citations existantes</span></label>
-      <label><input type="radio" name="qm_mode" value="replace"><span>Remplacer les citations existantes</span></label>
+      <label><input type="radio" name="qm_mode" value="add" checked><span id="qm_ma">Ajouter aux citations existantes</span></label>
+      <label><input type="radio" name="qm_mode" value="replace"><span id="qm_mr">Remplacer les citations existantes</span></label>
     </fieldset>
     <input type="file" id="qm_file" accept=".xlsx,.txt" hidden>
     <div class="qfoot"><button type="button" class="ghost" id="qm_clear">Tout effacer</button><span class="sp"></span><button type="button" class="ghost" id="qm_exp">Exporter (.xlsx)</button><button type="button" class="btn" id="qm_imp">Importer un fichier</button></div>
@@ -1080,7 +1080,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         const wasReady = ready; synced = true; ready = true; banner("");
         const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? (qd.data().liste||[]) : []);
         const bd = snap.docs.find(d => d.id===BDOC); setBareme(bd ? bd.data() : null);
-        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC).map(d => Object.assign({id:d.id}, d.data())));
+        const rd = snap.docs.find(d => d.id===RDOC); setRepliques(rd ? rd.data().liste : null);
+        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC).map(d => Object.assign({id:d.id}, d.data())));
         try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch(e){}
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
@@ -1426,6 +1427,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const QDOC = "_citations", QCACHE = DEMO ? "pq-essai-citations" : "pq-citations";
   let quotes = []; try { quotes = JSON.parse(localStorage.getItem(QCACHE)||"[]"); if(!Array.isArray(quotes)) quotes = []; } catch(e){ quotes = []; }
   function setQuotes(l){ quotes = l; try { localStorage.setItem(QCACHE, JSON.stringify(l)); } catch(e){} const n = $("#btnQuotes"); if(n) n.textContent = `Citations (${l.length})`; }
+  // ---------- Répliques de l'âne (modifiables dans Profil, document _repliques ; sinon celles d'origine) ----------
+  const ANE0 = ["C'est encore loin ?", "J'suis pas payé pour ça…", "Encore une quête…", "Mes sabots, mes pauvres sabots…", "On fait une pause ?", "Qui c'est qui porte, hein ?", "J'avais dit : pas de bagages !", "Je suis un âne, pas un destrier !", "Elle est quand, ma retraite ?", "Ça sent l'auberge par là…", "Un jour, je mordrai.", "Héros de mes deux…", "Et la carotte promise ?"];
+  const RDOC = "_repliques", RCACHE = DEMO ? "pq-essai-repliques" : "pq-repliques";
+  let repliques = null; try { repliques = JSON.parse(localStorage.getItem(RCACHE)||"null"); } catch(e){}
+  function setRepliques(l){ repliques = Array.isArray(l) ? l : ANE0.slice(); try { localStorage.setItem(RCACHE, JSON.stringify(repliques)); } catch(e){} const n = $("#btnRepl"); if(n) n.textContent = `Répliques de l'âne (${repliques.length})`; }
+  async function saveRepliques(l){ setRepliques(l); if(col && !local){ try { await col.doc(RDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des répliques refusé : "+(e&&e.message||e)); } } }
   // ---------- Barème des pièces (Profil) ----------
   const BDOC = "_bareme", BCACHE = DEMO ? "pq-essai-bareme" : "pq-bareme";
   const okNum = (v, ch) => typeof v==="number" && ch.includes(v);
@@ -1494,7 +1501,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         [...r.getElementsByTagName("c")].forEach(c=>{
           const ref = c.getAttribute("r")||"", colL = ref.replace(/\d+/g,""), t = c.getAttribute("t");
           const vEl = c.getElementsByTagName("v")[0], txt = t==="s" ? (ss[+(vEl&&vEl.textContent)]||"") : t==="inlineStr" ? [...c.getElementsByTagName("t")].map(x=>x.textContent).join("") : (vEl?vEl.textContent:"");
-          if(r.getAttribute("r")==="1"){ if(txt.length<60){ if(colQ===null && /citation/i.test(txt)) colQ = colL; else if(colA===null && /auteur|film/i.test(txt)) colA = colL; else if(colO===null && /œuvre|oeuvre/i.test(txt)) colO = colL; else if(colP===null && /personnage/i.test(txt)) colP = colL; } return; }
+          if(r.getAttribute("r")==="1"){ if(txt.length<60){ if(colQ===null && /citation|r[ée]plique/i.test(txt)) colQ = colL; else if(colA===null && /auteur|film/i.test(txt)) colA = colL; else if(colO===null && /œuvre|oeuvre/i.test(txt)) colO = colL; else if(colP===null && /personnage/i.test(txt)) colP = colL; } return; }
           if(colL===colQ) q = cleanQ(txt); else if(colL===colA) a = String(txt||"").replace(/\s+/g," ").trim(); else if(colL===colO) o = known(txt); else if(colL===colP) pe = known(txt);
         });
         // Une citation avec son auteur (ou son film) s'enregistre {t, a} ; sans auteur, en simple texte comme avant
@@ -1503,33 +1510,48 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     });
     return res;
   }
+  // La même fenêtre gère les citations (qk "cit") et les répliques de l'âne (qk "ane")
+  let qk = "cit";
+  const ANE = () => qk==="ane", curL = () => ANE() ? repliques : quotes, saveCur = l => ANE() ? saveRepliques(l) : saveQuotes(l);
+  const W = (n) => ANE() ? (n>1 ? "répliques" : "réplique") : (n>1 ? "citations" : "citation");
   async function importQuotes(file, add){
     let l = [];
     if(/\.xlsx$/i.test(file.name)) l = await quotesFromXlsx(await file.arrayBuffer());
     else l = (await file.text()).split(/\r?\n/).map(cleanQ).filter(Boolean);
     const vu = new Set(); l = l.filter(x => { const t = qText(x); if(vu.has(t)) return false; vu.add(t); return true; });
-    if(!l.length) throw new Error("aucune citation trouvée (il faut une colonne dont l'en-tête contient « Citation », ou un .txt avec une citation par ligne)");
-    if(!add){ await saveQuotes(l); return {n:l.length, maj:0}; }
+    if(ANE()) l = l.map(qText);
+    if(!l.length) throw new Error(ANE() ? "aucune réplique trouvée (il faut une colonne dont l'en-tête contient « Réplique », ou un .txt avec une réplique par ligne)" : "aucune citation trouvée (il faut une colonne dont l'en-tête contient « Citation », ou un .txt avec une citation par ligne)");
+    if(!add){ await saveCur(l); return {n:l.length, maj:0}; }
+    const quotes = curL();
     // Ajout : on garde la liste actuelle, on ajoute les nouveaux textes et on complète l'auteur ou la source des citations déjà là
     const par = new Map(l.map(x => [qText(x), x])); let maj = 0;
     const liste = quotes.map(x => { const y = par.get(qText(x)); if(!y || typeof y!=="object") return x;
       const m = Object.assign(typeof x==="object" ? {...x} : {t:x}, y); if(JSON.stringify(m)!==JSON.stringify(x)){ maj++; return m; } return x; });
     const deja = new Set(quotes.map(qText)), neuves = l.filter(x => !deja.has(qText(x)));
-    if(neuves.length || maj) await saveQuotes(liste.concat(neuves)); return {n:neuves.length, maj};
+    if(neuves.length || maj) await saveCur(liste.concat(neuves)); return {n:neuves.length, maj};
   }
   let lastQ = "", quoteTimer = null;
-  setQuotes(quotes);
-  const qmCount = () => { $("#qm_n").textContent = quotes.length ? `${quotes.length} citations en réserve. Une s'affiche au hasard à chaque chronique accomplie.` : "Aucune citation pour l'instant."; };
-  $("#btnQuotes").addEventListener("click", ()=>{ qmCount(); $("#qm_msg").textContent = ""; $("#qm_q").value = ""; qeClose(); qmList(); $("#qm").hidden = false; $("#qm_q").focus({preventScroll:true}); });
+  setQuotes(quotes); setRepliques(repliques);
+  const qmCount = () => { const n = curL().length; $("#qm_n").textContent = ANE() ? (n ? `${n} ${W(n)}. L'âne en dit une au hasard quand il part en route.` : "Aucune réplique : l'âne part en silence.") : n ? `${n} citations en réserve. Une s'affiche au hasard à chaque chronique accomplie.` : "Aucune citation pour l'instant."; };
+  function qmOpen(k){ qk = k; const a = ANE();
+    $("#qm_t").textContent = a ? "Répliques de l'âne" : "Citations";
+    $("#qm_q").placeholder = a ? "Chercher une réplique…" : "Chercher une citation, un auteur…"; $("#qm_q").setAttribute("aria-label", a ? "Chercher une réplique" : "Chercher une citation");
+    $("label[for=qe_t]").textContent = a ? "Réplique" : "Citation"; $("#qe_more").hidden = a;
+    $("#qm_help").textContent = a ? "Importe un .xlsx (colonne « Réplique ») ou un .txt (une réplique par ligne). L'export .xlsx se réimporte tel quel. Tes répliques restent dans tes données privées." : "Importe un .xlsx (colonne « Citation », et si présentes « Auteur » ou « Film », « Œuvre », « Personnage ») ou un .txt (une citation par ligne). L'export .xlsx se réimporte tel quel. Tes citations restent dans tes données privées.";
+    $("#qm_ma").textContent = `Ajouter aux ${W(2)} existantes`; $("#qm_mr").textContent = `Remplacer les ${W(2)} existantes`;
+    const c = $("#qm_clear"); delete c.dataset.c; c.textContent = a ? "Remettre celles d'origine" : "Tout effacer";
+    qmCount(); $("#qm_msg").textContent = ""; $("#qm_q").value = ""; qeClose(); qmList(); $("#qm").hidden = false; $("#qm_q").focus({preventScroll:true}); }
+  $("#btnQuotes").addEventListener("click", ()=>qmOpen("cit"));
+  $("#btnRepl").addEventListener("click", ()=>qmOpen("ane"));
   // Liste des citations : chercher, corriger, ajouter, supprimer
   let qeIdx = -1;
   function qmList(){
-    const f = fold($("#qm_q").value.trim()), el = $("#qm_list");
-    const rows = quotes.map((x,i)=>[x,i]).filter(([x]) => !f || fold([qText(x), qAuthor(x), qSrc(x)].join(" ")).includes(f));
-    el.innerHTML = !quotes.length ? "" : rows.length ? rows.map(([x,i]) => `<button type="button" class="qit" role="listitem" data-i="${i}"><q>${esc(qText(x))}</q><small>${esc(qAuthor(x))}${qSrc(x) ? " · "+esc(qSrc(x)) : ""}</small></button>`).join("") : `<div class="qnone">Aucune citation ne correspond.</div>`;
+    const f = fold($("#qm_q").value.trim()), el = $("#qm_list"), quotes = curL(), a = ANE();
+    const rows = quotes.map((x,i)=>[x,i]).filter(([x]) => !f || fold(a ? qText(x) : [qText(x), qAuthor(x), qSrc(x)].join(" ")).includes(f));
+    el.innerHTML = !quotes.length ? "" : rows.length ? rows.map(([x,i]) => `<button type="button" class="qit" role="listitem" data-i="${i}"><q>${esc(qText(x))}</q>${a ? "" : `<small>${esc(qAuthor(x))}${qSrc(x) ? " · "+esc(qSrc(x)) : ""}</small>`}</button>`).join("") : `<div class="qnone">Aucune ${W(1)} ne correspond.</div>`;
   }
   function qeOpen(i){
-    qeIdx = i; const x = i>=0 ? quotes[i] : null, o = x && typeof x==="object" ? x : {};
+    qeIdx = i; const x = i>=0 ? curL()[i] : null, o = x && typeof x==="object" ? x : {};
     $("#qe_t").value = x ? qText(x) : ""; $("#qe_a").value = o.a||""; $("#qe_o").value = o.o||""; $("#qe_p").value = o.p||"";
     $("#qe_del").hidden = i<0; delete $("#qe_del").dataset.c; $("#qe_del").textContent = "Supprimer";
     $("#qm_edit").hidden = false; $("#qm_list").hidden = true; $("#qe_t").focus();
@@ -1542,13 +1564,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#qm_edit").addEventListener("submit", async e=>{ e.preventDefault();
     const t = cleanQ($("#qe_t").value); if(!t){ $("#qe_t").focus(); return; }
     const y = {t}; [["a","#qe_a"],["o","#qe_o"],["p","#qe_p"]].forEach(([k,id])=>{ const v = $(id).value.replace(/\s+/g," ").trim(); if(v) y[k] = v; });
-    const item = Object.keys(y).length>1 ? y : t, l = quotes.slice();
-    if(l.some((x,j) => j!==qeIdx && qText(x)===t)){ $("#qm_msg").textContent = "Cette citation est déjà dans ta liste."; return; }
+    if(ANE()) Object.keys(y).forEach(k => { if(k!=="t") delete y[k]; });
+    const item = Object.keys(y).length>1 ? y : t, l = curL().slice(), Wd = ANE() ? "Réplique" : "Citation";
+    if(l.some((x,j) => j!==qeIdx && qText(x)===t)){ $("#qm_msg").textContent = `Cette ${W(1)} est déjà dans ta liste.`; return; }
     if(qeIdx>=0) l[qeIdx] = item; else l.unshift(item);
-    await saveQuotes(l); $("#qm_msg").textContent = qeIdx>=0 ? "Citation corrigée." : "Citation ajoutée."; qeClose(); qmCount(); qmList(); });
+    await saveCur(l); $("#qm_msg").textContent = qeIdx>=0 ? Wd+" corrigée." : Wd+" ajoutée."; qeClose(); qmCount(); qmList(); });
   $("#qe_del").addEventListener("click", async e=>{ const b = e.currentTarget; if(qeIdx<0) return;
     if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer la suppression"; return; }
-    const l = quotes.slice(); l.splice(qeIdx,1); await saveQuotes(l); $("#qm_msg").textContent = "Citation supprimée."; qeClose(); qmCount(); qmList(); });
+    const l = curL().slice(); l.splice(qeIdx,1); await saveCur(l); $("#qm_msg").textContent = (ANE() ? "Réplique" : "Citation")+" supprimée."; qeClose(); qmCount(); qmList(); });
   // Export .xlsx sans bibliothèque (zip non compressé), réimportable tel quel
   function crc32(u8){ let c, crc = -1; for(let i=0;i<u8.length;i++){ c = (crc ^ u8[i]) & 255; for(let k=0;k<8;k++) c = c & 1 ? (c>>>1) ^ 0xEDB88320 : c>>>1; crc = (crc>>>8) ^ c; } return (crc ^ -1)>>>0; }
   function zipStore(files){
@@ -1567,19 +1590,19 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function quotesXlsx(){
     const X = v => String(v||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
     const cell = (col,r,v) => `<c r="${col}${r}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
-    const rows = [["Citation","Auteur","Œuvre","Personnage"]].concat(quotes.map(x => { const o = typeof x==="object" ? x : {}; return [qText(x), o.a||"", o.o||"", o.p||""]; }));
+    const rows = ANE() ? [["Réplique"]].concat(repliques.map(x => [qText(x)])) : [["Citation","Auteur","Œuvre","Personnage"]].concat(quotes.map(x => { const o = typeof x==="object" ? x : {}; return [qText(x), o.a||"", o.o||"", o.p||""]; }));
     const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell("ABCD"[j],i+1,v)).join("")}</row>`).join("")}</sheetData></worksheet>`;
     return zipStore([
       ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
       ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-      ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Citations" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+(ANE() ? "Répliques" : "Citations")+'" sheetId="1" r:id="rId1"/></sheets></workbook>'],
       ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
       ["xl/worksheets/sheet1.xml", sheet]]);
   }
   $("#qm_exp").addEventListener("click", ()=>{
-    if(!quotes.length){ $("#qm_msg").textContent = "Aucune citation à exporter."; return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(quotesXlsx()); a.download = `citations-${today()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    $("#qm_msg").textContent = `${quotes.length} citations exportées.`; });
+    const n = curL().length; if(!n){ $("#qm_msg").textContent = `Aucune ${W(1)} à exporter.`; return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(quotesXlsx()); a.download = `${ANE() ? "repliques-ane" : "citations"}-${today()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    $("#qm_msg").textContent = `${n} ${W(n)} exportées.`; });
   $("#qm_x").addEventListener("click", ()=>{ $("#qm").hidden = true; });
   $("#qm").addEventListener("click", e=>{ if(e.target.id==="qm") $("#qm").hidden = true; });
   $("#qm_imp").addEventListener("click", ()=>$("#qm_file").click());
@@ -1587,10 +1610,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#qm_msg").textContent = "Lecture…";
     const add = $("#qm_mode input[value=add]").checked;
     try { const {n, maj} = await importQuotes(f, add);
-      $("#qm_msg").textContent = !add ? `${n} citations importées, l'ancienne liste est remplacée.` : (n||maj) ? [n ? `${n} citations ajoutées` : "", maj ? `${maj} complétées (auteur ou source)` : ""].filter(Boolean).join(", ")+"." : "Aucune nouvelle citation : elles sont toutes déjà dans ta liste."; qmCount(); }
+      $("#qm_msg").textContent = !add ? `${n} ${W(n)} importées, l'ancienne liste est remplacée.` : (n||maj) ? [n ? `${n} ${W(n)} ajoutées` : "", maj ? `${maj} complétées (auteur ou source)` : ""].filter(Boolean).join(", ")+"." : `Aucune nouvelle ${W(1)} : elles sont toutes déjà dans ta liste.`; qmCount(); }
     catch(err){ $("#qm_msg").textContent = "Import impossible : "+((err&&err.message)||err); } qmList(); });
-  $("#qm_clear").addEventListener("click", async e=>{ const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer l'effacement"; setTimeout(()=>{ delete b.dataset.c; b.textContent = "Tout effacer"; }, 4000); return; }
-    delete b.dataset.c; b.textContent = "Tout effacer"; await saveQuotes([]); qmCount(); qmList(); $("#qm_msg").textContent = "Citations effacées."; });
+  $("#qm_clear").addEventListener("click", async e=>{ const b = e.currentTarget, lab = () => ANE() ? "Remettre celles d'origine" : "Tout effacer";
+    if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = ANE() ? "Confirmer (tes répliques seront remplacées)" : "Confirmer l'effacement"; setTimeout(()=>{ delete b.dataset.c; b.textContent = lab(); }, 4000); return; }
+    delete b.dataset.c; b.textContent = lab(); await saveCur(ANE() ? ANE0.slice() : []); qmCount(); qmList(); $("#qm_msg").textContent = ANE() ? "Répliques d'origine remises." : "Citations effacées."; });
   // Ordre : la citation d'abord, puis l'éventuelle montée en rang
   let quoteDue = false, pendingRank = null;
   function flushRank(){ quoteDue = false; if(pendingRank!==null){ const lvl = pendingRank; pendingRank = null; queueOv(d=>rankUp(lvl, d)); } }
@@ -1653,12 +1677,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
     at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); });
     at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
-    at(.58, ()=>say(ANE_DIT[Math.floor(Math.random()*ANE_DIT.length)], 1600));
+    if(repliques.length) at(.58, ()=>say(qText(repliques[Math.floor(Math.random()*repliques.length)]), 1600)); // réplique au hasard juste avant qu'il trébuche
     at(.64, ()=>{ h.classList.add("trip"); for(let i=0;i<4;i++) dust(); });
     at(.75, ()=>{ h.classList.remove("trip"); h.style.setProperty("--lt",".55s"); sweat(2); });
   }
-  // répliques de l'âne, une tirée au hasard juste avant qu'il trébuche
-  const ANE_DIT = ["C'est encore loin ?", "J'suis pas payé pour ça…", "Encore une quête…", "Mes sabots, mes pauvres sabots…", "On fait une pause ?", "Qui c'est qui porte, hein ?", "J'avais dit : pas de bagages !", "Je suis un âne, pas un destrier !", "Elle est quand, ma retraite ?", "Ça sent l'auberge par là…", "Un jour, je mordrai.", "Héros de mes deux…", "Et la carotte promise ?"];
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
     busy.add(id); lastAct = Date.now(); if(to==="annule") sfx(sCrumple);
@@ -2212,7 +2234,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#fchips").addEventListener("click", e=>{ const b = e.target.closest("[data-unf]"); if(!b) return; const k = b.dataset.unf;
     if(k==="late") lateOnly = false; else if(k==="cat"){ fcat = ""; renderCats(); } else { q = ""; $("#q").value = ""; } render(); });
   $("#rank").addEventListener("click", e=>{ e.stopPropagation(); const pop = $("#pop_prof"), open = pop.hidden; closePops(); if(!open) return; sfx(sPurse); pop.hidden = false; $("#rank").setAttribute("aria-expanded","true"); });
-  $("#pop_prof").addEventListener("click", e=>{ if(e.target.closest("#btnQuotes")) closePops(); });
+  $("#pop_prof").addEventListener("click", e=>{ if(e.target.closest("#btnQuotes,#btnRepl")) closePops(); });
   document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#pop_prof").hidden) closePops(true); });
   { const fab = $("#fab"), add = $("#addForm"), bar = document.querySelector(".bar");
     const onScroll = () => { const r = add.getBoundingClientRect(); fab.hidden = r.bottom > 0; bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 0 && window.scrollY > 0); };
