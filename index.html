@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#1d0a22">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Chroniques</title>
+<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme");if(pqT==="fl")document.documentElement.dataset.theme="fl";}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +30,17 @@
   --fd:"Cinzel",Georgia,serif;--fb:"Alegreya",Georgia,serif;
   color-scheme:dark;
 }
+/* Thème « Fantastique loufoque » (V3, lot A : couleurs seulement ; polices, fond et ornements au lot B) */
+html[data-theme="fl"]{
+  --wood:#120b2e;--wood-2:#2a1a5e;--plank:#0d0822;
+  --parch:#e9f6ff;--parch-2:#cfe0f7;--ink:#16123a;--soft:#5a5f8a;
+  --wax:#ff4fa3;--brass:#35e0ff;--line:#9fc3e6;--gold:#9dff4f;
+  --c-maison:#ff8a2a;--c-achat:#3d9bff;--c-dem:#8f8fb8;--c-sante:#ff4f6d;--c-livre:#4fd36a;--c-film:#b26bff;--c-sortie:#2ee0d0;--c-autre:#8f8fb8;
+}
+html[data-theme="fl"] body{background:#120b2e}
+html[data-theme="fl"] .decor{background:radial-gradient(ellipse at 75% 18%,rgba(255,79,163,.35),transparent 45%),radial-gradient(ellipse at 20% 70%,rgba(53,224,255,.22),transparent 50%),radial-gradient(ellipse at 50% 40%,#3a2280,#120b2e 70%)}
+html[data-theme="fl"] .decor::before,html[data-theme="fl"] .decor::after{content:none}
+html[data-theme="fl"] .credit{display:none}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:#1a110a;min-height:100vh;color:var(--parch);font:17px/1.4 var(--fb);overflow-x:clip}
@@ -727,7 +739,7 @@ html.still .tu-ring{animation:none}
 <div class="wrap">
 <header>
   <div>
-    <h1>Chroniques</h1>
+    <h1 data-t="app.titre">Chroniques</h1>
     <p class="count" id="count">…</p>
   </div>
   <div class="hero">
@@ -740,7 +752,7 @@ html.still .tu-ring{animation:none}
     <div class="pop profpop" id="pop_prof" hidden>
       <span class="fl">Rangs</span>
       <ol class="ladder" id="ladder"></ol>
-      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
+      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnTheme">Thème : Médiéval</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
       <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
@@ -783,7 +795,7 @@ html.still .tu-ring{animation:none}
   <div class="cats" id="cats"></div>
 </div>
 <div class="fchips" id="fchips" hidden></div>
-<main id="list" class="paper" aria-live="polite"><div class="empty">Ouverture du carnet…</div></main>
+<main id="list" class="paper" aria-live="polite"><div class="empty" data-t="chargement">Ouverture du carnet…</div></main>
 </div>
 
 <button type="button" class="fab" id="fab" hidden aria-label="Ajouter une chronique" title="Ajouter une chronique">+</button>
@@ -1026,6 +1038,46 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Mode essai : lien ?essai (ou bouton de l'écran de connexion), sans compte, données gardées sur l'appareil.
   const DEMO = (()=>{ try { if(/[?&]essai(=|&|$)/.test(location.search)){ localStorage.setItem("pq-essai-on","1"); return true; } return localStorage.getItem("pq-essai-on")==="1"; } catch(e){ return /[?&]essai/.test(location.search); } })();
   const LS = DEMO ? "pq-essai" : "petites-quetes", CACHE = "pq-cache", prev = {};
+  // ---------- Thèmes (V3) ----------
+  // Tout ce qui se lit passe par t("clé") ; un thème qui n'a pas une clé reprend celle du Médiéval.
+  // Les valeurs stockées (statuts, récompenses, difficultés, catégories) ne changent jamais.
+  const THEMES = {
+    med: {nom:"Médiéval", t:{
+      "app.titre":"Chroniques", "chargement":"Ouverture du carnet…",
+      "stat.backlog":"À l'affiche", "stat.encours":"En route", "stat.termine":"Accomplie", "stat.annule":"Abandonnée",
+      "btn.backlog":"Partir ▶", "btn.encours":"Accomplir ✓", "btn.termine":"Rouvrir ↺", "btn.annule":"Rouvrir ↺",
+      "rew.cuivre":"Cuivre", "rew.argent":"Argent", "rew.or":"Or", "rew.platine":"Platine",
+      "dif.facile":"Facile", "dif.moyen":"Moyen", "dif.difficile":"Difficile", "dif.combattant":"Inhumain",
+      "rang.0":"Apprenti", "rang.1":"Écuyer", "rang.2":"Chevalier", "rang.3":"Champion", "rang.4":"Héros", "rang.5":"Légende",
+      "vide.encours":"Aucune chronique en route", "vide.encours.d":"Touche « Partir » sur une chronique à l'affiche pour te lancer.",
+      "vide.termine":"Aucune chronique accomplie", "vide.termine.d":"Chaque chronique accomplie reçoit son sceau et remplit ta bourse.",
+      "vide.annule":"Aucune chronique abandonnée", "vide.annule.d":"Les chroniques auxquelles tu renonces viendront se ranger ici."
+    }, sfx:{}},
+    fl: {nom:"Fantastique", t:{}, sfx:{}}
+  };
+  const THKEY = DEMO ? "pq-essai-theme" : "pq-theme", TDOC = "_prefs";
+  let themeId = (()=>{ try { return THEMES[localStorage.getItem(THKEY)] ? localStorage.getItem(THKEY) : "med"; } catch(e){ return "med"; } })();
+  const t = k => { const a = THEMES[themeId].t, b = THEMES.med.t; return k in a ? a[k] : (k in b ? b[k] : k); };
+  // Recopie les libellés du thème dans les référentiels (STAT, NEXT, REW, DIF, RANKS)
+  function themeLabels(){
+    STAT.forEach(x=>x.l = t("stat."+x.id));
+    Object.keys(NEXT).forEach(k=>NEXT[k].l = t("btn."+k));
+    REW.forEach(x=>{ if(x.id) x.l = t("rew."+x.id); });
+    DIF.forEach(x=>{ if(x.id) x.l = t("dif."+x.id); });
+    RANKS.forEach((r,j)=>r[1] = t("rang."+j));
+    document.querySelectorAll("[data-t]").forEach(el=>el.textContent = t(el.dataset.t));
+    const b = document.getElementById("btnTheme"); if(b) b.textContent = "Thème : "+THEMES[themeId].nom;
+  }
+  function setTheme(id, fromAccount){
+    if(!THEMES[id]) id = "med";
+    const ch = id!==themeId; themeId = id;
+    if(id==="med") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = id;
+    try { localStorage.setItem(THKEY, id); } catch(e){}
+    themeLabels();
+    if(ch && typeof render==="function" && ready) render();
+    if(!fromAccount && col && !local){ Promise.resolve().then(()=>col.doc(TDOC).set({theme:id, maj:today()})).catch(()=>{}); }
+  }
+  themeLabels();
   try {
     const v=localStorage.getItem("pq-view"); if(["list","week","month"].includes(v)) view=v;
     const t=localStorage.getItem("pq-tab"); if(STAT.some(s=>s.id===t)) tab=t;
@@ -1092,8 +1144,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         const pd = snap.docs.find(d => d.id===PDOC); setReserve(pd ? pd.data().liste : null);
         const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? qd.data().liste : null); setOff(qd ? qd.data().off : null); keepReserve(); if(!$("#qm").hidden && qk==="cit") qmTypes();
         const bd = snap.docs.find(d => d.id===BDOC); setBareme(bd ? bd.data() : null);
+        const td = snap.docs.find(d => d.id===TDOC); if(td && td.data().theme && td.data().theme!==themeId) setTheme(td.data().theme, true);
         const rd = snap.docs.find(d => d.id===RDOC); setRepliques(rd ? rd.data().liste : null);
-        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC && d.id!==VDOC).map(d => Object.assign({id:d.id}, d.data())));
+        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC && d.id!==VDOC && d.id!==TDOC).map(d => Object.assign({id:d.id}, d.data())));
         try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch(e){}
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
@@ -1171,7 +1224,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     document.querySelectorAll(".views button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.view===view));
     $("#searchBtn").classList.toggle("on", !!(q||fcat||lateOnly));
     const el = $("#list");
-    if(!ready){ el.className = "paper"; el.innerHTML = `<div class="empty">Ouverture du carnet…</div>`; return; }
+    if(!ready){ el.className = "paper"; el.innerHTML = `<div class="empty">${esc(t("chargement"))}</div>`; return; }
     if(view==="week") return renderWeek(el);
     if(view==="month") return renderMonth(el);
     renderList(el);
@@ -1182,9 +1235,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       el.className = "paper";
       if(all.length){ el.innerHTML = `<div class="empty"><b>Aucune chronique ne correspond</b>Rien ne correspond à ta recherche ou à ton filtre.<br><button type="button" class="ghost" data-clear style="margin-top:10px">Effacer le filtre</button></div>`; return; }
       const msg = {backlog:["Rien à l'affiche","Écris un titre dans la barre du haut, puis touche « Ajouter une chronique »."],
-        encours:["Aucune chronique en route","Touche « Partir » sur une chronique à l'affiche pour te lancer."],
-        termine:["Aucune chronique accomplie","Chaque chronique accomplie reçoit son sceau et remplit ta bourse."],
-        annule:["Aucune chronique abandonnée","Les chroniques auxquelles tu renonces viendront se ranger ici."]}[tab];
+        encours:[t("vide.encours"),t("vide.encours.d")],
+        termine:[t("vide.termine"),t("vide.termine.d")],
+        annule:[t("vide.annule"),t("vide.annule.d")]}[tab];
       el.innerHTML = `<div class="empty"><b>${msg[0]}</b>${msg[1]}</div>`; return;
     }
     el.className = "board";
@@ -1281,11 +1334,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const tick = () => { if(ovOn || quoteDue){ toastTimer = setTimeout(tick, 300); return; } left -= 300; if(left <= 0){ t.hidden = true; undo = null; } else toastTimer = setTimeout(tick, 300); };
     toastTimer = setTimeout(tick, 300);
   }
-  $("#toastUndo").addEventListener("click", ()=>{ sfx(sEraser); if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
+  $("#toastUndo").addEventListener("click", ()=>{ snd("annuler"); if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
   // Pièces d'or qui volent vers la bourse, nombre selon le gain
   let purseFly = 0, lastAct = 0;
   function fly(r, n, metal){
-    if(!motion()){ sfx(sCoins, metal); return; }
+    if(!motion()){ snd("accomplir", metal); return; }
     const purse = $("#purse"), pn = $("#purseN"), p = purse.getBoundingClientRect();
     const k = Math.max(2, Math.min(10, Math.ceil(n/3)));
     const x0 = r.left+r.width/2, y0 = r.top+r.height/2;
@@ -1744,7 +1797,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
-    busy.add(id); lastAct = Date.now(); if(to==="annule") sfx(sCrumple);
+    busy.add(id); lastAct = Date.now(); if(to==="annule") snd("abandonner");
     const goRow = document.querySelector(`.rowwrap[data-id="${id}"]`), goBtn = goRow && goRow.querySelector(".act");
     if(to==="encours" && !(motion() && goBtn && goBtn.querySelector(".ic-ane"))) gallop(goRow);
     const out = setGain(Object.assign({}, it, {statut:to, fini: CLOSED.includes(to) ? today() : ""}), it);
@@ -1772,7 +1825,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       } finally { hold--; }
     }
     busy.delete(id);
-    if(to==="termine" && !(motion() && wrap)) sfx(sCoins, metalOf(out.recompense));
+    if(to==="termine" && !(motion() && wrap)) snd("accomplir", metalOf(out.recompense));
     if(to==="termine") quoteAfter(350);
     save(out);
     if(to==="backlog") reopenShow(out.id);
@@ -1942,7 +1995,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#p_cat").addEventListener("click", e=>{ if(!e.target.closest(".pill")) return; readFields(); renderFields(getPill("p_cat")); if(editing) setFold($("#editForm").classList.contains("fold")); });
 
   function openSheet(it, isNew, fromEl){
-    editing = {it, isNew}; closePops(); sfx(sScroll);
+    editing = {it, isNew}; closePops(); snd("ouvrir");
     $("#mt").textContent = isNew ? "Nouvelle chronique" : "Fiche de chronique";
     $("#e_ok").textContent = isNew ? "Ajouter une chronique" : "Enregistrer";
     $("#editForm").classList.toggle("is-new", !!isNew); $("#leave").hidden = true;
@@ -2053,11 +2106,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     sfxPl(ac, sfxNz(ac,D), t, g, [sfxF(ac,"bandpass",700,1.4)], [[.04,.22],[D*.8,.2],[D,0]]); }
   // Bourse de cuir (menu Profil) : frottement + petit cliquetis
   function sPurse(ac, t, out){ sfxPl(ac, sfxNz(ac,.18), t, out, [sfxF(ac,"lowpass",900)], [[.04,.1],[.18,0]]); sfxCoin(ac, t+.1, out, 2400, .035); sfxCoin(ac, t+.16, out, 2900, .025); }
+  // Sons par moment ; un thème qui n'a pas le sien reprend celui du Médiéval (sons spatiaux au lot D)
+  const SFX_MED = {page:sPage, ouvrir:sScroll, fermer:sClose, enregistrer:sInk, accomplir:sCoins, supprimer:sTear, abandonner:sCrumple, annuler:sEraser, profil:sPurse};
+  function snd(moment, ...a){ const f = THEMES[themeId].sfx[moment] || SFX_MED[moment]; if(f) sfx(f, ...a); }
   function sfx(fn, ...a){ const ac = sfxCtx(); if(!ac) return; try { fn(ac, ac.currentTime+.005, ac.destination, ...a); } catch(e){} }
   const CLIC_UTILE = "button, a[href], [role=button], [role=tab], [role=switch], [role=menuitem], [role=radio], .pill, .row, .ev, [data-sort], [data-nav], [data-clear], summary, select, input[type=checkbox], input[type=radio]";
   window.addEventListener("click", e=>{ const el = e.target.closest && e.target.closest(CLIC_UTILE); if(!el || el.disabled || el.getAttribute("aria-disabled")==="true") return;
     const t0 = performance.now(); const page = el.matches("[data-tab], [data-view], [data-nav]");
-    setTimeout(()=>{ if(soundOn && sfxAt < t0-5) (page ? sfx(sPage) : pencil()); }, 0); }, true);
+    setTimeout(()=>{ if(soundOn && sfxAt < t0-5) (page ? snd("page") : pencil()); }, 0); }, true);
   function noiseBuf(ac, sec){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1; return b; }
   function hoof(at, vol=.16){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+at;
     [[0,900,vol],[.07,700,vol*.7]].forEach(([dt,f,v])=>{ const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
@@ -2188,9 +2244,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   let sig0 = "";
   function formSig(){ readFields(); return JSON.stringify([$("#e_t").value.trim(), getPill("p_rw"), getPill("p_dif"), getPill("p_st"), getPill("p_cat"), $("#e_d").value, $("#e_n").value, draft]); }
   function askClose(){
-    if(!editing){ sfx(sClose); return closeSheet(); }
+    if(!editing){ snd("fermer"); return closeSheet(); }
     if(!$("#leave").hidden){ $("#leave").hidden = true; return; }
-    if(formSig() === sig0){ sfx(sClose); return closeSheet(); }
+    if(formSig() === sig0){ snd("fermer"); return closeSheet(); }
     closePops(); $("#leave").hidden = false; $("#leave_no").focus();
   }
   function closeSheet(saved){
@@ -2223,7 +2279,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const r0 = rankIdx(purseTotal());
     const sh = $("#editForm"), doFold = isNew && !accomplished && view==="list" && motion();
     if(doFold){ const r = sh.getBoundingClientRect(); pinF = {id:out.id, from:r, title:t}; sh.style.visibility = "hidden"; setTimeout(()=>{ sh.style.visibility = ""; }, 320); }
-    if(st==="annule" && (isNew || stOf(it)!=="annule")) sfx(sCrumple); else if(!accomplished && (isNew || stOf(it)===st)) sfx(sInk);
+    if(st==="annule" && (isNew || stOf(it)!=="annule")) snd("abandonner"); else if(!accomplished && (isNew || stOf(it)===st)) snd("enregistrer");
     closeSheet(true);
     if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out), metalOf(out.recompense)), 380); }
     else if(st==="encours" && (isNew || stOf(it)!=="encours")){ if(doFold) setTimeout(()=>gallop(null), 1900); else gallop(null); } // après l'épinglage (repli + marteau), l'âne part
@@ -2238,7 +2294,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   });
   $("#e_del").addEventListener("click", e=>{
     const d = e.currentTarget; if(!editing || editing.isNew) return;
-    if(d.dataset.confirm){ const it = editing.it; sfx(sTear); remove(it.id); closeSheet(); toast(`« ${it.titre} » supprimée`, it); }
+    if(d.dataset.confirm){ const it = editing.it; snd("supprimer"); remove(it.id); closeSheet(); toast(`« ${it.titre} » supprimée`, it); }
     else { d.dataset.confirm = "1"; d.textContent = "Confirmer la suppression"; }
   });
   $("#e_ab").addEventListener("click", ()=>{ if(!editing || editing.isNew) return; setPill("p_st","annule"); $("#editForm").requestSubmit(); });
@@ -2246,7 +2302,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_x").addEventListener("click", askClose);
   $("#m").addEventListener("click", e=>{ if(e.target.id==="m") askClose(); });
   $("#leave_no").addEventListener("click", ()=>{ $("#leave").hidden = true; });
-  $("#leave_ok").addEventListener("click", ()=>{ sfx(sClose); closeSheet(); });
+  $("#leave_ok").addEventListener("click", ()=>{ snd("fermer"); closeSheet(); });
   // Téléphone : glisser la fiche vers le bas pour la refermer
   (()=>{
     const sheet = $("#editForm"), body = $("#shBody"), m = $("#m"), phone = matchMedia("(max-width:600px)");
@@ -2296,6 +2352,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     document.documentElement.classList.toggle("still", !animOn);
   }
   $("#sndBtn").addEventListener("click", ()=>{ soundOn = !soundOn; try { localStorage.setItem("pq-sound", soundOn?"1":"0"); } catch(e){} syncPrefs(); });
+  $("#btnTheme").addEventListener("click", ()=>{ const ids = Object.keys(THEMES); setTheme(ids[(ids.indexOf(themeId)+1)%ids.length]); toast("Thème : "+THEMES[themeId].nom); });
   $("#btnAnim").addEventListener("click", ()=>{ animOn = !animOn; try { localStorage.setItem("pq-anim", animOn?"1":"0"); } catch(e){} syncPrefs(); });
   syncPrefs();
 
@@ -2305,7 +2362,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     savePrefs(); render(); });
   $("#fchips").addEventListener("click", e=>{ const b = e.target.closest("[data-unf]"); if(!b) return; const k = b.dataset.unf;
     if(k==="late") lateOnly = false; else if(k==="cat"){ fcat = ""; renderCats(); } else { q = ""; $("#q").value = ""; } render(); });
-  $("#rank").addEventListener("click", e=>{ e.stopPropagation(); const pop = $("#pop_prof"), open = pop.hidden; closePops(); if(!open) return; sfx(sPurse); pop.hidden = false; $("#rank").setAttribute("aria-expanded","true"); });
+  $("#rank").addEventListener("click", e=>{ e.stopPropagation(); const pop = $("#pop_prof"), open = pop.hidden; closePops(); if(!open) return; snd("profil"); pop.hidden = false; $("#rank").setAttribute("aria-expanded","true"); });
   $("#pop_prof").addEventListener("click", e=>{ if(e.target.closest("#btnQuotes,#btnRepl")) closePops(); });
   document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#pop_prof").hidden) closePops(true); });
   { const fab = $("#fab"), add = $("#addForm"), bar = document.querySelector(".bar");
@@ -2460,7 +2517,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const el = T.get && T.get();
       if(el && o.scroll!==false){ const r = el.getBoundingClientRect(); if(r.top < 60 || r.bottom > innerHeight-160) el.scrollIntoView({block:"center", behavior: motion() ? "smooth" : "auto"}); }
       const done = v => { nx.onclick = alt.onclick = $("#tu_skip").onclick = null; if(fn) T.ev.delete(fn); res(v); };
-      nx.onclick = () => { if(o.check && !o.check()) return; sfx(sPage); done("next"); };
+      nx.onclick = () => { if(o.check && !o.check()) return; snd("page"); done("next"); };
       alt.onclick = () => done("alt");
       $("#tu_skip").onclick = () => { if(fn) T.ev.delete(fn); T.stop = true; rej("stop"); };
       const fn = o.wait ? e => { if(o.wait(e)) done(e); } : null;
@@ -2528,7 +2585,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
     it = itOf();
     await tutoStep(T, {n:C+" · 6/6", el:"#purse", title:"Bravo !", text:`${it && stOf(it)==="termine" ? `Les pièces de « ${it.titre} » sont tombées dans ta bourse, et la chronique rejoint les Accomplies.` : "Tu as fait le tour du parcours d'une chronique."} Tu peux revoir ce tuto à tout moment : touche ton rang, puis « Revoir le tuto ».`, next:"Garder ma chronique", alt: it ? "La supprimer" : ""})
-      .then(v => { if(v==="alt" && itOf()){ const x = itOf(); sfx(sTear); remove(x.id); toast(`« ${x.titre} » supprimée`, x); } });
+      .then(v => { if(v==="alt" && itOf()){ const x = itOf(); snd("supprimer"); remove(x.id); toast(`« ${x.titre} » supprimée`, x); } });
   }
 
   renderCats();
