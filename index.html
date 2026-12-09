@@ -7,11 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="Chroniques">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" id="fav" type="image/png" href="icon-livre-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" id="fav" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" id="ati" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Chroniques</title>
-<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme");if(pqT==="fl"){document.documentElement.dataset.theme="fl";document.getElementById("fav").href="icon-192.png";document.getElementById("thc").content="#1a0e06";document.write('<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&display=swap" rel="stylesheet">');}}catch(e){}</script>
+<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme");if(pqT==="fl"){document.documentElement.dataset.theme="fl";document.getElementById("fav").href="icon-fl-192.png";document.getElementById("ati").href="icon-fl-192.png";document.getElementById("thc").content="#1a0e06";document.write('<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&display=swap" rel="stylesheet">');}if(!pqE&&window.caches)caches.open("pq-meta").then(function(c){return c.put("pq-theme",new Response(pqT==="fl"?"fl":"med"))}).catch(function(){});}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
@@ -1467,7 +1467,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(!THEMES[id]) id = "med";
     const ch = id!==themeId; themeId = id;
     if(id==="med") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = id;
-    try { document.getElementById("fav").href = id==="fl" ? "icon-192.png" : "icon-livre-192.png"; document.getElementById("thc").content = id==="fl" ? "#1a0e06" : "#2b1d13"; } catch(e){} /* icône d'onglet et barre du navigateur selon le thème */
+    try { const ic = id==="fl" ? "icon-fl-192.png" : "icon-192.png"; document.getElementById("fav").href = ic; document.getElementById("ati").href = ic; document.getElementById("thc").content = id==="fl" ? "#1a0e06" : "#2b1d13"; } catch(e){} /* icône d'onglet et barre du navigateur selon le thème */
+    if(localStorage.getItem("pq-essai-on")!=="1") try { caches.open("pq-meta").then(c=>c.put("pq-theme", new Response(id))); } catch(e){} /* le service worker sert le manifeste (icône de l'appli installée) du thème choisi */
     try { localStorage.setItem(THKEY, id); } catch(e){}
     if(id==="fl" && !document.getElementById("flFonts")) document.head.insertAdjacentHTML("beforeend", '<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&display=swap" rel="stylesheet">');
     if(typeof repStore!=="undefined"){ repliques = repStore[themeId]; const rb = document.getElementById("btnRepl"); if(rb) rb.textContent = `${tr("repliques")} (${repliques.length})`; }

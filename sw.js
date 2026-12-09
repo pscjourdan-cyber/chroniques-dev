@@ -1,9 +1,22 @@
-const V="chroniques-v115", SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-livre-192.png","fond-bibliotheque.webp","fond-biblio-g.webp","fond-biblio-d.webp","fond-espace.webp","fond-instruments.svg","fond-clef.svg","fond-canard.svg"];
+const V="chroniques-v116", SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-fl-192.png","fond-bibliotheque.webp","fond-biblio-g.webp","fond-biblio-d.webp","fond-espace.webp","fond-instruments.svg","fond-clef.svg","fond-canard.svg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=="pq-meta").map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{
   const r=e.request; if(r.method!=="GET") return;
   const u=new URL(r.url);
+  /* Icône de l'appli installée selon le thème : même adresse de manifeste, contenu adapté au thème mémorisé par la page */
+  if(u.origin===location.origin && u.pathname.endsWith("manifest.webmanifest")){
+    e.respondWith((async()=>{
+      const base = await fetch(r).catch(()=>caches.match(r,{ignoreSearch:true}));
+      let th=""; try { const h=await (await caches.open("pq-meta")).match("pq-theme"); th = h ? await h.text() : ""; } catch(x){}
+      if(!base || th!=="fl") return base;
+      const m = await base.clone().json();
+      m.background_color = m.theme_color = "#1a0e06";
+      m.icons = m.icons.map(i=>Object.assign({}, i, {src: i.src.replace("icon-","icon-fl-")}));
+      return new Response(JSON.stringify(m), {headers:{"Content-Type":"application/manifest+json"}});
+    })());
+    return;
+  }
   const own=u.origin===location.origin, sdk=u.hostname==="www.gstatic.com"||u.hostname.endsWith("googleapis.com")&&u.pathname.includes("/css")||u.hostname==="fonts.gstatic.com";
   if(!own&&!sdk) return;
   if(own && (r.mode==="navigate"||u.pathname.endsWith("/")||u.pathname.endsWith("index.html"))){
