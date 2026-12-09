@@ -2630,8 +2630,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   };
   THEMES.fl.sfx = FLS;
   // volume propre à certains moments (onglets / vues : page tournée trop forte, demande de Pascal)
-  const SFX_VOL = {page:.35};
-  function snd(moment, ...a){ const f = THEMES[themeId].sfx[moment] || SFX_MED[moment]; if(!f) return; const v = SFX_VOL[moment];
+  const SFX_VOL = {page:.35}, SFX_VOL_FL = {fermer:.3};
+  function snd(moment, ...a){ const f = THEMES[themeId].sfx[moment] || SFX_MED[moment]; if(!f) return; const v = (themeId==="fl" && SFX_VOL_FL[moment]!=null) ? SFX_VOL_FL[moment] : SFX_VOL[moment];
     if(v==null) return sfx(f, ...a);
     const ac = sfxCtx(); if(!ac) return; try { const g = ac.createGain(); g.gain.value = v; g.connect(ac.destination); f(ac, ac.currentTime+.005, g, ...a); } catch(e){} }
   function sfx(fn, ...a){ const ac = sfxCtx(); if(!ac) return; try { fn(ac, ac.currentTime+.005, ac.destination, ...a); } catch(e){} }
