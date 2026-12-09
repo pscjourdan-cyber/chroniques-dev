@@ -170,7 +170,10 @@ html[data-theme="fl"] .leave .ghost{color:var(--chalk);border-color:#7d7366}
 html[data-theme="fl"] .bigseal{width:62px;height:62px;margin:-31px 0 0 -31px}
 html[data-theme="fl"] .megaseal .bigseal{width:150px;height:150px;margin:0}
 html[data-theme="fl"] .stamptag{font-family:"Barlow Condensed",var(--fd);letter-spacing:.14em;background:rgba(30,26,22,.9);color:#e9e4d8;border-color:#7d7366;margin-left:34px}
-html[data-theme="fl"] .stamptag[class*="m-"]{color:#e9e4d8;background:rgba(30,26,22,.9);border-color:#7d7366;box-shadow:none}
+html[data-theme="fl"] .stamptag.m-cuivre{color:#f0b98a;background:rgba(48,26,12,.92);border-color:#9a5a2c;box-shadow:none}
+html[data-theme="fl"] .stamptag.m-argent{color:#f4f6f8;background:rgba(52,58,66,.92);border-color:#aab1ba;box-shadow:none}
+html[data-theme="fl"] .stamptag.m-or{color:#ffc9c2;background:rgba(74,10,20,.93);border-color:#e06070;box-shadow:0 0 8px rgba(224,96,112,.5)}
+html[data-theme="fl"] .stamptag.m-platine{color:#e8b923;background:rgba(18,13,9,.95);border-color:#e8b923;box-shadow:0 0 10px rgba(232,185,35,.55)}
 html[data-theme="fl"] .sheet{border:4px solid #3a332b;border-radius:6px;box-shadow:0 0 0 1px #000,0 10px 30px #000}
 html[data-theme="fl"] .sheet.rw-cuivre{--fr:#8a4a20;--fr2:rgba(196,86,29,.25);border-color:#6a3a1a;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#d6c3b0,#b39a82)}
 html[data-theme="fl"] .sheet.rw-argent{--fr:#8d9bb0;--fr2:rgba(255,255,255,.5);border-color:#6e7684;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 2px,transparent 2px 7px),linear-gradient(180deg,#d4d6d8,#a9adb3)}
@@ -1483,7 +1486,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const left = isOpen(i) ? "Abandonner" : "";
     return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR">${esc(n.l)}</div><div class="hintL">${left}</div>
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
-      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${SEAL}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${coinH(i.recompense)}${cransH(i.difficulte)}<span class="cat"><i style="background:${c.c}"></i>${esc(c.l)}</span></span></span>
+      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${coinH(i.recompense)}${cransH(i.difficulte)}<span class="cat"><i style="background:${c.c}"></i>${esc(c.l)}</span></span></span>
       <span class="c-w">${dateCell(i)}</span>
       <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${actIc(n.to) ? actIc(n.to)+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div></div>`;
   }
