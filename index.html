@@ -1809,7 +1809,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Ordre : la citation d'abord, puis l'éventuelle montée en rang
   let quoteDue = false, pendingRank = null;
   function flushRank(){ quoteDue = false; if(pendingRank!==null){ const lvl = pendingRank; pendingRank = null; queueOv(d=>rankUp(lvl, d)); } }
-  function quoteAfter(ms){ quoteDue = true; setTimeout(showQuote, ms); }
+  function quoteAfter(ms){ quoteDue = true; setTimeout(()=>motion() ? whenCalm(showQuote) : showQuote(), ms); }
   function showQuote(){
     const autre = themeId==="fl" ? "taverne" : "cantina", pool = quotes.filter(x => { const k = qType(x); return !qOff.includes(k) && k!==autre; }); if(!pool.length) return flushRank();
     const line = draw("cit", pool);
@@ -2296,7 +2296,21 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         setTimeout(()=>{ if(pinF===f) pinF = null; }, 1300); };
   }
   // Après « Rouvrir » : on passe sur l'onglet À l'affiche et on ouvre la fiche de la chronique rouverte
+  // Une animation lancée va jusqu'au bout avant la suite : on attend que plus rien ne bouge
+  // (animations CSS et Web Animations finies, transitions, âne, sceau, pièces), 8 s au plus.
+  function calmNow(){
+    if(hold>0 || document.querySelector(".horse,.megaseal,.flycoin,.windpage")) return false;
+    return !document.getAnimations().some(a => { if(a.playState!=="running" || !a.effect) return false; const c = a.effect.getComputedTiming(); return c.endTime!==Infinity && c.iterations!==Infinity; });
+  }
+  function whenCalm(fn, max=8000){ const t0 = performance.now(); let ok = 0;
+    const tick = () => { if(calmNow()){ if(++ok>=2) return fn(); } else ok = 0; if(performance.now()-t0>max) return fn(); setTimeout(tick, 100); };
+    setTimeout(tick, 60); }
   function reopenShow(id){
+    if(tuto) return;
+    if(motion() && !calmNow()) return whenCalm(()=>reopenNow(id));
+    reopenNow(id);
+  }
+  function reopenNow(id){
     if(tuto) return;
     tab = "backlog"; savePrefs(); render();
     setTimeout(()=>{ const it = items.find(x=>x.id===id); if(!it || editing || stOf(it)!=="backlog") return;
