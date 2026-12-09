@@ -1629,14 +1629,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       d.style.cssText = `width:${sz}px;height:${sz}px;left:${hr.left+20}px;top:${hr.top+hr.height-14+Math.random()*6}px`; document.body.appendChild(d);
       d.animate([{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:"translate(-30px,-16px) scale(1.8)"}], {duration:650, easing:"ease-out"}).onfinish = () => d.remove(); };
     for(let i=0;i<6;i++) at(i*.05, dust);
-    at(.09, ()=>say(ANE_DIT[Math.floor(Math.random()*ANE_DIT.length)], 1500));
     at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
     at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); });
     at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
-    at(.64, ()=>{ h.classList.add("trip"); for(let i=0;i<4;i++) dust(); });
+    at(.64, ()=>{ h.classList.add("trip"); say(ANE_DIT[Math.floor(Math.random()*ANE_DIT.length)], 1500); for(let i=0;i<4;i++) dust(); });
     at(.75, ()=>{ h.classList.remove("trip"); h.style.setProperty("--lt",".55s"); sweat(2); });
   }
-  // répliques de l'âne, tirées au hasard pendant la traversée
+  // répliques de l'âne, une tirée au hasard quand il trébuche
   const ANE_DIT = ["C'est encore loin ?", "J'suis pas payé pour ça…", "Encore une quête…", "Mes sabots, mes pauvres sabots…", "On fait une pause ?", "Qui c'est qui porte, hein ?", "J'avais dit : pas de bagages !", "Je suis un âne, pas un destrier !", "Elle est quand, ma retraite ?", "Ça sent l'auberge par là…", "Un jour, je mordrai.", "Héros de mes deux…", "Et la carotte promise ?"];
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
