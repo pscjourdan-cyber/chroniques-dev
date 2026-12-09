@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -52 316 118" width="316" height="118"><defs>
+<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6ea"/><stop offset=".35" stop-color="#9aa1aa"/><stop offset=".7" stop-color="#6b727c"/><stop offset="1" stop-color="#3f444c"/></linearGradient>
+<linearGradient id="dash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a3c"/><stop offset=".08" stop-color="#46392e"/><stop offset="1" stop-color="#1d1712"/></linearGradient>
+<linearGradient id="lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a4a"/><stop offset="1" stop-color="#4a3a2c"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".9"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="screenG" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#3b5a2a"/><stop offset="1" stop-color="#0f1a0c"/></radialGradient>
+<filter id="rustf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 .77  0 0 0 0 .34  0 0 0 0 .11  0 0 0 -1.5 1.05"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 -.12"/></filter>
+<filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter><filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+</defs><g transform="translate(0 0) rotate(0) scale(1.0)">
+    <ellipse cx="150" cy="30" rx="170" ry="9" fill="#000" opacity=".4" filter="url(#blur3)"/>
+    <path d="M0 -13 Q0 -17 7 -17 L196 -13 L204 -13 L204 13 L196 13 L7 17 Q0 17 0 13Z" fill="url(#steel)" stroke="#120d09" stroke-width="3"/>
+    <path d="M12 -10 L190 -8" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>
+    <circle cx="16" cy="0" r="6" fill="#1a1510" stroke="#120d09" stroke-width="2"/>
+    <path d="M204 -26 Q204 -38 216 -38 L282 -38 L286 -16 L252 -16 L252 4 L204 4Z" fill="url(#steel)" stroke="#120d09" stroke-width="3"/>
+    <path d="M204 22 Q204 34 216 34 L274 34 L278 14 L252 10 L252 4 L204 4Z" fill="url(#steel)" stroke="#120d09" stroke-width="3"/>
+    <rect x="252" y="-16" width="34" height="34" fill="#17120d" opacity="0"/>
+    <path d="M252 -14 L252 12" stroke="#120d09" stroke-width="3"/>
+    <circle cx="228" cy="-8" r="9" fill="#555b64" stroke="#120d09" stroke-width="2.5"/><path d="M222 -8 h12 M228 -14 v12" stroke="#120d09" stroke-width="2"/>
+    <path d="M214 -34 L276 -34" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+    <g fill="#c4561d" opacity=".55"><ellipse cx="96" cy="8" rx="14" ry="4"/><ellipse cx="238" cy="20" rx="10" ry="4"/><ellipse cx="170" cy="-8" rx="8" ry="3"/></g>
+    <g opacity=".9"><rect x="120" y="-12" width="52" height="24" fill="#9e2a1f" opacity=".0"/></g></g></svg>
