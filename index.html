@@ -1032,6 +1032,20 @@ html[data-theme="fl"] #p_rw [data-v="or"]{--mc:#d9a02a}html[data-theme="fl"] #p_
 .prof{position:relative}
 .profpop{min-width:230px;right:0;display:flex;flex-direction:column;gap:6px;color:var(--ink);text-align:left}
 .profpop[hidden]{display:none}
+/* Choix du thème, encadré en haut du profil */
+.thbox{border:2px solid var(--brass);border-radius:10px;padding:7px 8px 8px;background:rgba(201,160,74,.12);margin-bottom:4px}
+.thbox .fl{margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em;font-size:12.5px}
+.thbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.thbtns button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px 6px;min-height:76px;border:2px solid var(--line);border-radius:9px;background:rgba(255,255,255,.35);color:var(--ink);font:600 15px var(--fb);cursor:pointer;line-height:1.1}
+.thbtns button img{width:34px;height:34px;border-radius:8px;opacity:.75}
+.thbtns button b{font-size:15px;white-space:nowrap}
+html[data-theme="fl"] .thbtns button b{font-size:13.5px}
+.thbtns button small{font-size:12px;font-weight:400;color:var(--soft)}
+.thbtns button:hover{border-color:var(--brass)}
+.thbtns button[aria-checked=true]{border-color:var(--wax);background:var(--parch);box-shadow:0 0 0 2px var(--wax) inset,0 2px 6px rgba(0,0,0,.25)}
+.thbtns button[aria-checked=true] img{opacity:1}
+.thbtns button[aria-checked=true] small{font-size:0;color:var(--wax);font-weight:700}
+.thbtns button[aria-checked=true] small::before{content:"✓ choisi";font-size:12px}
 .ladder{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1px;font-size:14px}
 .ladder li{display:flex;justify-content:space-between;gap:10px;padding:2px 6px;border-radius:5px;color:var(--soft)}
 .ladder li.got{color:var(--ink)}
@@ -1142,9 +1156,10 @@ html.still .tu-ring{animation:none}
       <span class="xpt" id="xpTxt"></span>
     </button>
     <div class="pop profpop" id="pop_prof" hidden>
+      <div class="thbox" role="radiogroup" aria-labelledby="thLbl"><span class="fl" id="thLbl">Thème</span><div class="thbtns"><button type="button" role="radio" data-th="med" aria-checked="true"><img src="icon-192.png" alt="" width="34" height="34"><b>Aventurier</b><small>taverne</small></button><button type="button" role="radio" data-th="fl" aria-checked="false"><img src="icon-fl-192.png" alt="" width="34" height="34"><b>Mercenaire</b><small>vaisseau</small></button></div></div>
       <span class="fl" data-t="rangs">Rangs</span>
       <ol class="ladder" id="ladder"></ol>
-      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPeek" aria-expanded="false" aria-controls="peekOpts">L'âne surgit : parfois ▾</button><div class="peekopts" id="peekOpts" role="radiogroup" aria-label="Fréquence" hidden><button type="button" role="radio" data-pf="souvent">Souvent (1 min max)</button><button type="button" role="radio" data-pf="parfois">Parfois (3 min max)</button><button type="button" role="radio" data-pf="rarement">Rarement (10 min max)</button><button type="button" role="radio" data-pf="jamais">Jamais</button></div><button type="button" id="btnSur">Répliques surprises</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar" data-t="bareme">Barème des pièces</button><button type="button" id="btnTheme">Thème : Médiéval</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
+      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPeek" aria-expanded="false" aria-controls="peekOpts">L'âne surgit : parfois ▾</button><div class="peekopts" id="peekOpts" role="radiogroup" aria-label="Fréquence" hidden><button type="button" role="radio" data-pf="souvent">Souvent (1 min max)</button><button type="button" role="radio" data-pf="parfois">Parfois (3 min max)</button><button type="button" role="radio" data-pf="rarement">Rarement (10 min max)</button><button type="button" role="radio" data-pf="jamais">Jamais</button></div><button type="button" id="btnSur">Répliques surprises</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar" data-t="bareme">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
       <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
@@ -1478,7 +1493,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     RANKS.forEach((r,j)=>r[1] = tr("rang."+j));
     document.querySelectorAll("[data-t]").forEach(el=>el.textContent = tr(el.dataset.t));
     const pu = document.getElementById("purse"); if(pu) pu.title = tr("bourse.titre");
-    const b = document.getElementById("btnTheme"); if(b) b.textContent = "Thème : "+THEMES[themeId].nom;
+    document.querySelectorAll(".thbtns [data-th]").forEach(b=>b.setAttribute("aria-checked", b.dataset.th===themeId ? "true" : "false"));
   }
   function setTheme(id, fromAccount){
     if(!THEMES[id]) id = "med";
@@ -3104,7 +3119,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     document.documentElement.classList.toggle("still", !animOn);
   }
   $("#sndBtn").addEventListener("click", ()=>{ soundOn = !soundOn; try { localStorage.setItem("pq-sound", soundOn?"1":"0"); } catch(e){} syncPrefs(); });
-  $("#btnTheme").addEventListener("click", ()=>{ const ids = Object.keys(THEMES); setTheme(ids[(ids.indexOf(themeId)+1)%ids.length]); toast("Thème : "+THEMES[themeId].nom); });
+  document.querySelectorAll(".thbtns [data-th]").forEach(b=>b.addEventListener("click", e=>{ e.stopPropagation(); if(b.dataset.th===themeId) return; setTheme(b.dataset.th); toast("Thème : "+THEMES[themeId].nom); }));
   $("#btnAnim").addEventListener("click", ()=>{ animOn = !animOn; try { localStorage.setItem("pq-anim", animOn?"1":"0"); } catch(e){} syncPrefs(); });
   syncPrefs();
 
