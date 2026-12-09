@@ -30,7 +30,7 @@
   --fd:"Cinzel",Georgia,serif;--fb:"Alegreya",Georgia,serif;
   color-scheme:dark;
 }
-/* Thème « Fantastique loufoque » (V3, lot A : couleurs seulement ; polices, fond et ornements au lot B) */
+/* Thème « Mercenaire » (ex-Fantastique loufoque ; V3, lot A : couleurs seulement ; polices, fond et ornements au lot B) */
 html[data-theme="fl"]{
   --wood:#120b2e;--wood-2:#2a1a5e;--plank:#0d0822;
   --parch:#e9f6ff;--parch-2:#cfe0f7;--ink:#16123a;--soft:#5a5f8a;
@@ -165,6 +165,8 @@ html[data-theme="fl"] .paper{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 6px 14
 html[data-theme="fl"] .nail{background:radial-gradient(circle at 40% 35%,#e0d8c8,#7d7366 50%,#3a332b);box-shadow:0 1px 2px #000}
 html[data-theme="fl"] .grp{color:var(--blood)}
 html[data-theme="fl"] .nail{width:11px;height:11px}
+html[data-theme="fl"] .leave{background:#2a241e;border-top:3px solid var(--hazard);color:var(--chalk)}
+html[data-theme="fl"] .leave .ghost{color:var(--chalk);border-color:#7d7366}
 html[data-theme="fl"] .bigseal{width:62px;height:62px;margin:-31px 0 0 -31px}
 html[data-theme="fl"] .megaseal .bigseal{width:150px;height:150px;margin:0}
 html[data-theme="fl"] .stamptag{font-family:"Barlow Condensed",var(--fd);letter-spacing:.14em;background:rgba(30,26,22,.9);color:#e9e4d8;border-color:#7d7366;margin-left:34px}
@@ -1238,7 +1240,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Tout ce qui se lit passe par tr("clé") ; un thème qui n'a pas une clé reprend celle du Médiéval.
   // Les valeurs stockées (statuts, récompenses, difficultés, catégories) ne changent jamais.
   const THEMES = {
-    med: {nom:"Médiéval", t:{
+    med: {nom:"Aventurier", t:{
       "app.titre":"Chroniques", "chargement":"Ouverture du carnet…",
       "stat.backlog":"À l'affiche", "stat.encours":"En route", "stat.termine":"Accomplie", "stat.annule":"Abandonnée",
       "btn.backlog":"Partir ▶", "btn.encours":"Accomplir ✓", "btn.termine":"Rouvrir ↺", "btn.annule":"Rouvrir ↺",
@@ -1251,7 +1253,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       "tab.backlog":"À l'affiche", "tab.encours":"En route", "tab.termine":"Accomplies", "tab.annule":"Abandonnées", "cnt.backlog":"à l'affiche", "cnt.encours":"en route", "vide.backlog":"Rien à l'affiche", "unite":"pièce", "unites":"pièces", "rang.max":"rang suprême", "nouveau.rang":"Nouveau rang", "col.fini":"Accomplie le", "gain.fut":" une fois accomplie", "notes.ouvrir":"Dérouler le parchemin", "notes.fermer":"Refermer le parchemin", "login.d1":"Ton tableau de quêtes : maison, achats, démarches, lectures, films…", "splash":"Le carnet s'ouvre…", "bourse.titre":"Bourse : pièces gagnées en accomplissant des chroniques", "bareme":"Barème des pièces", "repliques":"Répliques de l'âne", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque chronique accomplie. Le texte reste une surprise.", "vide.carnet":"Le carnet est déjà vide.", "rangs":"Rangs", "repliques":"Répliques de l'âne", "wipe.t1":"Attention", "wipe.t2":"Vous êtes vraiment sûr ?", "wipe.ok2":"Oui, tout supprimer", "mt.cuivre":"Récompense de cuivre", "mt.argent":"Récompense d'argent", "mt.or":"Récompense d'or", "mt.platine":"Récompense de platine", "mv.encours":"est en route", "mv.backlog":"est de nouveau à l'affiche", "mv.annule":"abandonnée", "mv.termine":"accomplie"
     }, sfx:{}},
     // « (bêta) » à retirer quand le thème sera terminé
-    fl: {nom:"Fantastique (bêta)", t:{
+    fl: {nom:"Mercenaire (bêta)", t:{
       "app.titre":"Chroniques", "rangs":"Grades", "repliques":"Répliques de Bloub", "chargement":"Allumage des réacteurs…", "stat.backlog":"Sur le radar", "stat.encours":"En orbite", "stat.termine":"Bouclée", "stat.annule":"Larguée", "tab.backlog":"Sur le radar", "tab.encours":"En orbite", "tab.termine":"Bouclées", "tab.annule":"Larguées", "cnt.backlog":"sur le radar", "cnt.encours":"en orbite", "btn.backlog":"Décoller ▶", "btn.encours":"Boucler ✓", "btn.termine":"Relancer ↺", "btn.annule":"Relancer ↺", "rew.cuivre":"Petite prime", "rew.argent":"Prime", "rew.or":"Grosse prime", "rew.platine":"Prime du siècle", "dif.facile":"Peinard", "dif.moyen":"Turbulences", "dif.difficile":"Zone rouge", "dif.combattant":"Trou noir", "rang.0":"Mousse de soute", "rang.1":"Porte-flingue", "rang.2":"Chasseur de primes", "rang.3":"Capitaine de fortune", "rang.4":"Baron du rafiot", "rang.5":"Légende galactique", "vide.backlog":"Rien sur le radar", "vide.encours":"Rien en orbite", "vide.encours.d":"Touche « Décoller » sur une chronique du radar pour te lancer.", "vide.termine":"Aucune mission bouclée", "vide.termine.d":"Chaque mission bouclée reçoit son autocollant et remplit ta réserve de crédits.", "vide.annule":"Rien de largué", "vide.annule.d":"Les chroniques larguées dérivent ici, quelque part dans le vide.", "unite":"crédit", "unites":"crédits", "rang.max":"grade suprême", "nouveau.rang":"Promotion", "col.fini":"Bouclée le", "gain.fut":" une fois bouclée", "notes.ouvrir":"Ouvrir le journal de bord", "notes.fermer":"Fermer le journal de bord", "login.d1":"Ton tableau de bord : maison, achats, démarches, lectures, films…", "splash":"Le vaisseau démarre…", "bourse.titre":"Réserve de crédits : crédits gagnés en bouclant des chroniques", "bareme":"Barème des crédits", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque mission bouclée. Le texte reste une surprise.", "vide.carnet":"La soute est déjà vide.", "wipe.t1":"Autodestruction du carnet ?", "wipe.t2":"Vraiment, vraiment sûr ? Le compte à rebours est lancé.", "wipe.ok2":"Oui, tout pulvériser", "mt.cuivre":"Petite prime", "mt.argent":"Prime", "mt.or":"Grosse prime", "mt.platine":"Prime du siècle", "mv.encours":"est en orbite", "mv.backlog":"est de nouveau sur le radar", "mv.annule":"larguée", "mv.termine":"bouclée"
     }, sfx:{}}
   };
@@ -2942,7 +2944,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     // Premier lancement : on choisit son univers (une seule fois, tant qu'aucun thème n'a été choisi)
     let chosen = true; try { chosen = !!localStorage.getItem(THKEY); } catch(e){}
     if(!chosen){
-      const v = await tutoStep(T, {n:"Bienvenue", title:"Taverne ou vaisseau ?", text:"Choisis ton univers : la taverne médiévale et ses quêtes, ou le vieux vaisseau spatial et ses missions. Tu pourras changer quand tu veux, dans ton profil.", next:"La taverne", alt:"Le vaisseau"});
+      const v = await tutoStep(T, {n:"Bienvenue", title:"Aventurier ou mercenaire ?", text:"Choisis ton style : aventurier, dans la taverne médiévale et ses quêtes, ou mercenaire, dans un vieux vaisseau rouillé et ses missions. Tu pourras changer quand tu veux, dans ton profil.", next:"Aventurier", alt:"Mercenaire"});
       setTheme(v==="alt" ? "fl" : "med");
     }
     await tutoStep(T, {n:P+" · 1/7", title:TT("Bienvenue, aventurier !","Bienvenue à bord, recrue !"), text:TT("Chroniques est ton tableau de quêtes : tâches, achats, démarches, livres, films… Un petit tour de l'interface, puis tu mènes ta première chronique de bout en bout.","Chroniques de bord est le tableau de bord de ton vaisseau : tâches, achats, démarches, livres, films… Un petit tour des commandes, puis tu boucles ta première mission de bout en bout."), next:TT("C'est parti","Allumage !")});
