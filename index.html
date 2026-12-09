@@ -69,6 +69,7 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .coin.cuivre{background:radial-gradient(circle at 35% 30%,#f2b48a,#c06a35 55%,#7d3c17)}
 .coin.argent{background:radial-gradient(circle at 35% 30%,#ffffff,#b9bcc0 55%,#6f7378)}
 .coin.or{background:radial-gradient(circle at 35% 30%,#fff1b8,#e0ac33 55%,#94650e)}
+.coin.platine{background:radial-gradient(circle at 35% 30%,#ffffff,#cfe0ee 40%,#8fa6c4 70%,#4c5f7e);box-shadow:inset 0 0 0 2px rgba(60,80,110,.35),0 0 6px rgba(170,215,255,.8)}
 .coin.big{width:24px;height:24px}
 .crans{display:inline-flex;align-items:flex-end;gap:1px;height:18px;vertical-align:middle;--sk:#6a5640;--hole:#fbf4e1}
 .crans .sk{width:15px;height:15px;flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
@@ -176,6 +177,7 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .row.thud{animation:thud .28s .56s ease-out}
 .bigseal.sync{animation:stampHit .16s .42s ease-in both}
 .bigseal.sync.m-or{animation:stampHit .16s .42s ease-in both,glowOr 1.2s .6s ease-in-out 2}
+.bigseal.sync.m-platine{animation:stampHit .16s .42s ease-in both,glowPt 1.2s .6s ease-in-out 3}
 .stamptag{animation-delay:.6s!important}
 @keyframes stampHit{0%{transform:scale(1.7) rotate(-20deg);opacity:0}35%{opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:1}}
 .megaseal{position:fixed;left:50%;top:42%;z-index:29;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translate(-50%,-50%)}
@@ -184,14 +186,17 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .stamptag.m-cuivre{color:#86421d;border-color:#86421d}
 .stamptag.m-argent{color:#4f5862;border-color:#6f7882;background:rgba(245,248,250,.92)}
 .stamptag.m-or{color:#8a5a06;border-color:#b8860b;background:rgba(255,247,215,.95);box-shadow:0 0 10px rgba(255,210,90,.7)}
+.stamptag.m-platine{color:#33465f;border-color:#6d86a6;background:rgba(240,247,255,.96);box-shadow:0 0 12px rgba(170,215,255,.9)}
 .bigseal.m-argent{border-radius:50%;overflow:hidden}
 .bigseal.m-argent::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);transform:translateX(-120%);animation:shine .7s .45s ease-in-out forwards}
 .megaseal .bigseal.m-argent{position:relative}
 .bigseal.m-or{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) both,glowOr 1.2s .4s ease-in-out 2}
+.bigseal.m-platine{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) both,glowPt 1.2s .4s ease-in-out 3}
 .megalab{font-family:var(--fd);font-size:14px;letter-spacing:.08em;color:#f5dfb0;text-shadow:0 1px 3px #000}
-.megaseal.m-or .megalab{color:#ffe08a}.megaseal.m-argent .megalab{color:#eef2f5}.megaseal.m-cuivre .megalab{color:#f2b48a}
+.megaseal.m-or .megalab{color:#ffe08a}.megaseal.m-argent .megalab{color:#eef2f5}.megaseal.m-cuivre .megalab{color:#f2b48a}.megaseal.m-platine .megalab{color:#dcefff}
 .spark{position:fixed;z-index:32;width:7px;height:7px;border-radius:50%;background:#ffe08a;box-shadow:0 0 8px #ffd35a;pointer-events:none}
 @keyframes shine{to{transform:translateX(120%)}}
+@keyframes glowPt{50%{filter:drop-shadow(0 0 16px rgba(180,225,255,1)) drop-shadow(0 3px 3px rgba(0,0,0,.45))}}
 @keyframes glowOr{50%{filter:drop-shadow(0 0 14px rgba(255,205,80,.95)) drop-shadow(0 3px 3px rgba(0,0,0,.45))}}
 .megaseal.out{opacity:0;transition:opacity .35s ease}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--fd);font-weight:600;color:var(--brass);border-bottom:1px solid #5a4330;padding:6px 2px 4px;margin-top:6px}
@@ -269,8 +274,8 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 @media(max-width:520px){.sh-head h2{font-size:17px}.hbtn{padding:4px 8px 4px 10px;font-size:13px}}
 .sh-coin{display:none;width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.4)}
 .sh-rw{display:none;font-family:var(--fd);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:2px 10px;white-space:nowrap}
-.sheet.rw-cuivre,.sheet.rw-argent,.sheet.rw-or{transition:background .3s ease,transform .26s cubic-bezier(.2,.9,.3,1),opacity .2s ease}
-.sheet.rw-cuivre .sh-coin,.sheet.rw-argent .sh-coin,.sheet.rw-or .sh-coin,.sheet.rw-cuivre .sh-rw,.sheet.rw-argent .sh-rw,.sheet.rw-or .sh-rw{display:inline-block}
+.sheet.rw-cuivre,.sheet.rw-argent,.sheet.rw-or,.sheet.rw-platine{transition:background .3s ease,transform .26s cubic-bezier(.2,.9,.3,1),opacity .2s ease}
+.sheet.rw-cuivre .sh-coin,.sheet.rw-argent .sh-coin,.sheet.rw-or .sh-coin,.sheet.rw-platine .sh-coin,.sheet.rw-cuivre .sh-rw,.sheet.rw-argent .sh-rw,.sheet.rw-or .sh-rw,.sheet.rw-platine .sh-rw{display:inline-block}
 .sheet.rw-cuivre{--fr:#b56a35;--fr2:rgba(181,106,53,.25);background:linear-gradient(170deg,#f6e2c8,#e6c9a0)}
 .sheet.rw-cuivre .sh-coin{background:radial-gradient(circle at 35% 30%,#f2b48a,#c06a35 55%,#7d3c17)}
 .sheet.rw-cuivre .sh-rw{color:#fbe3cc;background:linear-gradient(#c06a35,#7d3c17)}
@@ -286,6 +291,11 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .sheet.rw-cuivre .sh-foot{background:rgba(222,190,150,.95)}
 .sheet.rw-argent .sh-foot{background:rgba(214,213,206,.95)}
 .sheet.rw-or .sh-foot{background:rgba(236,205,130,.95)}
+.sheet.rw-platine{--fr:#8fa6c4;--fr2:rgba(200,230,255,.85);background:linear-gradient(170deg,#f3f7fb,#d6e1ec);box-shadow:0 10px 30px #000,0 0 28px rgba(170,215,255,.55)}
+.sheet.rw-platine .sh-coin{background:radial-gradient(circle at 35% 30%,#ffffff,#cfe0ee 40%,#8fa6c4 70%,#4c5f7e);box-shadow:0 0 10px rgba(170,215,255,.9)}
+.sheet.rw-platine .sh-rw{color:#26364b;background:linear-gradient(#f4f9ff,#9fb4cf)}
+.sheet.rw-platine h2{color:#33465f}
+.sheet.rw-platine .sh-foot{background:rgba(214,225,236,.95)}
 .sh-head{display:flex;align-items:center;gap:8px;padding:12px 10px 4px 18px}
 .sh-head h2{flex:1;margin:0;font-family:var(--fd);font-size:20px}
 .x{cursor:pointer;width:42px;height:42px;border-radius:8px;border:none;background:transparent;color:var(--soft);font-size:28px;line-height:1}
@@ -880,11 +890,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const OLD_STAT = {todo:"backlog", doing:"encours", done:"termine", abandon:"annule"};
   const CLOSED = ["termine","annule"];
   const NEXT = {backlog:{to:"encours",l:"Partir ▶",c:"go"}, encours:{to:"termine",l:"Accomplir ✓",c:"ok"}, termine:{to:"backlog",l:"Rouvrir ↺",c:""}, annule:{to:"backlog",l:"Rouvrir ↺",c:""}};
-  const REW = [{id:"",l:"Aucune"},{id:"cuivre",l:"Cuivre"},{id:"argent",l:"Argent"},{id:"or",l:"Or"}];
+  const REW = [{id:"",l:"Aucune"},{id:"cuivre",l:"Cuivre"},{id:"argent",l:"Argent"},{id:"or",l:"Or"},{id:"platine",l:"Platine"}];
   const DIF = [{id:"",l:"Aucune"},{id:"facile",l:"Facile"},{id:"moyen",l:"Moyen"},{id:"difficile",l:"Difficile"},{id:"combattant",l:"Inhumain"}];
   const OLD_DIF = {ardue:"moyen", epique:"difficile"};
-  const RW = {cuivre:1,argent:2,or:3}, DL = {facile:1,moyen:2,difficile:3,combattant:4};
-  const REWV = {cuivre:2,argent:5,or:10}, DIFM = {facile:1,moyen:1.5,difficile:2,combattant:3};
+  const RW = {cuivre:1,argent:2,or:3,platine:4}, DL = {facile:1,moyen:2,difficile:3,combattant:4};
+  const REWV = {cuivre:2,argent:5,or:10,platine:20}, DIFM = {facile:1,moyen:1.5,difficile:2,combattant:3};
   const RANKS = [[0,"Apprenti"],[40,"Écuyer"],[120,"Chevalier"],[300,"Champion"],[600,"Héros"],[1000,"Légende"]];
   const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
   const MOISL = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -921,9 +931,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 
   // Sceau de cire (dessiné une fois, réutilisé partout)
   (() => { let d=""; for(let k=0;k<=104;k++){ const a=k/104*Math.PI*2, r=45+Math.sin(a*13)*3.2; d+=(k?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1); }
-    document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${[["sealS","#9b2c1f","#8a2418","#c0503c","#f3d9b6"],["seal-cuivre","#a2552a","#86421d","#d68a58","#fde3c8"],["seal-argent","#9199a3","#737b85","#e3e8ec","#ffffff"],["seal-or","#cf9a22","#a9760d","#ffe08a","#fff6d6"]].map(([id,a,b,c,k])=>`<symbol id="${id}" viewBox="0 0 100 100"><path d="${d}Z" fill="${a}"/><circle cx="50" cy="50" r="31" fill="${b}" stroke="${c}" stroke-width="2.5"/><path d="M35 51 L46 62 L66 39" fill="none" stroke="${k}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".16"/></symbol>`).join("")}</svg>`); })();
+    document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${[["sealS","#9b2c1f","#8a2418","#c0503c","#f3d9b6"],["seal-cuivre","#a2552a","#86421d","#d68a58","#fde3c8"],["seal-argent","#9199a3","#737b85","#e3e8ec","#ffffff"],["seal-or","#cf9a22","#a9760d","#ffe08a","#fff6d6"],["seal-platine","#a9bccf","#7f93ad","#eef6ff","#ffffff"]].map(([id,a,b,c,k])=>`<symbol id="${id}" viewBox="0 0 100 100"><path d="${d}Z" fill="${a}"/><circle cx="50" cy="50" r="31" fill="${b}" stroke="${c}" stroke-width="2.5"/><path d="M35 51 L46 62 L66 39" fill="none" stroke="${k}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".16"/></symbol>`).join("")}</svg>`); })();
   const SEAL = `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sealS"/></svg>`;
-  const metalOf = r => ["cuivre","argent","or"].includes(r) ? r : "";
+  const metalOf = r => ["cuivre","argent","or","platine"].includes(r) ? r : "";
   const sealOf = m => m ? `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#seal-${m}"/></svg>` : SEAL;
   // Éclat autour d'un sceau d'or
   function sparks(x, y, n, spread){
@@ -1239,11 +1249,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   function megaSeal(rew){
     if(!motion()) return;
-    const mt = metalOf(rew), lab = {cuivre:"Récompense de cuivre", argent:"Récompense d'argent", or:"Récompense d'or"}[mt] || "";
+    const mt = metalOf(rew), lab = {cuivre:"Récompense de cuivre", argent:"Récompense d'argent", or:"Récompense d'or", platine:"Récompense de platine"}[mt] || "";
     const m = document.createElement("div"); m.className = "megaseal"+(mt?" m-"+mt:""); m.setAttribute("aria-hidden","true");
     m.innerHTML = `<span class="bigseal${mt?" m-"+mt:""}">${sealOf(mt)}</span><span class="stamptag${mt?" m-"+mt:""}">Accomplie</span>${lab?`<span class="megalab">${lab}</span>`:""}`;
     document.body.appendChild(m);
-    if(mt==="or") setTimeout(()=>{ const r = m.querySelector(".bigseal").getBoundingClientRect(); sparks(r.left+r.width/2, r.top+r.height/2, 26, 130); }, 330);
+    if(mt==="or"||mt==="platine") setTimeout(()=>{ const r = m.querySelector(".bigseal").getBoundingClientRect(); sparks(r.left+r.width/2, r.top+r.height/2, 26, 130); }, 330);
     setTimeout(()=>m.classList.add("out"), 1000); setTimeout(()=>m.remove(), 1400);
   }
   // ---------- Passage de rang : fanfare et bannière ----------
@@ -1572,7 +1582,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
           const mt = metalOf(out.recompense);
           const s = document.createElement("span"); s.className = "bigseal sync"+(mt?" m-"+mt:""); s.innerHTML = sealOf(mt); row.appendChild(s);
           const tg = document.createElement("span"); tg.className = "stamptag"+(mt?" m-"+mt:""); tg.textContent = "Accomplie"; row.appendChild(tg);
-          if(mt==="or") setTimeout(()=>{ const r = s.getBoundingClientRect(); sparks(r.left+r.width/2, r.top+r.height/2, 14, 60); }, 580);
+          if(mt==="or"||mt==="platine") setTimeout(()=>{ const r = s.getBoundingClientRect(); sparks(r.left+r.width/2, r.top+r.height/2, 14, 60); }, 580);
           row.classList.add("thud");
           const btn = wrap.querySelector(".act");
           setTimeout(()=>fly((btn||wrap).getBoundingClientRect(), g), 620);
@@ -1682,7 +1692,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   function sheetRw(){
     const r = metalOf(getPill("p_rw")), f = $("#editForm");
-    f.classList.remove("rw-cuivre","rw-argent","rw-or"); if(r) f.classList.add("rw-"+r);
+    f.classList.remove("rw-cuivre","rw-argent","rw-or","rw-platine"); if(r) f.classList.add("rw-"+r);
     const st = getPill("p_st") || "backlog", sb = $("#b_st"); sb.dataset.v = st; sb.textContent = lbl(STAT, st); sb.setAttribute("aria-label", "Statut : "+lbl(STAT, st));
   }
   function updGain(){

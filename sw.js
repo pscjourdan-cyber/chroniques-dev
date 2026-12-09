@@ -1,4 +1,4 @@
-const V="chroniques-v58", SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","fond-bibliotheque.webp","fond-biblio-g.webp","fond-biblio-d.webp"];
+const V="chroniques-v59", SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","fond-bibliotheque.webp","fond-biblio-g.webp","fond-biblio-d.webp"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{
