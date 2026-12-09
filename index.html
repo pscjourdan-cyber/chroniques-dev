@@ -1817,11 +1817,23 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     strokes.forEach(([at,dur])=>{ const n = ac.createBufferSource(), hp = ac.createBiquadFilter(), bp = ac.createBiquadFilter(), g = ac.createGain(), f0 = 3000+900*Math.random();
       n.buffer = pencilBuf(ac, dur); hp.type = "highpass"; hp.frequency.value = 1500;
       bp.type = "bandpass"; bp.Q.value = .9; bp.frequency.setValueAtTime(f0, t+at); bp.frequency.linearRampToValueAtTime(f0*1.25, t+at+dur);
-      g.gain.setValueAtTime(0, t+at); g.gain.linearRampToValueAtTime(.11, t+at+.012); g.gain.setValueAtTime(.09, t+at+dur*.7); g.gain.linearRampToValueAtTime(0, t+at+dur);
+      g.gain.value = 0; g.gain.setValueAtTime(0, t+at); g.gain.linearRampToValueAtTime(.11, t+at+.012); g.gain.setValueAtTime(.09, t+at+dur*.7); g.gain.linearRampToValueAtTime(0, t+at+dur);
       n.connect(hp).connect(bp).connect(g).connect(ac.destination); n.start(t+at); n.stop(t+at+dur+.01); }); }
+  // Page qu'on tourne (changement d'onglet, de vue ou de mois) : souffle qui monte, froissement, puis la page qui retombe
+  function sfxNoise(ac, sec, shape){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0), n = d.length; for(let i=0;i<n;i++) d[i] = (Math.random()*2-1)*(shape ? shape(i/n) : 1); return b; }
+  function sfxPlay(ac, buf, t, chain, pts){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; let nd = s; chain.forEach(f=>{ nd.connect(f); nd = f; });
+    g.gain.value = 0; g.gain.setValueAtTime(0, t); pts.forEach(([dt,v])=>g.gain.linearRampToValueAtTime(v, t+dt)); nd.connect(g).connect(ac.destination); s.start(t); }
+  function sfxFilt(ac, type, f, q){ const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; if(q!=null) b.Q.value = q; return b; }
+  function pageTurn(){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+.005, D = .42, T = t+D*.82;
+    const bp = sfxFilt(ac,"bandpass",900,.7); bp.frequency.setValueAtTime(700,t); bp.frequency.exponentialRampToValueAtTime(3200,t+D*.55); bp.frequency.exponentialRampToValueAtTime(1400,t+D);
+    sfxPlay(ac, sfxNoise(ac,D,()=>Math.random()<.012 ? 3 : 1), t, [sfxFilt(ac,"highpass",350), bp], [[.04,.05],[D*.55,.16],[D*.8,.07],[D,0]]);
+    sfxPlay(ac, sfxNoise(ac,.07,x=>Math.pow(1-x,3)), T, [sfxFilt(ac,"bandpass",1800,1)], [[.004,.14],[.07,0]]);
+    const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; o.frequency.setValueAtTime(140,T); o.frequency.exponentialRampToValueAtTime(70,T+.08);
+    g.gain.setValueAtTime(.06,T); g.gain.exponentialRampToValueAtTime(.001,T+.1); o.connect(g).connect(ac.destination); o.start(T); o.stop(T+.12); }
   const CLIC_UTILE = "button, a[href], [role=button], [role=tab], [role=switch], [role=menuitem], [role=radio], .pill, .row, .ev, [data-sort], [data-nav], [data-clear], summary, select, input[type=checkbox], input[type=radio]";
   window.addEventListener("click", e=>{ const el = e.target.closest && e.target.closest(CLIC_UTILE); if(!el || el.disabled || el.getAttribute("aria-disabled")==="true") return;
-    const t0 = performance.now(); setTimeout(()=>{ if(soundOn && sfxAt < t0-5) pencil(); }, 0); }, true);
+    const t0 = performance.now(); const page = el.matches("[data-tab], [data-view], [data-nav]");
+    setTimeout(()=>{ if(soundOn && sfxAt < t0-5) (page ? pageTurn : pencil)(); }, 0); }, true);
   function noiseBuf(ac, sec){ const b = ac.createBuffer(1, Math.max(1, ac.sampleRate*sec|0), ac.sampleRate), d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1; return b; }
   function hoof(at, vol=.16){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime+at;
     [[0,900,vol],[.07,700,vol*.7]].forEach(([dt,f,v])=>{ const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
