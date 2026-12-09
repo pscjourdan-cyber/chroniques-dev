@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#1d0a22">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Chroniques</title>
-<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme");if(pqT==="fl"){document.documentElement.dataset.theme="fl";document.write('<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=VT323&display=swap" rel="stylesheet">');}}catch(e){}</script>
+<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme");if(pqT==="fl"){document.documentElement.dataset.theme="fl";document.write('<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&display=swap" rel="stylesheet">');}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +123,80 @@ html[data-theme="fl"] .crans .bh{fill:#05020f}
 html[data-theme="fl"] .crans .ring{fill:none;stroke:var(--sk);stroke-width:1.6}
 html[data-theme="fl"] .decor::before,html[data-theme="fl"] .decor::after{content:none}
 html[data-theme="fl"] .credit{display:none}
+/* Lot F : virage « rouillé, déglingué, mercenaires à l'arrache » (prime sur les lots B-E) */
+html[data-theme="fl"]{
+  --wood:#1a1714;--wood-2:#3a332b;--plank:#120f0c;
+  --parch:#c9c2b4;--parch-2:#a59d8e;--ink:#1e1a16;--soft:#5a5046;
+  --wax:#c4561d;--brass:#ffb347;--line:#7d7366;--gold:#e8b923;
+  --rust:#c4561d;--hazard:#e8b923;--blood:#9e2a1f;--chalk:#e9e4d8;
+  --fd:"Barlow",system-ui,sans-serif;--fb:"Barlow",system-ui,sans-serif;--ft:"Black Ops One","Barlow Condensed",Impact,sans-serif;
+}
+html[data-theme="fl"] body{background:#1a1714;color:var(--chalk)}
+html[data-theme="fl"] .decor{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(20,12,6,.55)),linear-gradient(180deg,rgba(20,12,6,.45),rgba(20,12,6,.1) 45%,rgba(20,12,6,.45)),url(fond-espace.webp) 50% 45%/cover no-repeat #1a1714}
+html[data-theme="fl"] h1{color:var(--brass);letter-spacing:.06em;text-shadow:0 0 8px rgba(255,138,42,.75),2px 2px 0 #000;animation:flNeon 7s steps(1) infinite}
+@keyframes flNeon{0%,91%,93%,96%,100%{opacity:1}92%,95%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){html[data-theme="fl"] h1{animation:none}}
+html[data-theme="fl"] h1::after{color:rgba(255,179,71,.55)}
+@media (max-width:600px){html[data-theme="fl"] h1::after{color:var(--rust);font-family:"Barlow Condensed",var(--fb);font-weight:700}}
+html[data-theme="fl"] header{border-bottom:3px solid transparent;border-image:repeating-linear-gradient(135deg,var(--hazard) 0 10px,#1e1a16 10px 20px) 1;box-shadow:0 8px 12px -10px #000}
+html[data-theme="fl"] .count{color:#d8cfbf}
+html[data-theme="fl"] .xp{border-color:#5a5046;background:#120f0c}
+html[data-theme="fl"] .xp i{background:linear-gradient(90deg,var(--rust),var(--brass))}
+html[data-theme="fl"] .xpt{color:#b8ad9c}
+html[data-theme="fl"] .purse{border-color:#5a5046;background:rgba(18,15,12,.85);box-shadow:inset 0 0 8px rgba(255,179,71,.2)}
+html[data-theme="fl"] .purse b{color:var(--brass);text-shadow:0 0 6px rgba(255,138,42,.7)}
+html[data-theme="fl"] .tab{border-color:#5a5046;background:linear-gradient(#3a332b,#26211c);color:#d8cfbf;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="fl"] .tab[aria-selected="true"]{background:linear-gradient(#ffc06a,#e8902a);border-color:#ffb347;color:#1e1a16;box-shadow:0 0 12px rgba(255,138,42,.6)}
+html[data-theme="fl"] .thead button{color:#b8ad9c}
+/* Lignes et fiche : tôle patinée, rivets, coulures de rouille */
+html[data-theme="fl"] :is(.row,.paper,.sheet){background-image:
+  radial-gradient(ellipse 60px 16px at 92% 100%,rgba(150,70,20,.45),transparent),
+  radial-gradient(ellipse 26px 34px at 6% 0%,rgba(150,70,20,.35),transparent),
+  repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),
+  linear-gradient(180deg,#cdc6b8,#a59d8e)}
+html[data-theme="fl"] .row{border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.6)}
+html[data-theme="fl"] .row::after{content:"";position:absolute;inset:5px;pointer-events:none;background:
+  radial-gradient(circle at 3px 3px,#e0d8c8 0 1.5px,#5a5046 2.6px,transparent 3.2px) 0 0/7px 7px no-repeat,
+  radial-gradient(circle at 3px 3px,#e0d8c8 0 1.5px,#5a5046 2.6px,transparent 3.2px) 100% 0/7px 7px no-repeat,
+  radial-gradient(circle at 3px 3px,#e0d8c8 0 1.5px,#5a5046 2.6px,transparent 3.2px) 0 100%/7px 7px no-repeat,
+  radial-gradient(circle at 3px 3px,#e0d8c8 0 1.5px,#5a5046 2.6px,transparent 3.2px) 100% 100%/7px 7px no-repeat}
+html[data-theme="fl"] .rowwrap:nth-child(3n+1) .row::before{content:"";position:absolute;left:-9px;top:5px;width:44px;height:13px;background:rgba(196,190,174,.88);transform:rotate(-28deg);box-shadow:0 1px 2px rgba(0,0,0,.45);pointer-events:none;z-index:1}
+html[data-theme="fl"] .paper{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.6)}
+html[data-theme="fl"] .nail{background:radial-gradient(circle at 40% 35%,#e0d8c8,#7d7366 50%,#3a332b);box-shadow:0 1px 2px #000}
+html[data-theme="fl"] .grp{color:var(--blood)}
+html[data-theme="fl"] .sheet{border:4px solid #3a332b;border-radius:6px;box-shadow:0 0 0 1px #000,0 10px 30px #000}
+html[data-theme="fl"] .sheet.rw-cuivre{--fr:#8a4a20;--fr2:rgba(196,86,29,.25);border-color:#6a3a1a;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#d6c3b0,#b39a82)}
+html[data-theme="fl"] .sheet.rw-argent{--fr:#8d9bb0;--fr2:rgba(255,255,255,.5);border-color:#6e7684;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 2px,transparent 2px 7px),linear-gradient(180deg,#d4d6d8,#a9adb3)}
+html[data-theme="fl"] .sheet.rw-or{--fr:#9e2a1f;--fr2:rgba(158,42,31,.3);border-color:#9e2a1f;box-shadow:0 0 0 1px #000,0 0 22px rgba(158,42,31,.5),0 10px 30px #000;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#d2bfb5,#a88f84)}
+html[data-theme="fl"] .sheet.rw-platine{--fr:#1b1714;--fr2:rgba(232,185,35,.35);border-color:#1b1714;box-shadow:0 0 0 2px var(--hazard),0 0 0 4px #1b1714,0 0 26px rgba(232,185,35,.35),0 10px 30px #000;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#c3beb3,#8f897e)}
+html[data-theme="fl"] .sheet .sh-foot,html[data-theme="fl"] .sheet.rw-or .sh-foot,html[data-theme="fl"] .sheet.rw-platine .sh-foot{background:rgba(58,51,43,.96);border-top:3px solid transparent;border-image:repeating-linear-gradient(135deg,var(--hazard) 0 8px,#1e1a16 8px 16px) 1}
+html[data-theme="fl"] .sheet .sh-foot .ghost{color:#e9e4d8}
+html[data-theme="fl"] :is(.fi,.pill){background:#e4ddcf;border-color:#7d7366;border-radius:3px}
+html[data-theme="fl"] .pill[aria-pressed="true"]{background:#1e1a16;color:var(--brass);border-color:#1e1a16;box-shadow:0 0 0 2px rgba(255,138,42,.55)}
+html[data-theme="fl"] .btn{border:2px solid #1e1a16;border-radius:3px;background:linear-gradient(#d8682a,#9a3f12);color:#fff;text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 #000}
+html[data-theme="fl"] .btn.danger{background:linear-gradient(#b8382a,#7a1a12);border-color:#1e1a16}
+html[data-theme="fl"] .gain b{color:var(--blood)}
+html[data-theme="fl"] .grab{background:#7d7366}
+html[data-theme="fl"] .stbtn[data-v="backlog"]{background:#6a5e52}
+html[data-theme="fl"] .stbtn[data-v="encours"]{background:#c4561d}
+html[data-theme="fl"] .stbtn[data-v="termine"]{background:#5f7d4f}
+html[data-theme="fl"] .stbtn[data-v="annule"]{background:#3a332b}
+html[data-theme="fl"] .np textarea{background:repeating-linear-gradient(transparent 0 27px,rgba(90,80,70,.3) 27px 28px)}
+/* Boutons d'étape : plaque à bandes de danger */
+html[data-theme="fl"] .act .alab{font-family:"Barlow Condensed",var(--fb);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#1e1a16;background:repeating-linear-gradient(135deg,var(--hazard) 0 6px,#2a241e 6px 12px);padding:0 5px;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000;border:1px solid #1e1a16}
+html[data-theme="fl"] .act.go .alab,html[data-theme="fl"] .act.ok .alab{color:#fff}
+/* Larguées : scotch rouge « ANNULÉ » et poussière (remplace le givre) */
+html[data-theme="fl"] .row.ab{filter:saturate(.3) brightness(.85);background-image:radial-gradient(circle at 20% 40%,rgba(120,110,95,.4),transparent 30%),radial-gradient(circle at 80% 70%,rgba(120,110,95,.35),transparent 25%),linear-gradient(180deg,#b5ad9f,#8f877a)}
+html[data-theme="fl"] .row.ab::before{content:"ANNULÉ";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);width:auto;height:auto;padding:1px 26px;background:rgba(158,42,31,.82);color:#f3e6d0;font:700 13px/1.4 "Barlow Condensed",var(--fb);letter-spacing:.3em;box-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none;z-index:1}
+html[data-theme="fl"] .row.ab .ti{color:#4a4036}
+/* Pièces salies */
+html[data-theme="fl"] .coin.or{background:linear-gradient(160deg,#fff 0 10%,#e06070 22%,#9e1a2a 55%,#4a0a14 88%);filter:drop-shadow(0 0 2px #9e2a1f)}
+html[data-theme="fl"] .coin.argent{background:radial-gradient(circle,transparent 0 46%,rgba(30,30,30,.4) 48% 52%,transparent 54%),repeating-linear-gradient(70deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px),conic-gradient(from 20deg,#eee,#7f8590,#e0e2e6,#5a6068,#eee,#8b9098,#eee)}
+html[data-theme="fl"] .coin.platine{box-shadow:0 0 0 1.5px var(--hazard),0 0 6px rgba(232,185,35,.6)}
+html[data-theme="fl"] .crans.l1{--sk:#b8a888}html[data-theme="fl"] .crans.l2{--sk:#a8825a}html[data-theme="fl"] .crans.l3{--sk:#9a5a3a}html[data-theme="fl"] .crans.l4{--sk:#c4561d}
+/* Ajout : carte qui se matérialise, teintes tôle */
+html[data-theme="fl"] .windpage.tele{background:repeating-linear-gradient(0deg,rgba(255,179,71,.22) 0 1px,transparent 1px 4px),linear-gradient(180deg,rgba(205,198,184,.92),rgba(165,157,142,.9));box-shadow:0 0 0 2px #ffb347,0 0 26px rgba(255,138,42,.7);border-radius:2px}
+html[data-theme="fl"] .foldpage{background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#cdc6b8,#a59d8e);box-shadow:0 0 0 1px #000,0 0 18px rgba(255,138,42,.5)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:#1a110a;min-height:100vh;color:var(--parch);font:17px/1.4 var(--fb);overflow-x:clip}
@@ -1165,7 +1239,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const ch = id!==themeId; themeId = id;
     if(id==="med") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = id;
     try { localStorage.setItem(THKEY, id); } catch(e){}
-    if(id==="fl" && !document.getElementById("flFonts")) document.head.insertAdjacentHTML("beforeend", '<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=VT323&display=swap" rel="stylesheet">');
+    if(id==="fl" && !document.getElementById("flFonts")) document.head.insertAdjacentHTML("beforeend", '<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&display=swap" rel="stylesheet">');
     if(typeof repStore!=="undefined"){ repliques = repStore[themeId]; const rb = document.getElementById("btnRepl"); if(rb) rb.textContent = `${tr("repliques")} (${repliques.length})`; }
     themeLabels(); if(ch) sealSprite();
     if(ch && typeof render==="function" && ready) render();
