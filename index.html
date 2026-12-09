@@ -735,7 +735,7 @@ html.still .tu-ring{animation:none}
     <div class="pop profpop" id="pop_prof" hidden>
       <span class="fl">Rangs</span>
       <ol class="ladder" id="ladder"></ol>
-      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
+      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
       <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
@@ -1078,10 +1078,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       let migrated = false;
       unsub = c.onSnapshot(snap => {
         const wasReady = ready; synced = true; ready = true; banner("");
-        const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? qd.data().liste : null);
+        const pd = snap.docs.find(d => d.id===PDOC); setReserve(pd ? pd.data().liste : null);
+        const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? qd.data().liste : null); keepReserve();
         const bd = snap.docs.find(d => d.id===BDOC); setBareme(bd ? bd.data() : null);
         const rd = snap.docs.find(d => d.id===RDOC); setRepliques(rd ? rd.data().liste : null);
-        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC).map(d => Object.assign({id:d.id}, d.data())));
+        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC).map(d => Object.assign({id:d.id}, d.data())));
         try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch(e){}
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
@@ -1436,6 +1437,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   let repliques = null; try { repliques = JSON.parse(localStorage.getItem(RCACHE)||"null"); } catch(e){}
   function setRepliques(l){ repliques = Array.isArray(l) ? l : ANE0.slice(); try { localStorage.setItem(RCACHE, JSON.stringify(repliques)); } catch(e){} const n = $("#btnRepl"); if(n) n.textContent = `Répliques de l'âne (${repliques.length})`; }
   async function saveRepliques(l){ setRepliques(l); if(col && !local){ try { await col.doc(RDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des répliques refusé : "+(e&&e.message||e)); } } }
+  // ---------- Réserve privée : copie des citations de Pérusse gardée dans le compte (document _reserve, jamais dans le dépôt) ----------
+  const PDOC = "_reserve", PCACHE = DEMO ? "pq-essai-reserve" : "pq-reserve";
+  let reserve = []; try { reserve = JSON.parse(localStorage.getItem(PCACHE)||"[]"); if(!Array.isArray(reserve)) reserve = []; } catch(e){ reserve = []; }
+  const isPer = x => typeof x==="string" || (x && typeof x==="object" && x.a==="François Pérusse");
+  function setReserve(l){ reserve = Array.isArray(l) ? l : []; try { localStorage.setItem(PCACHE, JSON.stringify(reserve)); } catch(e){} const b = $("#btnPer"); if(b){ b.hidden = !reserve.length; b.textContent = `Ajouter les citations de Pérusse (${reserve.length})`; } }
+  // Toute citation de Pérusse présente dans la liste est recopiée dans la réserve (une seule fois)
+  async function keepReserve(){
+    const have = new Set(reserve.map(qText)), add = quotes.filter(x => isPer(x) && !have.has(qText(x))); if(!add.length) return;
+    const l = reserve.concat(add); setReserve(l);
+    if(col && !local){ try { await col.doc(PDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement de la réserve refusé : "+(e&&e.message||e)); } } }
   // ---------- Barème des pièces (Profil) ----------
   const BDOC = "_bareme", BCACHE = DEMO ? "pq-essai-bareme" : "pq-bareme";
   const okNum = (v, ch) => typeof v==="number" && ch.includes(v);
@@ -1471,7 +1482,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     setBareme(d); bmClose(); render(); toast("Barème enregistré");
     if(col && !local){ try { await col.doc(BDOC).set(d); } catch(e){ banner("Enregistrement du barème refusé : "+(e&&e.message||e)); } }
   });
-  async function saveQuotes(l){ setQuotes(l); if(col && !local){ try { await col.doc(QDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
+  async function saveQuotes(l){ setQuotes(l); keepReserve(); if(col && !local){ try { await col.doc(QDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
   // Une citation est soit un texte (ancien format, signé François Pérusse), soit {t: texte, a: auteur ou film}
   const qText = x => typeof x==="string" ? x : (x&&x.t)||"", qAuthor = x => (x&&typeof x==="object"&&x.a) || "François Pérusse";
   // Ligne de source (œuvre · personnage), seulement ce qui est connu
@@ -1534,7 +1545,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(neuves.length || maj) await saveCur(liste.concat(neuves)); return {n:neuves.length, maj};
   }
   let lastQ = "", quoteTimer = null;
-  setQuotes(quotes); setRepliques(repliques);
+  setQuotes(quotes); setRepliques(repliques); setReserve(reserve); keepReserve();
+  $("#btnPer").addEventListener("click", async ()=>{ closePops();
+    const have = new Set(quotes.map(qText)), add = reserve.filter(x => !have.has(qText(x)));
+    if(!add.length){ toast("Les citations de Pérusse sont déjà toutes dans ta liste."); return; }
+    await saveQuotes(quotes.concat(add)); toast(`${add.length} citation${add.length>1?"s":""} de Pérusse ajoutée${add.length>1?"s":""}.`); });
   const qmCount = () => { const n = curL().length; $("#qm_n").textContent = ANE() ? (n ? `${n} ${W(n)}. L'âne en dit une au hasard quand il part en route.` : "Aucune réplique : l'âne part en silence.") : n ? `${n} citations en réserve. Une s'affiche au hasard à chaque chronique accomplie.` : "Aucune citation pour l'instant."; };
   function qmOpen(k){ qk = k; const a = ANE();
     $("#qm_t").textContent = a ? "Répliques de l'âne" : "Citations";
