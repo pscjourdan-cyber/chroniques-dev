@@ -794,6 +794,21 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 .det::after{content:" ▾"}.det[aria-expanded="true"]::after{content:" ▴"}
 .sheet.fold #catFields,.sheet.fold #e_link{display:none}
 #p_cat.end,#p_dif.end,#p_date.end,#p_rw.end{-webkit-mask-image:none!important;mask-image:none!important}
+/* Récompense en tuiles (choix A, tous thèmes) */
+#p_rw.rwt{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding:6px 0 0!important;margin-right:0!important}
+#p_rw .rwt-t{--mc:#b9a274;position:relative;flex-direction:column;justify-content:flex-start!important;gap:3px;min-height:0!important;padding:8px 2px 6px!important;border-radius:12px;border:1.5px solid rgba(0,0,0,.14);opacity:.78;font-weight:400;transition:transform .15s,box-shadow .15s,opacity .15s,background .15s}
+#p_rw .rwt-t .coin{width:30px;height:30px}
+#p_rw .rwt-n{font-size:13px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p_rw .rwt-v{font-size:12px;font-weight:700;color:var(--soft)}
+#p_rw .rwt-t[aria-pressed="true"]{opacity:1;color:var(--ink);font-weight:800;border:2.5px solid var(--mc);background:linear-gradient(color-mix(in srgb,var(--mc) 22%,transparent),#fbf4e1);box-shadow:0 0 0 3px color-mix(in srgb,var(--mc) 25%,transparent),0 3px 8px rgba(0,0,0,.25);transform:translateY(-2px)}
+#p_rw .rwt-t[aria-pressed="true"]::after{content:"✓";position:absolute;top:-8px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--mc);color:#fff;font:900 12px/18px sans-serif;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+#p_rw [data-v="cuivre"]{--mc:#c06a35}#p_rw [data-v="argent"]{--mc:#8d949b}#p_rw [data-v="or"]{--mc:#d9a02a}#p_rw [data-v="platine"]{--mc:#6f97c6}
+html[data-theme="fl"] #p_rw .rwt-t{border-radius:4px}
+html[data-theme="fl"] #p_rw .rwt-n{font-family:"Barlow Condensed",var(--fb);font-size:14px}
+html[data-theme="fl"] #p_rw .rwt-t[aria-pressed="true"]{color:#1e1a16;background:linear-gradient(color-mix(in srgb,var(--mc) 25%,transparent),#e4ddcf)}
+html[data-theme="fl"] #p_rw [data-v="cuivre"]{--mc:#c4561d}html[data-theme="fl"] #p_rw [data-v="argent"]{--mc:#8f969e}html[data-theme="fl"] #p_rw [data-v="or"]{--mc:#c0303e}html[data-theme="fl"] #p_rw [data-v="platine"]{--mc:#e8b923}
+.gain.calc{margin:2px 0 0;background:rgba(0,0,0,.05);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.gain.calc .coin{width:16px;height:16px}
 @media(min-width:900px){
   .sheet{max-width:880px}
   .sh-body{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:start}
@@ -970,7 +985,7 @@ html.still .tu-ring{animation:none}
     <div class="sh-body" id="shBody">
       <section class="sec">
         <div><label class="fl" for="e_t">Titre</label><input class="fi" id="e_t" maxlength="140"></div>
-        <div id="w_rw"><span class="fl">Récompense <span class="req" aria-hidden="true">*</span></span><div class="pills" id="p_rw" role="group" aria-label="Récompense (obligatoire)"></div></div>
+        <div id="w_rw"><span class="fl">Récompense <span class="req" aria-hidden="true">*</span></span><div class="pills rwt" id="p_rw" role="group" aria-label="Récompense (obligatoire)"></div></div>
         <div id="w_dif"><span class="fl">Difficulté <span class="req" aria-hidden="true">*</span></span><div class="pills" id="p_dif" role="group" aria-label="Difficulté (obligatoire)"></div></div>
         <p class="gain" id="e_gain"></p>
         <p class="err" id="e_err" role="alert" hidden></p>
@@ -2121,7 +2136,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 
   // ---------- Fiche ----------
   const pillsH = (arr, kind) => arr.map(o=>`<button type="button" class="pill" data-v="${o.id}" aria-pressed="false">${kind==="rw"?coinH(o.id):kind==="dif"?cransH(o.id):kind==="cat"?`<span class="dot" style="background:${o.c}"></span>`:""}${esc(o.l)}</button>`).join("");
-  $("#p_rw").innerHTML = pillsH(REW.filter(o=>o.id),"rw"); $("#p_dif").innerHTML = pillsH(DIF.filter(o=>o.id),"dif");
+  const rwTiles = () => { const v = getPill("p_rw"); $("#p_rw").innerHTML = REW.filter(o=>o.id).map(o=>`<button type="button" class="pill rwt-t" data-v="${o.id}" aria-pressed="${o.id===v}" aria-label="${esc(o.l)}, ${plural(REWV[o.id])}">${coinH(o.id)}<span class="rwt-n">${esc(o.l)}</span><span class="rwt-v">+${REWV[o.id]}</span></button>`).join(""); };
+  $("#p_dif").innerHTML = pillsH(DIF.filter(o=>o.id),"dif");
   $("#p_st").innerHTML = pillsH(STAT,"st"); $("#p_cat").innerHTML = pillsH(CATS,"cat");
   $("#p_date").innerHTML = pillsH(DCH,"date");
   const setPill = (id,v) => document.querySelectorAll(`#${id} .pill`).forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
@@ -2144,8 +2160,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(!editing) return;
     if(!getPill("p_rw") || !getPill("p_dif")){ $("#e_gain").innerHTML = ""; return; }
     const was = stOf(editing.it)==="termine" && !editing.isNew;
-    const g = setGain({statut:"termine", recompense:getPill("p_rw"), difficulte:getPill("p_dif")}, was ? editing.it : null).gain ?? gainOf(editing.it);
-    $("#e_gain").innerHTML = `<span class="coin or"></span>${was ? "A rapporté" : "Rapportera"} <b>${plural(g)}</b>${was ? "" : tr("gain.fut")}`;
+    const r = getPill("p_rw"), d = getPill("p_dif");
+    const g = setGain({statut:"termine", recompense:r, difficulte:d}, was ? editing.it : null).gain ?? gainOf(editing.it);
+    const eg = $("#e_gain"); eg.classList.add("calc");
+    if(was && g!==calcGain({recompense:r, difficulte:d})) eg.innerHTML = `<span class="coin ${metalOf(r)}"></span><span>A rapporté <b>${plural(g)}</b></span>`;
+    else eg.innerHTML = `<span class="coin ${metalOf(r)}"></span><span>${was ? "A rapporté : " : ""}<strong>${esc(lbl(REW,r))}</strong> ${REWV[r]} × ${esc(lbl(DIF,d))} ×${String(DIFM[d]).replace(".",",")} = <b>${plural(g)}</b></span>`;
   }
   ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); if(id==="p_st"){ closePops(true); syncNext(); } if(id==="p_rw"||id==="p_dif") clearMissing(); }));
   function clearMissing(){ ["w_rw","w_dif"].forEach(w=>{ if(getPill(w==="w_rw"?"p_rw":"p_dif")) $("#"+w).classList.remove("missing"); }); if(getPill("p_rw") && getPill("p_dif")) $("#e_err").hidden = true; }
@@ -2209,7 +2228,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#e_ok").textContent = isNew ? "Ajouter une chronique" : "Enregistrer";
     $("#editForm").classList.toggle("is-new", !!isNew); $("#leave").hidden = true;
     $("#e_t").value = it.titre||"";
-    setPill("p_rw", it.recompense||"cuivre"); setPill("p_dif", it.difficulte||"facile"); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id);
+    rwTiles(); setPill("p_rw", it.recompense||"cuivre"); setPill("p_dif", it.difficulte||"facile"); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id);
     $("#e_d").value = it.echeance||""; datePrecise = false; syncDateChips();
     $("#w_rw").classList.remove("missing"); $("#w_dif").classList.remove("missing"); $("#e_err").hidden = true;
     draft = {}; FKEYS.forEach(k=>{ draft[k] = it[k]||""; }); renderFields(catOf(it.cat).id);
