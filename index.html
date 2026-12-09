@@ -1883,7 +1883,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       try {
         const pause = animAct(wrap.querySelector(".act"), to);
         if(pause) await wait(pause);
-        if(to==="encours" && wrap.querySelector(".ic-ane")) gallop(wrap);
+        if(to==="encours" && wrap.querySelector(".ic-ane")){ gallop(wrap);
+          // la ligne ne part vers En route qu'une fois l'âne sorti de l'écran (6 s au plus)
+          for(let k=0; k<60 && document.querySelector(".horse"); k++) await wait(100); }
         if(to==="termine"){
           const row = wrap.querySelector(".row");
           const mt = metalOf(out.recompense);
