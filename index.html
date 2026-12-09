@@ -1891,7 +1891,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     ], {duration:dur, easing:"linear"}).onfinish = () => h.remove();
     const at = (f, fn) => setTimeout(()=>{ if(h.isConnected) fn(); }, f*dur);
     const say = (txt, ms) => { const b = document.createElement("div"); b.className = "bubble"; b.textContent = txt; const hr = h.getBoundingClientRect(); b.style.left = Math.min(vw-110, hr.left+hr.width*.7)+"px"; b.style.top = (hr.top-26)+"px"; document.body.appendChild(b); b.style.left = Math.max(6, Math.min(vw-b.offsetWidth-8, hr.left+hr.width*.7))+"px"; b.style.top = (hr.top+4-b.offsetHeight)+"px";
-      b.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.08)",offset:.2},{opacity:1,transform:"none",offset:.85},{opacity:0}], {duration:ms, easing:"ease-out"}).onfinish = () => b.remove(); };
+      b.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.08)",offset:.2},{opacity:1,transform:"none",offset:.85},{opacity:0}], {duration:ms, easing:"ease-out"}).onfinish = () => b.remove();
+      // la bulle suit la monture pendant qu'elle avance
+      const dx = parseFloat(b.style.left) - hr.left, follow = () => { if(!b.isConnected || !h.isConnected) return; b.style.left = Math.max(6, Math.min(vw-b.offsetWidth-8, h.getBoundingClientRect().left+dx))+"px"; requestAnimationFrame(follow); }; requestAnimationFrame(follow); };
     const sweat = n => { for(let i=0;i<n;i++) setTimeout(()=>{ if(!h.isConnected) return; const hr = h.getBoundingClientRect(), d = document.createElement("i"); d.className = "sweat";
       d.style.left = (hr.left+hr.width*.72)+"px"; d.style.top = (hr.top+hr.height*.1)+"px"; document.body.appendChild(d);
       d.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${-20-Math.random()*25}px,${-14-Math.random()*10}px)`,opacity:1,offset:.4},{transform:`translate(${-36-Math.random()*30}px,30px)`,opacity:0}], {duration:700, easing:"ease-out"}).onfinish = () => d.remove(); }, i*140); };
@@ -1899,10 +1901,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       d.style.cssText = `width:${sz}px;height:${sz}px;left:${hr.left+20}px;top:${hr.top+hr.height-14+Math.random()*6}px`; document.body.appendChild(d);
       d.animate([{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:"translate(-30px,-16px) scale(1.8)"}], {duration:650, easing:"ease-out"}).onfinish = () => d.remove(); };
     for(let i=0;i<6;i++) at(i*.05, dust);
+    // le son suit la traversée entière (âne : sabots au rythme de chaque phase ; Bloub : moteur)
+    if(themeId==="fl") snd("traverse", dur/1000);
+    else { const ph = [[0,.22,.28],[.22,.40,.42],[.40,.56,.7],[.56,.64,1.4],[.75,1,.55]];
+      ph.forEach(([a,b,lt])=>{ for(let x=a*dur/1000; x<b*dur/1000; x+=lt/2) hoof(x, (.08+.06*Math.random())*(x>.88*dur/1000 ? .5 : 1)); });
+      setTimeout(()=>{ if(h.isConnected) snort(); }, .57*dur); // il s'arrête souffler
+      [0,.06,.13].forEach((d,i)=>hoof(.64*dur/1000+d, .18-.04*i)); } // le trébuchement
     at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
     at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); });
     at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
-    if(repliques.length) at(.58, ()=>say(qText(draw("ane", repliques)), 1600)); // réplique au hasard juste avant qu'il trébuche
+    if(repliques.length) at(.22, ()=>say(qText(draw("ane", repliques)), 2200)); // réplique au hasard dès le premier jalon (quand il ralentit)
     at(.64, ()=>{ h.classList.add("trip"); for(let i=0;i<4;i++) dust(); });
     at(.75, ()=>{ h.classList.remove("trip"); h.style.setProperty("--lt",".55s"); sweat(2); });
   }
@@ -2314,6 +2322,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     profil(ac, t, out){ const o = flOsc(ac, t, out, "sawtooth", 95, 70, .3, .07, .02), lfo = ac.createOscillator(), lg = ac.createGain();
       lfo.frequency.value = 28; lg.gain.value = 18; lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t+.32);
       flOsc(ac, t+.3, out, "square", 1500, 0, .05, .025); },
+    // Traversée de Bloub : le moteur suit l'écran entier (vite, ralentit, cale à l'arrêt, hoquet au looping, repart en toussotant ; dur en s)
+    traverse(ac, t, out, dur){ const T = f => t+f*dur, o = ac.createOscillator(), g = ac.createGain(), lp = sfxF(ac,"lowpass",1000), am = ac.createOscillator(), ag = ac.createGain(); o.type = "sawtooth";
+      o.frequency.setValueAtTime(78, t); o.frequency.linearRampToValueAtTime(70, T(.22)); o.frequency.linearRampToValueAtTime(56, T(.42)); o.frequency.linearRampToValueAtTime(42, T(.55));
+      o.frequency.setValueAtTime(42, T(.66)); o.frequency.linearRampToValueAtTime(64, T(.76)); o.frequency.linearRampToValueAtTime(74, T(1));
+      am.frequency.setValueAtTime(16, t); am.frequency.linearRampToValueAtTime(7, T(.55)); am.frequency.linearRampToValueAtTime(12, T(.8)); ag.gain.value = .025; am.connect(ag).connect(g.gain);
+      g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.055, t+.12); g.gain.setValueAtTime(.05, T(.42)); g.gain.linearRampToValueAtTime(.022, T(.55));
+      g.gain.setValueAtTime(.022, T(.64)); g.gain.linearRampToValueAtTime(.05, T(.76)); g.gain.setValueAtTime(.05, T(.88)); g.gain.linearRampToValueAtTime(0, T(1));
+      o.connect(lp).connect(g).connect(out); o.start(t); am.start(t); o.stop(T(1)+.05); am.stop(T(1)+.05);
+      [.57,.6,.62].forEach((f,i)=>sfxPl(ac, sfxNz(ac,.08,x=>Math.pow(1-x,2)), T(f), out, [sfxF(ac,"lowpass",650)], [[.005,.12-.02*i],[.08,0]]));
+      flOsc(ac, T(.64), out, "sine", 900, 260, .35, .07, .01); flOsc(ac, T(.645), out, "square", 1300, 500, .2, .02);
+      [.77,.8].forEach(f=>sfxPl(ac, sfxNz(ac,.07,x=>Math.pow(1-x,2)), T(f), out, [sfxF(ac,"lowpass",800)], [[.005,.1],[.07,0]])); },
     // Décoller : le moteur tousse, crachote puis démarre (dur en s)
     partir(ac, t, out, dur){ dur = dur || 1.2;
       [0,.13,.34].forEach((d,i)=>sfxPl(ac, sfxNz(ac,.09,x=>Math.pow(1-x,2)), t+d, out, [sfxF(ac,"lowpass",700)], [[.005,.22-.04*i],[.09,0]]));
@@ -2469,11 +2488,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   function reopenNow(id){
     if(tuto) return;
+    // on repasse sur À l'affiche et on montre la ligne, sans ouvrir la fiche
     tab = "backlog"; savePrefs(); render();
-    setTimeout(()=>{ const it = items.find(x=>x.id===id); if(!it || editing || stOf(it)!=="backlog") return;
-      const row = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"]`);
-      if(row) row.scrollIntoView({block:"nearest", behavior: motion() ? "smooth" : "auto"});
-      openSheet(it, false, row); }, motion() ? 450 : 0);
+    const row = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"]`);
+    if(row) row.scrollIntoView({block:"nearest", behavior: motion() ? "smooth" : "auto"});
   }
   // Bouton d'étape suivante (Partir, Accomplir, Rouvrir) dans le pied de fiche
   function syncNext(){ const b = $("#e_next"); if(!editing || editing.isNew){ b.hidden = true; return; } const n = NEXT[getPill("p_st")||"backlog"]; b.hidden = false; b.textContent = n.l; b.className = "ghost next "+n.c; b.dataset.to = n.to; }
