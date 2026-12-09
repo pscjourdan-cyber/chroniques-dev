@@ -1044,6 +1044,7 @@ header{position:relative;z-index:7}
 .wipe{background:none;border:1px solid var(--wax);color:var(--wax);border-radius:6px;font:700 14px var(--fb);padding:6px 10px;min-height:38px;cursor:pointer;margin-top:4px}
 .wbox h3{color:var(--wax)}
 .wbox p{margin:0}
+.ebox{max-width:440px}.ebox h3{text-align:center}.ebox p{margin:0;line-height:1.45}.ebox ul{margin:0;padding-left:1.2em;line-height:1.45}.ebox li{margin:.15em 0}
 .btn.danger{background:linear-gradient(#b3261e,#7a130d)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---------- Tuto de première connexion ---------- */
@@ -1229,6 +1230,11 @@ html.still .tu-ring{animation:none}
   <h3 id="wm_t"></h3>
   <p id="wm_d"></p>
   <div class="qfoot"><span class="sp"></span><button type="button" class="ghost" id="wm_no"></button><button type="button" class="btn danger" id="wm_ok"></button></div>
+</div></div>
+<div class="qmodal" id="em" hidden role="dialog" aria-modal="true" aria-labelledby="em_t" aria-describedby="em_d"><div class="qbox ebox">
+  <h3 id="em_t"></h3>
+  <div id="em_d"></div>
+  <div class="qfoot"><span class="sp"></span><button type="button" class="btn" id="em_ok"></button></div>
 </div></div>
 <footer class="foot"><a class="credit" href="https://pngtree.com" target="_blank" rel="noopener">Fond : Pngtree</a></footer>
 <script type="module">
@@ -1477,8 +1483,23 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#who").textContent = "Mode essai : tes chroniques restent sur cet appareil.";
     const o = $("#btnOut"); o.hidden = false; o.textContent = "Quitter l'essai";
     o.addEventListener("click", ()=>{ try { localStorage.removeItem("pq-essai-on"); } catch(e){} location.href = location.pathname; });
-    render(); tutoMaybe();
+    render(); essaiHello(); tutoMaybe();
   }
+  // Pop-up d'accueil à l'arrivée dans l'essai (bouton « Essayer sans compte » ou lien ?essai)
+  function essaiHello(){
+    if(!/[?&]essai(=|&|$)/.test(location.search)) return;
+    try { const u = new URL(location.href); u.searchParams.delete("essai"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch(e){}
+    $("#em_t").textContent = TT("Bienvenue dans l'essai !", "Bienvenue à bord, recrue !");
+    $("#em_d").innerHTML = TT(
+      "<p>Ici, tu es libre de faire tout ce que tu veux pour tester : rien ne peut casser.</p><ul><li>Ajoute, modifie, accomplis, abandonne ou supprime des chroniques.</li><li>Fouille ton profil : thème, citations, barème, répliques de l'âne…</li><li>Tout reste sur cet appareil, aucun compte n'est nécessaire.</li></ul><p>Pour sortir, « Quitter l'essai » est dans ton profil.</p>",
+      "<p>Ici, tu es libre de faire tout ce que tu veux pour tester : rien ne peut exploser (enfin, presque).</p><ul><li>Ajoute, modifie, boucle, largue ou pulvérise des missions.</li><li>Fouille ton profil de bord : thème, citations, barème, répliques de Bloub…</li><li>Tout reste sur cet appareil, aucun compte n'est nécessaire.</li></ul><p>Pour sortir, « Quitter l'essai » est dans ton profil.</p>");
+    $("#em_ok").textContent = TT("C'est parti !", "On décolle !");
+    setTimeout(()=>{ $("#em").hidden = false; $("#em_ok").focus(); }, document.getElementById("splash") ? 2500 : 300);
+  }
+  { const close = () => { $("#em").hidden = true; };
+    $("#em_ok").addEventListener("click", close);
+    $("#em").addEventListener("click", e=>{ if(e.target.id==="em") close(); });
+    document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#em").hidden) close(); }); }
   async function init(){
     $("#btnEssai").addEventListener("click", ()=>{ location.href = location.pathname + "?essai"; });
     if(DEMO) return initDemo();
@@ -3266,7 +3287,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(tutoAsked) return; tutoAsked = true;
     const force = /[?&]tuto(=|&|$)/.test(location.search);
     if(!force && (tutoSeen() || (!DEMO && items.length))) return;
-    const go = () => { if(needLogin || tuto) return; if(!$("#m").hidden || !$("#wm").hidden || !$("#qm").hidden){ return setTimeout(go, 1500); } tutoStart(); };
+    const go = () => { if(needLogin || tuto) return; if(!$("#m").hidden || !$("#wm").hidden || !$("#qm").hidden || !$("#em").hidden){ return setTimeout(go, 600); } tutoStart(); };
     setTimeout(go, document.getElementById("splash") ? 2600 : 400);
   }
   $("#btnTuto").addEventListener("click", ()=>{ closePops(); tutoStart(); });
