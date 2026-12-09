@@ -639,6 +639,11 @@ html[data-theme="fl"] .sqfin{background:rgba(232,185,35,.16);border-color:rgba(1
 .np[hidden]{display:none}
 .np-scroll{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:stretch}
 .np-paper.rolling{overflow:hidden}
+/* Notes déroulées : le parchemin occupe 90 % de la fiche (demande de Pascal) */
+.np{padding:0}
+.np .np-scroll{width:90%;max-width:none;height:90%}
+.np .np-paper{flex:0 0 auto;height:calc(100% - 20px);min-height:0;box-sizing:border-box}
+.np .np-paper textarea{flex:1 1 auto;min-height:0;max-height:none;resize:none}
 .np-rod.spin{background-size:100% 6px;animation:rodSpin .12s linear infinite}
 @keyframes rodSpin{to{filter:brightness(1.18)}}
 .np-rod{height:14px;margin:0 -10px;border-radius:7px;background:linear-gradient(#b07a3e,#6e4320 60%,#4a2a12);box-shadow:0 3px 6px rgba(0,0,0,.45);position:relative;z-index:1}
