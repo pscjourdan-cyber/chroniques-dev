@@ -569,6 +569,55 @@ textarea.fi{min-height:84px;resize:vertical}
 .windfx{position:fixed;inset:0;z-index:12;pointer-events:none;width:100%;height:100%}
 .windfx path{fill:none;stroke:rgba(255,248,228,.75);stroke-width:2;stroke-linecap:round}
 
+/* Notes : aperçu de 3 lignes ; sous-quêtes (liste à cocher) */
+.scroll-btn.has{align-items:flex-start;padding-top:8px;padding-bottom:8px;flex-basis:100%}
+.scroll-btn.has .scroll-ic{margin-top:3px}
+.scroll-btn #e_nprev{display:flex;flex-direction:column;min-width:0;white-space:normal}
+.scroll-btn.has .np-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;line-height:22px;overflow-wrap:anywhere}
+.scroll-btn .np-more{font:italic 13px var(--fb);color:var(--soft);margin-top:3px}
+.scroll-btn .np-more[hidden]{display:none}
+.sq{display:flex;flex-direction:column;gap:4px}
+.sqh{display:flex;align-items:center;gap:10px}
+.sqh .fl{margin:0}
+.sqn{font:700 14px var(--fb);color:var(--soft);white-space:nowrap}
+.sqbar{flex:1;height:8px;border-radius:5px;background:rgba(106,86,64,.18);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+.sqbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a04a,#f5d27a);transition:width .3s}
+.squl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sqli{display:flex;align-items:center;gap:8px;min-height:40px;border-bottom:1px dotted rgba(106,86,64,.35)}
+.sqck{flex:none;cursor:pointer;width:26px;height:26px;padding:0;border:2px solid #6a5640;border-radius:4px;background:rgba(255,250,235,.7);display:grid;place-items:center;transform:rotate(-2deg);color:transparent;font:700 14px/1 var(--fb)}
+.sqli.ok .sqck{border:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c84a3a,#9b2c1f 60%,#6e1c12);box-shadow:0 1px 2px rgba(0,0,0,.4);color:#fbe9d0;transform:none}
+.sqtx{flex:1;min-width:0;border:none;background:transparent;font:16px var(--fb);color:var(--ink);padding:6px 2px;outline:none;border-radius:4px}
+.sqtx:focus-visible{box-shadow:0 0 0 2px rgba(124,33,23,.3)}
+span.sqtx{overflow-wrap:anywhere}
+.sqli.ok .sqtx{text-decoration:line-through;text-decoration-color:rgba(155,44,31,.7);color:var(--soft)}
+.sqx{flex:none;cursor:pointer;width:34px;height:34px;border:none;background:none;color:var(--soft);font:20px/1 system-ui;opacity:.65;border-radius:6px}
+.sqx:hover{opacity:1;background:rgba(106,86,64,.12)}
+.sqadd{display:flex;align-items:center;gap:8px;min-height:40px}
+.sqadd .sqplus{flex:none;cursor:pointer;width:26px;height:26px;padding:0;border:none;background:none;color:var(--wax);font:700 22px/1 var(--fb)}
+.sqadd input{flex:1;min-width:0;border:none;border-bottom:1px dashed rgba(106,86,64,.45);background:transparent;font:italic 15px var(--fb);color:var(--ink);padding:6px 2px;outline:none}
+.sqadd input:focus{border-bottom-style:solid;font-style:normal}
+.sqfin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(61,122,58,.12);border:1px solid rgba(61,122,58,.45);font:600 15px var(--fb);color:var(--ink)}
+.sqfin[hidden]{display:none}
+.sqfin span{flex:1 1 100%}
+.sqfin .btn,.sqfin .ghost{min-height:36px;padding:4px 12px}
+/* Ligne de la liste : compteur dépliable et 1re ligne des notes */
+.row .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-weight:400}
+.sqpill{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:700 12.5px var(--fb);color:var(--ink);background:rgba(106,86,64,.14);border:1px solid rgba(106,86,64,.25);border-radius:10px;padding:2px 8px 2px 7px;min-height:26px}
+.sqpill .mb{width:28px;height:5px;border-radius:3px;background:rgba(106,86,64,.25);overflow:hidden}.sqpill .mb i{display:block;height:100%;background:#c9a04a}
+.nex{display:block;max-width:100%;font:italic 400 13.5px/1.35 var(--fb);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nic{display:inline-block;vertical-align:-1px;margin:0 6px 0 2px;width:14px;height:10px;position:relative;border-radius:1px;background:linear-gradient(#f6ead0,#e2c98f);border:1px solid #8a6a3a}
+.nic::before,.nic::after{content:"";position:absolute;left:-2px;right:-2px;height:3px;border-radius:2px;background:#8a5a2b}.nic::before{top:-2px}.nic::after{bottom:-2px}
+.sqdrop{position:relative;z-index:1;background:linear-gradient(170deg,rgba(251,244,225,.96),rgba(241,228,195,.96));color:var(--ink);padding:2px 14px 6px 22px;border-top:1px dashed rgba(106,86,64,.45)}
+.sqdrop .sqli{min-height:36px}.sqdrop .sqck{width:22px;height:22px;font-size:12px}.sqdrop .sqtx{font-size:15px}
+html[data-theme="fl"] .sqbar{border-radius:2px;background:#3a332b}
+html[data-theme="fl"] .sqbar i{background:repeating-linear-gradient(90deg,#e8b923 0 10px,#c4561d 10px 12px)}
+html[data-theme="fl"] .sqck{border:2px solid #5a5046;border-radius:3px;background:#2a251f;transform:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+html[data-theme="fl"] .sqli.ok .sqck{border-radius:3px;background:radial-gradient(circle,#ffd36b,#e8b923 50%,#c4561d);box-shadow:0 0 8px rgba(232,185,35,.8);color:#1e1a16}
+html[data-theme="fl"] .sqli.ok .sqtx{text-decoration-color:#c4561d}
+html[data-theme="fl"] .sqadd .sqplus{color:#c4561d}
+html[data-theme="fl"] .sqpill .mb i{background:#e8b923}
+html[data-theme="fl"] .sqdrop{background:linear-gradient(170deg,#ddd8cb,#cbc4b5)}
+html[data-theme="fl"] .sqfin{background:rgba(232,185,35,.16);border-color:rgba(196,86,29,.55)}
 /* Parchemin des notes */
 .notes-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sec{display:flex;flex-direction:column;gap:inherit}
@@ -1039,8 +1088,9 @@ html.still .tu-ring{animation:none}
         <div id="w_dif"><span class="fl">Difficulté <span class="req" aria-hidden="true">*</span></span><div class="pills" id="p_dif" role="group" aria-label="Difficulté (obligatoire)"></div></div>
         <p class="gain" id="e_gain"></p>
         <p class="err" id="e_err" role="alert" hidden></p>
-        <div class="notes-row"><span class="fl">Notes</span><button type="button" class="scroll-btn" id="e_nb" aria-haspopup="dialog" aria-controls="np"><span class="scroll-ic" aria-hidden="true"></span><span id="e_nprev" data-t="notes.ouvrir">Dérouler le parchemin</span></button></div>
+        <div class="notes-row"><span class="fl">Notes</span><button type="button" class="scroll-btn" id="e_nb" aria-haspopup="dialog" aria-controls="np"><span class="scroll-ic" aria-hidden="true"></span><span id="e_nprev"><span class="np-t">Dérouler le parchemin</span><span class="np-more" hidden></span></span></button></div>
       </section>
+      <section class="sec sq" id="sqSec"><div class="sqh"><span class="fl" id="sq_l">Sous-quêtes</span><span class="sqn" id="sq_n"></span><span class="sqbar" aria-hidden="true"><i id="sq_bar"></i></span></div><ul class="squl" id="sq_ul"></ul><div class="sqadd"><button type="button" class="sqplus" id="sq_plus" aria-label="Ajouter">+</button><input id="sq_new" maxlength="140" enterkeyhint="done" autocomplete="off"></div><div class="sqfin" id="sq_fin" hidden><span id="sq_fint"></span><button type="button" class="btn" id="sq_finok"></button><button type="button" class="ghost" id="sq_finno">Plus tard</button></div></section>
       <section class="sec">
         <div><span class="fl">Date prévue</span><div class="pills sm" id="p_date"></div><input class="fi" type="date" id="e_d" aria-label="Date précise" hidden style="margin-top:6px"></div>
       </section>
@@ -1287,10 +1337,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       "vide.encours":"Aucune chronique en route", "vide.encours.d":"Touche « Partir » sur une chronique à l'affiche pour te lancer.",
       "vide.termine":"Aucune chronique accomplie", "vide.termine.d":"Chaque chronique accomplie reçoit son sceau et remplit ta bourse.",
       "vide.annule":"Aucune chronique abandonnée", "vide.annule.d":"Les chroniques auxquelles tu renonces viendront se ranger ici.",
-      "tab.backlog":"À l'affiche", "tab.encours":"En route", "tab.termine":"Accomplies", "tab.annule":"Abandonnées", "cnt.backlog":"à l'affiche", "cnt.encours":"en route", "vide.backlog":"Rien à l'affiche", "unite":"pièce", "unites":"pièces", "rang.max":"rang suprême", "nouveau.rang":"Nouveau rang", "col.fini":"Accomplie le", "gain.fut":" une fois accomplie", "notes.ouvrir":"Dérouler le parchemin", "notes.fermer":"Refermer le parchemin", "login.d1":"Ton tableau de quêtes : maison, achats, démarches, lectures, films…", "splash":"Le carnet s'ouvre…", "bourse.titre":"Bourse : pièces gagnées en accomplissant des chroniques", "bareme":"Barème des pièces", "repliques":"Répliques de l'âne", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque chronique accomplie. Le texte reste une surprise.", "vide.carnet":"Le carnet est déjà vide.", "rangs":"Rangs", "repliques":"Répliques de l'âne", "wipe.t1":"Attention", "wipe.t2":"Vous êtes vraiment sûr ?", "wipe.ok2":"Oui, tout supprimer", "mt.cuivre":"Récompense de cuivre", "mt.argent":"Récompense d'argent", "mt.or":"Récompense d'or", "mt.platine":"Récompense de platine", "mv.encours":"est en route", "mv.backlog":"est de nouveau à l'affiche", "mv.annule":"abandonnée", "mv.termine":"accomplie"
+      "tab.backlog":"À l'affiche", "tab.encours":"En route", "tab.termine":"Accomplies", "tab.annule":"Abandonnées", "cnt.backlog":"à l'affiche", "cnt.encours":"en route", "vide.backlog":"Rien à l'affiche", "unite":"pièce", "unites":"pièces", "rang.max":"rang suprême", "nouveau.rang":"Nouveau rang", "col.fini":"Accomplie le", "gain.fut":" une fois accomplie", "notes.ouvrir":"Dérouler le parchemin", "notes.fermer":"Refermer le parchemin", "notes.suite":"Dérouler le parchemin pour tout lire", "sq.nom":"Sous-quêtes", "sq.add":"Ajouter une sous-quête…", "sq.fin":"Toutes les sous-quêtes sont faites ! Accomplir la chronique ?", "login.d1":"Ton tableau de quêtes : maison, achats, démarches, lectures, films…", "splash":"Le carnet s'ouvre…", "bourse.titre":"Bourse : pièces gagnées en accomplissant des chroniques", "bareme":"Barème des pièces", "repliques":"Répliques de l'âne", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque chronique accomplie. Le texte reste une surprise.", "vide.carnet":"Le carnet est déjà vide.", "rangs":"Rangs", "repliques":"Répliques de l'âne", "wipe.t1":"Attention", "wipe.t2":"Vous êtes vraiment sûr ?", "wipe.ok2":"Oui, tout supprimer", "mt.cuivre":"Récompense de cuivre", "mt.argent":"Récompense d'argent", "mt.or":"Récompense d'or", "mt.platine":"Récompense de platine", "mv.encours":"est en route", "mv.backlog":"est de nouveau à l'affiche", "mv.annule":"abandonnée", "mv.termine":"accomplie"
     }, sfx:{}},
     fl: {nom:"Mercenaire", t:{
-      "app.titre":"Chroniques", "rangs":"Grades", "repliques":"Répliques de Bloub", "chargement":"Allumage des réacteurs…", "stat.backlog":"Sur le radar", "stat.encours":"En orbite", "stat.termine":"Bouclée", "stat.annule":"Larguée", "tab.backlog":"Sur le radar", "tab.encours":"En orbite", "tab.termine":"Bouclées", "tab.annule":"Larguées", "cnt.backlog":"sur le radar", "cnt.encours":"en orbite", "btn.backlog":"Décoller ▶", "btn.encours":"Boucler ✓", "btn.termine":"Relancer ↺", "btn.annule":"Relancer ↺", "rew.cuivre":"Petite prime", "rew.argent":"Prime", "rew.or":"Grosse prime", "rew.platine":"Prime du siècle", "dif.facile":"Peinard", "dif.moyen":"Turbulences", "dif.difficile":"Zone rouge", "dif.combattant":"Trou noir", "rang.0":"Mousse de soute", "rang.1":"Porte-flingue", "rang.2":"Chasseur de primes", "rang.3":"Capitaine de fortune", "rang.4":"Baron du rafiot", "rang.5":"Légende galactique", "vide.backlog":"Rien sur le radar", "vide.encours":"Rien en orbite", "vide.encours.d":"Touche « Décoller » sur une chronique du radar pour te lancer.", "vide.termine":"Aucune mission bouclée", "vide.termine.d":"Chaque mission bouclée reçoit son autocollant et remplit ta réserve de crédits.", "vide.annule":"Rien de largué", "vide.annule.d":"Les chroniques larguées dérivent ici, quelque part dans le vide.", "unite":"crédit", "unites":"crédits", "rang.max":"grade suprême", "nouveau.rang":"Promotion", "col.fini":"Bouclée le", "gain.fut":" une fois bouclée", "notes.ouvrir":"Ouvrir le journal de bord", "notes.fermer":"Fermer le journal de bord", "login.d1":"Ton tableau de bord : maison, achats, démarches, lectures, films…", "splash":"Le vaisseau démarre…", "bourse.titre":"Réserve de crédits : crédits gagnés en bouclant des chroniques", "bareme":"Barème des crédits", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque mission bouclée. Le texte reste une surprise.", "vide.carnet":"La soute est déjà vide.", "wipe.t1":"Autodestruction du carnet ?", "wipe.t2":"Vraiment, vraiment sûr ? Le compte à rebours est lancé.", "wipe.ok2":"Oui, tout pulvériser", "mt.cuivre":"Petite prime", "mt.argent":"Prime", "mt.or":"Grosse prime", "mt.platine":"Prime du siècle", "mv.encours":"est en orbite", "mv.backlog":"est de nouveau sur le radar", "mv.annule":"larguée", "mv.termine":"bouclée"
+      "app.titre":"Chroniques", "rangs":"Grades", "repliques":"Répliques de Bloub", "chargement":"Allumage des réacteurs…", "stat.backlog":"Sur le radar", "stat.encours":"En orbite", "stat.termine":"Bouclée", "stat.annule":"Larguée", "tab.backlog":"Sur le radar", "tab.encours":"En orbite", "tab.termine":"Bouclées", "tab.annule":"Larguées", "cnt.backlog":"sur le radar", "cnt.encours":"en orbite", "btn.backlog":"Décoller ▶", "btn.encours":"Boucler ✓", "btn.termine":"Relancer ↺", "btn.annule":"Relancer ↺", "rew.cuivre":"Petite prime", "rew.argent":"Prime", "rew.or":"Grosse prime", "rew.platine":"Prime du siècle", "dif.facile":"Peinard", "dif.moyen":"Turbulences", "dif.difficile":"Zone rouge", "dif.combattant":"Trou noir", "rang.0":"Mousse de soute", "rang.1":"Porte-flingue", "rang.2":"Chasseur de primes", "rang.3":"Capitaine de fortune", "rang.4":"Baron du rafiot", "rang.5":"Légende galactique", "vide.backlog":"Rien sur le radar", "vide.encours":"Rien en orbite", "vide.encours.d":"Touche « Décoller » sur une chronique du radar pour te lancer.", "vide.termine":"Aucune mission bouclée", "vide.termine.d":"Chaque mission bouclée reçoit son autocollant et remplit ta réserve de crédits.", "vide.annule":"Rien de largué", "vide.annule.d":"Les chroniques larguées dérivent ici, quelque part dans le vide.", "unite":"crédit", "unites":"crédits", "rang.max":"grade suprême", "nouveau.rang":"Promotion", "col.fini":"Bouclée le", "gain.fut":" une fois bouclée", "notes.ouvrir":"Ouvrir le journal de bord", "notes.fermer":"Fermer le journal de bord", "notes.suite":"Ouvrir le journal de bord pour tout lire", "sq.nom":"Objectifs", "sq.add":"Ajouter un objectif…", "sq.fin":"Tous les objectifs sont atteints ! Boucler la mission ?", "login.d1":"Ton tableau de bord : maison, achats, démarches, lectures, films…", "splash":"Le vaisseau démarre…", "bourse.titre":"Réserve de crédits : crédits gagnés en bouclant des chroniques", "bareme":"Barème des crédits", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque mission bouclée. Le texte reste une surprise.", "vide.carnet":"La soute est déjà vide.", "wipe.t1":"Autodestruction du carnet ?", "wipe.t2":"Vraiment, vraiment sûr ? Le compte à rebours est lancé.", "wipe.ok2":"Oui, tout pulvériser", "mt.cuivre":"Petite prime", "mt.argent":"Prime", "mt.or":"Grosse prime", "mt.platine":"Prime du siècle", "mv.encours":"est en orbite", "mv.backlog":"est de nouveau sur le radar", "mv.annule":"larguée", "mv.termine":"bouclée"
     }, sfx:{}}
   };
   const THKEY = DEMO ? "pq-essai-theme" : "pq-theme", TDOC = "_prefs";
@@ -1347,6 +1397,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     return [
       mk("Réparer le robinet qui fuit","maison","backlog","argent","moyen",3,{lieu:"cuisine",notes:"Penser au joint de 15 mm."}),
       mk("Renouveler la carte d'identité","demarches","backlog","or","difficile",-2,{organisme:"Mairie"}),
+      mk("Trouver une crèche","demarches","encours","or","difficile",60,{organisme:"Mairie",notes:"Budget max 600 €/mois.\nInscription avant fin mars.\nDemander la liste complète à la PMI de la mairie.",etapes:[["Crèche municipale Les Lutins",true],["Micro-crèche Les Petits Pas",true],["Crèche parentale La Ribambelle",false],["Assistante maternelle (liste du RAM)",false],["Visiter les 2 crèches retenues",false]].map(([t,ok])=>({id:uid(),t,ok}))}),
       mk("Lire « Le Seigneur des anneaux »","lire","encours","or","combattant",20),
       mk("Acheter une lampe de bureau","achats","backlog","cuivre","facile",null,{prix:"40 €"}),
       mk("Prendre rendez-vous chez le dentiste","sante","encours","cuivre","facile",1),
@@ -1426,7 +1477,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
 
   // ---------- Filtres et tri ----------
-  const matchF = i => (!lateOnly || isLate(i)) && (!fcat || i.cat===fcat) && (!q || fold([i.titre,i.notes].concat(FKEYS.map(k=>i[k])).join(" ")).includes(q));
+  const matchF = i => (!lateOnly || isLate(i)) && (!fcat || i.cat===fcat) && (!q || fold([i.titre,i.notes].concat(FKEYS.map(k=>i[k]), sqOf(i).map(e=>e.t)).join(" ")).includes(q));
   const dateKey = i => stOf(i)==="termine" ? (i.fini||"") : (i.echeance||"");
   function byDate(a,b,d){ const ka=dateKey(a), kb=dateKey(b); if(!ka||!kb) return (ka?0:1)-(kb?0:1); return d*(tab==="termine"?-1:1)*ka.localeCompare(kb); }
   const base = (a,b) => byDate(a,b,1) || (RW[b.recompense]||0)-(RW[a.recompense]||0) || (b.cree||"").localeCompare(a.cree||"");
@@ -1519,9 +1570,39 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const left = isOpen(i) ? "Abandonner" : "";
     return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR">${esc(n.l)}</div><div class="hintL">${left}</div>
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
-      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${st==="termine"?"":coinH(i.recompense)}${cransH(i.difficulte)}<span class="cat"><i style="background:${c.c}"></i>${esc(c.l)}</span></span></span>
+      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${st==="termine"?"":coinH(i.recompense)}${cransH(i.difficulte)}<span class="cat"><i style="background:${c.c}"></i>${esc(c.l)}</span></span>${subLine(i)}</span>
       <span class="c-w">${dateCell(i)}</span>
-      <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${actIc(n.to) ? actIc(n.to)+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div></div>`;
+      <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${actIc(n.to) ? actIc(n.to)+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div>${sqOpen.has(i.id) && sqOf(i).length ? sqDrop(i) : ""}</div>`;
+  }
+  // ---------- Sous-quêtes (champ « etapes » : [{id, t, ok}]) ----------
+  const sqOf = i => Array.isArray(i.etapes) ? i.etapes.filter(e=>e && e.t) : [];
+  const sqOpen = new Set(), sqLater = new Set();
+  const sqDone = l => l.filter(e=>e.ok).length;
+  const sqAllDone = l => l.length > 0 && l.every(e=>e.ok);
+  function subLine(i){
+    const l = sqOf(i), nt = (i.notes||"").trim().split(/\n/).map(x=>x.trim()).find(Boolean);
+    if(!l.length && !nt) return "";
+    const n = sqDone(l), op = sqOpen.has(i.id);
+    const pill = l.length ? `<button type="button" class="sqpill" data-sq="${esc(i.id)}" aria-expanded="${op}" aria-label="${esc(tr("sq.nom"))} : ${n} sur ${l.length}, ${op?"replier":"déplier"}">${esc(tr("sq.nom"))} ${n}/${l.length}<span class="mb" aria-hidden="true"><i style="width:${Math.round(n/l.length*100)}%"></i></span>${op?"▴":"▾"}</button>` : "";
+    const ex = nt ? `<span class="nex"><i class="nic" aria-hidden="true"></i>${esc(nt)}</span>` : "";
+    return `<span class="sub">${pill}${ex}</span>`;
+  }
+  const sqItemH = (e, list) => `<li class="sqli${e.ok?" ok":""}" data-e="${esc(e.id)}"><button type="button" class="sqck" ${list?"data-sqck":"data-ck"} role="checkbox" aria-checked="${!!e.ok}" aria-label="${esc(e.t)}">✓</button>${list ? `<span class="sqtx">${esc(e.t)}</span>` : `<input class="sqtx" value="${esc(e.t)}" maxlength="140" aria-label="${esc(tr("sq.nom"))}">`}<button type="button" class="sqx" ${list?"data-sqdel":"data-del"} aria-label="Retirer « ${esc(e.t)} »">×</button></li>`;
+  function sqDrop(i){
+    const l = sqOf(i), fin = sqAllDone(l) && isOpen(i) && !sqLater.has(i.id);
+    return `<div class="sqdrop" data-id="${esc(i.id)}"><ul class="squl">${l.map(e=>sqItemH(e, true)).join("")}</ul><div class="sqadd"><span class="sqplus" aria-hidden="true">+</span><input data-sqnew placeholder="${esc(tr("sq.add"))}" maxlength="140" enterkeyhint="done" aria-label="${esc(tr("sq.add"))}"></div>${fin ? `<div class="sqfin"><span>${esc(tr("sq.fin"))}</span><button type="button" class="btn" data-sqfin="ok">${esc(NEXT.encours.l)}</button><button type="button" class="ghost" data-sqfin="no">Plus tard</button></div>` : ""}</div>`;
+  }
+  // Cocher, ajouter ou retirer depuis la liste : enregistré tout de suite
+  function sqListChange(id, fn, focusNew){
+    const it = items.find(x=>x.id===id); if(!it) return;
+    const before = sqOf(it), l = fn(before.map(e=>Object.assign({}, e)));
+    const out = Object.assign({}, it, {etapes:l});
+    const started = sqDone(l) > sqDone(before) && stOf(it)==="backlog";
+    if(started){ out.statut = "encours"; lastAct = Date.now(); }
+    if(!sqAllDone(l)) sqLater.delete(id);
+    save(out);
+    if(started){ tab = "encours"; savePrefs(); render(); toast(moveMsg(it, "encours"), it); }
+    if(focusNew){ const inp = document.querySelector(`.sqdrop[data-id="${CSS.escape(id)}"] [data-sqnew]`); if(inp) inp.focus(); }
   }
   const ev = i => `<button type="button" class="ev ${isLate(i)?"late":""}${stOf(i)==="encours"?" enc":""}" data-id="${esc(i.id)}" style="border-left-color:${catOf(i.cat).c}" title="${esc(i.titre)}">${esc(i.titre)}</button>`;
   function byDay(list){ const m={}; list.filter(i=>i.echeance).sort(base).forEach(i=>{(m[i.echeance]=m[i.echeance]||[]).push(i)}); return m; }
@@ -2241,7 +2322,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_d").addEventListener("change", syncDateChips);
 
   // Parchemin des notes
-  function notesPrev(){ const v = $("#e_n").value.trim(), b = $("#e_nb"); b.classList.toggle("has", !!v); $("#e_nprev").textContent = v ? v.replace(/\s+/g," ") : tr("notes.ouvrir"); }
+  function notesPrev(){
+    const v = $("#e_n").value.trim(), b = $("#e_nb"), t = b.querySelector(".np-t"), m = b.querySelector(".np-more");
+    b.classList.toggle("has", !!v); t.textContent = v ? v.replace(/[ \t]+/g," ").replace(/\n{2,}/g,"\n") : tr("notes.ouvrir");
+    m.textContent = tr("notes.suite"); m.hidden = true;
+    if(v) requestAnimationFrame(()=>{ m.hidden = t.scrollHeight <= t.clientHeight + 2; });
+  }
   const npOpen = () => !$("#np").hidden;
   let npAnim = null;
   function scroll(open){
@@ -2290,6 +2376,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#w_rw").classList.remove("missing"); $("#w_dif").classList.remove("missing"); $("#e_err").hidden = true;
     draft = {}; FKEYS.forEach(k=>{ draft[k] = it[k]||""; }); renderFields(catOf(it.cat).id);
     $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
+    sqDraft = sqOf(it).map(e=>Object.assign({}, e)); sqFinNo = sqAllDone(sqDraft); $("#sq_new").value = ""; renderSq();
     $("#e_date").textContent = isNew ? "" : (it.cree ? "Créée le "+fmt(it.cree) : "") + (it.fini ? ` · ${stOf(it)==="termine"?"accomplie":"abandonnée"} le ${fmt(it.fini)}` : "");
     const d = $("#e_del"); d.hidden = isNew; d.textContent = "Supprimer"; delete d.dataset.confirm;
     $("#e_ab").hidden = isNew || !isOpen(it); $("#e_more").hidden = isNew;
@@ -2690,7 +2777,34 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const fades = () => requestAnimationFrame(()=>["p_cat","p_dif","p_date","p_rw"].forEach(id=>edgeFade($("#"+id))));
   // Fermer sans enregistrer : on prévient si quelque chose a changé
   let sig0 = "";
-  function formSig(){ readFields(); return JSON.stringify([$("#e_t").value.trim(), getPill("p_rw"), getPill("p_dif"), getPill("p_st"), getPill("p_cat"), $("#e_d").value, $("#e_n").value, draft]); }
+  function formSig(){ readFields(); return JSON.stringify([$("#e_t").value.trim(), getPill("p_rw"), getPill("p_dif"), getPill("p_st"), getPill("p_cat"), $("#e_d").value, $("#e_n").value, draft, sqDraft.filter(e=>e.t.trim()), $("#sq_new").value.trim()]); }
+  // Sous-quêtes dans la fiche
+  let sqDraft = [], sqFinNo = false;
+  function renderSq(keepFocus){
+    const l = sqDraft, n = sqDone(l);
+    $("#sq_l").textContent = tr("sq.nom"); $("#sq_new").placeholder = tr("sq.add"); $("#sq_new").setAttribute("aria-label", tr("sq.add"));
+    $("#sq_n").textContent = l.length ? `${n}/${l.length}` : ""; $("#sq_bar").parentElement.hidden = !l.length; $("#sq_bar").style.width = l.length ? Math.round(n/l.length*100)+"%" : "0";
+    if(!keepFocus) $("#sq_ul").innerHTML = l.map(e=>sqItemH(e, false)).join("");
+    const st = getPill("p_st")||"backlog", fin = sqAllDone(l) && !sqFinNo && editing && !editing.isNew && (st==="backlog"||st==="encours");
+    $("#sq_fin").hidden = !fin; $("#sq_fint").textContent = tr("sq.fin"); $("#sq_finok").textContent = NEXT.encours.l;
+  }
+  function sqAddDraft(){ const i = $("#sq_new"), t = i.value.trim(); if(!t) return i.focus(); sqDraft.push({id:uid(), t, ok:false}); i.value = ""; sqFinNo = false; renderSq(); i.focus(); }
+  $("#sq_plus").addEventListener("click", sqAddDraft);
+  $("#sq_new").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); sqAddDraft(); } });
+  $("#sq_ul").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.matches("input.sqtx")){ e.preventDefault(); e.target.blur(); } });
+  $("#sq_ul").addEventListener("input", e=>{ const li = e.target.closest(".sqli"); if(!li || !e.target.matches("input.sqtx")) return; const x = sqDraft.find(q=>q.id===li.dataset.e); if(x) x.t = e.target.value; });
+  $("#sq_ul").addEventListener("click", e=>{
+    const li = e.target.closest(".sqli"); if(!li) return; const id = li.dataset.e;
+    if(e.target.closest("[data-del]")){ sqDraft = sqDraft.filter(x=>x.id!==id); return renderSq(); }
+    if(e.target.closest("[data-ck]")){
+      const x = sqDraft.find(q=>q.id===id); if(!x) return; x.ok = !x.ok;
+      if(x.ok && (getPill("p_st")||"backlog")==="backlog" && editing && !editing.isNew){ setPill("p_st","encours"); updGain(); syncNext(); }
+      if(!sqAllDone(sqDraft)) sqFinNo = false;
+      renderSq();
+    }
+  });
+  $("#sq_finok").addEventListener("click", ()=>{ setPill("p_st","termine"); $("#editForm").requestSubmit(); });
+  $("#sq_finno").addEventListener("click", ()=>{ sqFinNo = true; renderSq(); });
   function askClose(){
     if(!editing){ snd("fermer"); return closeSheet(); }
     if(!$("#leave").hidden){ $("#leave").hidden = true; return; }
@@ -2721,6 +2835,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       titre:t, recompense:getPill("p_rw"), difficulte:getPill("p_dif"), echeance:$("#e_d").value||"", statut:st,
       cat, notes:$("#e_n").value,
       ...fields,
+      etapes: sqDraft.map(e=>({id:e.id, t:e.t.trim(), ok:!!e.ok})).concat($("#sq_new").value.trim() ? [{id:uid(), t:$("#sq_new").value.trim(), ok:false}] : []).filter(e=>e.t),
       fini: CLOSED.includes(st) ? (stOf(it)===st && it.fini && !isNew ? it.fini : today()) : ""
     }); setGain(out, isNew ? null : it);
     const accomplished = st==="termine" && (isNew || stOf(it)!=="termine"); lastAct = Date.now();
@@ -2863,17 +2978,28 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       return render();
     }
     const a = e.target.closest("[data-move]"); if(a){ e.stopPropagation(); return move(a.closest(".row").dataset.id, a.dataset.move); }
+    const sp = e.target.closest("[data-sq]"); if(sp){ e.stopPropagation(); const id = sp.dataset.sq; sqOpen.has(id) ? sqOpen.delete(id) : sqOpen.add(id); return render(); }
+    const dr = e.target.closest(".sqdrop");
+    if(dr){ const id = dr.dataset.id, li = e.target.closest(".sqli"), eid = li && li.dataset.e;
+      if(e.target.closest("[data-sqck]")) return sqListChange(id, l => l.map(x => x.id===eid ? Object.assign(x, {ok:!x.ok}) : x));
+      if(e.target.closest("[data-sqdel]")) return sqListChange(id, l => l.filter(x => x.id!==eid));
+      const f = e.target.closest("[data-sqfin]");
+      if(f){ if(f.dataset.sqfin==="ok"){ sqOpen.delete(id); return move(id, "termine"); } sqLater.add(id); return render(); }
+      return; }
     const r = e.target.closest(".row,.ev"); if(r){ if(r.dataset.swiped) return; return openById(r.dataset.id); }
     const day = e.target.closest("[data-day]");
     if(day && view==="month" && matchMedia("(max-width:520px)").matches && day.querySelector(".dots")){ anchor = parse(day.dataset.day); view = "week"; savePrefs(); return render(); }
     if(day) openSheet({id:uid(), titre:"", statut:"backlog", cat: fcat || DEF_CAT, recompense:"cuivre", difficulte:"facile", cree:today(), echeance:day.dataset.day}, true);
   });
-  $("#list").addEventListener("keydown", e=>{ const r=e.target.closest(".row"); if(r && e.target===r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openById(r.dataset.id); } });
+  $("#list").addEventListener("keydown", e=>{
+    const ni = e.target.closest("[data-sqnew]");
+    if(ni && e.key==="Enter"){ e.preventDefault(); const t = ni.value.trim(); if(!t) return; const id = ni.closest(".sqdrop").dataset.id; sqListChange(id, l => l.concat({id:uid(), t, ok:false}), true); return; }
+    const r=e.target.closest(".row"); if(r && e.target===r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openById(r.dataset.id); } });
 
   // Glisser du doigt : à droite = étape suivante, à gauche = abandonner
   let sw = null;
   $("#list").addEventListener("pointerdown", e=>{
-    if(e.pointerType!=="touch" || e.target.closest(".act")) return;
+    if(e.pointerType!=="touch" || e.target.closest(".act,.sqpill")) return;
     const r = e.target.closest(".row"); if(!r) return;
     sw = {r, x:e.clientX, y:e.clientY, dx:0, on:false};
   });
