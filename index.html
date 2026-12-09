@@ -649,6 +649,19 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 .pmenu{display:flex;flex-direction:column;border-top:1px dashed var(--line);padding-top:6px}
 .pmenu button{background:none;border:none;text-align:left;cursor:pointer;font:600 15px var(--fb);color:var(--ink);padding:6px;min-height:38px;border-radius:6px}
 .pmenu button:hover{background:rgba(201,160,74,.2)}
+.btabs{display:flex;gap:12px;flex-wrap:wrap}
+.btab{flex:1 1 180px;border-collapse:collapse;font-size:15px}
+.btab caption{text-align:left;font:700 14px var(--fd);padding-bottom:4px}
+.btab th{text-align:left;font-weight:600;padding:4px 6px 4px 0;white-space:nowrap}
+.btab td{padding:3px 0;text-align:right}
+.btab tr+tr{border-top:1px dashed var(--line)}
+.btab th .coin{vertical-align:-2px;margin-right:6px}
+.btab select{font:600 15px var(--fb);color:var(--ink);background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:6px;padding:4px 6px;min-height:36px;min-width:84px}
+.bgrid{display:grid;grid-template-columns:auto repeat(4,1fr);gap:2px;font-size:13px;text-align:center}
+.bgrid>*{padding:4px 2px;border-radius:4px}
+.bgrid .h{font-weight:700;color:var(--soft)}
+.bgrid .v{background:rgba(201,160,74,.18);font-weight:700}
+@media (max-width:520px){#bm_def{flex-basis:100%;order:3}#bm .qfoot .sp{display:none}#bm_no,#bm_ok{flex:1}}
 .who{margin:0;font-size:13px;color:var(--soft);overflow-wrap:anywhere;border-top:1px dashed var(--line);padding-top:6px}
 .who:empty{display:none}
 header{position:relative;z-index:7}
@@ -702,7 +715,7 @@ header{position:relative;z-index:7}
     <div class="pop profpop" id="pop_prof" hidden>
       <span class="fl">Rangs</span>
       <ol class="ladder" id="ladder"></ol>
-      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button></div>
+      <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnBar">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
       <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
@@ -817,6 +830,18 @@ header{position:relative;z-index:7}
   </details>
   <p class="qhelp" id="qm_msg" role="status"></p>
 </div></div>
+<div class="qmodal" id="bm" hidden role="dialog" aria-modal="true" aria-labelledby="bm_t"><div class="qbox">
+  <div class="qhead"><h3 id="bm_t">Barème des pièces</h3><button type="button" class="x" id="bm_x" aria-label="Fermer">×</button></div>
+  <p class="qhelp">Gain d'une chronique accomplie = pièces de la récompense × multiplicateur de la difficulté (arrondi). Un changement compte pour les prochaines chroniques accomplies ; les gains déjà obtenus ne bougent pas.</p>
+  <div class="btabs">
+    <table class="btab"><caption>Récompense</caption><tbody id="bm_rw"></tbody></table>
+    <table class="btab"><caption>Difficulté</caption><tbody id="bm_dif"></tbody></table>
+  </div>
+  <span class="fl">Aperçu des gains</span>
+  <div class="bgrid" id="bm_grid"></div>
+  <div class="qfoot"><button type="button" class="ghost" id="bm_def">Remettre par défaut</button><span class="sp"></span><button type="button" class="ghost" id="bm_no">Annuler</button><button type="button" class="btn" id="bm_ok">Enregistrer</button></div>
+  <p class="qhelp" id="bm_msg" role="status"></p>
+</div></div>
 <div class="qmodal" id="wm" hidden role="alertdialog" aria-modal="true" aria-labelledby="wm_t" aria-describedby="wm_d"><div class="qbox wbox">
   <h3 id="wm_t"></h3>
   <p id="wm_d"></p>
@@ -894,7 +919,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const DIF = [{id:"",l:"Aucune"},{id:"facile",l:"Facile"},{id:"moyen",l:"Moyen"},{id:"difficile",l:"Difficile"},{id:"combattant",l:"Inhumain"}];
   const OLD_DIF = {ardue:"moyen", epique:"difficile"};
   const RW = {cuivre:1,argent:2,or:3,platine:4}, DL = {facile:1,moyen:2,difficile:3,combattant:4};
-  const REWV = {cuivre:2,argent:5,or:10,platine:20}, DIFM = {facile:1,moyen:1.5,difficile:2,combattant:3};
+  const REWV0 = {cuivre:2,argent:5,or:10,platine:20}, DIFM0 = {facile:1,moyen:1.5,difficile:2,combattant:3};
+  // Barème réglable dans Profil (document _bareme) ; REWV0/DIFM0 = barème d'origine
+  let REWV = Object.assign({}, REWV0), DIFM = Object.assign({}, DIFM0);
+  const REWV_CH = [1,2,3,5,8,10,15,20,25,30,50], DIFM_CH = [1,1.25,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10];
   const RANKS = [[0,"Apprenti"],[40,"Écuyer"],[120,"Chevalier"],[300,"Champion"],[600,"Héros"],[1000,"Légende"]];
   const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
   const MOISL = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -926,7 +954,17 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const stOf = i => STAT.some(s=>s.id===i.statut) ? i.statut : (OLD_STAT[i.statut] || "backlog");
   const isOpen = i => !CLOSED.includes(stOf(i));
   const isLate = i => i.echeance && isOpen(i) && i.echeance < today();
-  const gainOf = i => Math.round((REWV[i.recompense]||1) * (DIFM[i.difficulte]||1));
+  const calcGain = (i, rv, dm) => Math.round(((rv||REWV)[i.recompense]||1) * ((dm||DIFM)[i.difficulte]||1));
+  // Une chronique accomplie garde le gain obtenu ce jour-là (champ gain) ; les anciennes sans gain suivent le barème d'origine
+  const gainOf = i => stOf(i)==="termine" ? (typeof i.gain==="number" ? i.gain : calcGain(i, REWV0, DIFM0)) : calcGain(i);
+  // Fixe le gain d'une chronique enregistrée : figé si rien ne change, recalculé au barème actuel sinon
+  function setGain(out, prev){
+    if(stOf(out)!=="termine"){ delete out.gain; return out; }
+    const same = prev && stOf(prev)==="termine" && prev.recompense===out.recompense && prev.difficulte===out.difficulte;
+    if(same){ if(typeof prev.gain==="number") out.gain = prev.gain; else delete out.gain; }
+    else out.gain = calcGain(out);
+    return out;
+  }
   const rankIdx = t => { let k=0; RANKS.forEach((r,j)=>{ if(t>=r[0]) k=j; }); return k; };
 
   // Sceau de cire (dessiné une fois, réutilisé partout)
@@ -1020,7 +1058,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       unsub = c.onSnapshot(snap => {
         const wasReady = ready; synced = true; ready = true; banner("");
         const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? (qd.data().liste||[]) : []);
-        const next = norm(snap.docs.filter(d => d.id!==QDOC).map(d => Object.assign({id:d.id}, d.data())));
+        const bd = snap.docs.find(d => d.id===BDOC); setBareme(bd ? bd.data() : null);
+        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC).map(d => Object.assign({id:d.id}, d.data())));
         try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch(e){}
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
@@ -1366,6 +1405,41 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const QDOC = "_citations", QCACHE = DEMO ? "pq-essai-citations" : "pq-citations";
   let quotes = []; try { quotes = JSON.parse(localStorage.getItem(QCACHE)||"[]"); if(!Array.isArray(quotes)) quotes = []; } catch(e){ quotes = []; }
   function setQuotes(l){ quotes = l; try { localStorage.setItem(QCACHE, JSON.stringify(l)); } catch(e){} const n = $("#btnQuotes"); if(n) n.textContent = `Citations (${l.length})`; }
+  // ---------- Barème des pièces (Profil) ----------
+  const BDOC = "_bareme", BCACHE = DEMO ? "pq-essai-bareme" : "pq-bareme";
+  const okNum = (v, ch) => typeof v==="number" && ch.includes(v);
+  function setBareme(d){
+    const rv = Object.assign({}, REWV0), dm = Object.assign({}, DIFM0);
+    if(d && typeof d==="object"){ Object.keys(rv).forEach(k=>{ if(d.rew && okNum(d.rew[k], REWV_CH)) rv[k]=d.rew[k]; }); Object.keys(dm).forEach(k=>{ if(d.dif && okNum(d.dif[k], DIFM_CH)) dm[k]=d.dif[k]; }); }
+    REWV = rv; DIFM = dm;
+    try { if(d) localStorage.setItem(BCACHE, JSON.stringify({rew:rv, dif:dm})); else localStorage.removeItem(BCACHE); } catch(e){}
+  }
+  try { setBareme(JSON.parse(localStorage.getItem(BCACHE)||"null")); } catch(e){}
+  const numFr = v => String(v).replace(".", ",");
+  function bmRead(){ const rv = {}, dm = {}; $("#bm_rw").querySelectorAll("select").forEach(s=>rv[s.name]=+s.value); $("#bm_dif").querySelectorAll("select").forEach(s=>dm[s.name]=+s.value); return {rv, dm}; }
+  function bmGrid(){
+    const {rv, dm} = bmRead(), R = REW.filter(r=>r.id), D = DIF.filter(d=>d.id);
+    $("#bm_grid").innerHTML = `<span></span>${R.map(r=>`<span class="h">${coinH(r.id)}</span>`).join("")}` +
+      D.map(d=>`<span class="h">${esc(d.l)}</span>${R.map(r=>`<span class="v">${calcGain({recompense:r.id, difficulte:d.id}, rv, dm)}</span>`).join("")}`).join("");
+  }
+  function bmFill(rv, dm){
+    const sel = (name, v, ch, pre) => `<select name="${name}" aria-label="${name}">${ch.map(c=>`<option value="${c}"${c===v?" selected":""}>${pre}${numFr(c)}</option>`).join("")}</select>`;
+    $("#bm_rw").innerHTML = REW.filter(r=>r.id).map(r=>`<tr><th>${coinH(r.id)}${esc(r.l)}</th><td>${sel(r.id, rv[r.id], REWV_CH, "")}</td></tr>`).join("");
+    $("#bm_dif").innerHTML = DIF.filter(d=>d.id).map(d=>`<tr><th>${esc(d.l)}</th><td>${sel(d.id, dm[d.id], DIFM_CH, "×")}</td></tr>`).join("");
+    bmGrid();
+  }
+  $("#btnBar").addEventListener("click", ()=>{ closePops(); bmFill(REWV, DIFM); $("#bm_msg").textContent = ""; $("#bm").hidden = false; $("#bm_rw select").focus({preventScroll:true}); });
+  $("#bm").addEventListener("change", bmGrid);
+  $("#bm_def").addEventListener("click", ()=>{ bmFill(REWV0, DIFM0); $("#bm_msg").textContent = "Valeurs d'origine remises : enregistre pour les garder."; });
+  const bmClose = () => { $("#bm").hidden = true; };
+  $("#bm_x").addEventListener("click", bmClose); $("#bm_no").addEventListener("click", bmClose);
+  $("#bm").addEventListener("click", e=>{ if(e.target.id==="bm") bmClose(); });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#bm").hidden) bmClose(); });
+  $("#bm_ok").addEventListener("click", async ()=>{
+    const {rv, dm} = bmRead(), d = {rew:rv, dif:dm, maj:today()};
+    setBareme(d); bmClose(); render(); toast("Barème enregistré");
+    if(col && !local){ try { await col.doc(BDOC).set(d); } catch(e){ banner("Enregistrement du barème refusé : "+(e&&e.message||e)); } }
+  });
   async function saveQuotes(l){ setQuotes(l); if(col && !local){ try { await col.doc(QDOC).set({liste:l, maj:today()}); } catch(e){ banner("Enregistrement des citations refusé : "+(e&&e.message||e)); } } }
   // Une citation est soit un texte (ancien format, signé François Pérusse), soit {t: texte, a: auteur ou film}
   const qText = x => typeof x==="string" ? x : (x&&x.t)||"", qAuthor = x => (x&&typeof x==="object"&&x.a) || "François Pérusse";
@@ -1569,7 +1643,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     busy.add(id); lastAct = Date.now(); if(to==="annule") sfx(sCrumple);
     const goRow = document.querySelector(`.rowwrap[data-id="${id}"]`), goBtn = goRow && goRow.querySelector(".act");
     if(to==="encours" && !(motion() && goBtn && goBtn.querySelector(".ic-ane"))) gallop(goRow);
-    const out = Object.assign({}, it, {statut:to, fini: CLOSED.includes(to) ? today() : ""});
+    const out = setGain(Object.assign({}, it, {statut:to, fini: CLOSED.includes(to) ? today() : ""}), it);
     const g = gainOf(out), r0 = rankIdx(purseTotal());
     const wrap = [...document.querySelectorAll(".rowwrap")].find(w=>w.dataset.id===id);
     if(motion() && wrap){
@@ -1701,8 +1775,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     sheetRw();
     if(!editing) return;
     if(!getPill("p_rw") || !getPill("p_dif")){ $("#e_gain").innerHTML = ""; return; }
-    const g = gainOf({recompense:getPill("p_rw"), difficulte:getPill("p_dif")});
     const was = stOf(editing.it)==="termine" && !editing.isNew;
+    const g = setGain({statut:"termine", recompense:getPill("p_rw"), difficulte:getPill("p_dif")}, was ? editing.it : null).gain ?? gainOf(editing.it);
     $("#e_gain").innerHTML = `<span class="coin or"></span>${was ? "A rapporté" : "Rapportera"} <b>${plural(g)}</b>${was ? "" : " une fois accomplie"}`;
   }
   ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); if(id==="p_st"){ closePops(true); syncNext(); } if(id==="p_rw"||id==="p_dif") clearMissing(); }));
@@ -2028,7 +2102,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       cat, notes:$("#e_n").value,
       ...fields,
       fini: CLOSED.includes(st) ? (stOf(it)===st && it.fini && !isNew ? it.fini : today()) : ""
-    });
+    }); setGain(out, isNew ? null : it);
     const accomplished = st==="termine" && (isNew || stOf(it)!=="termine"); lastAct = Date.now();
     const r0 = rankIdx(purseTotal());
     const sh = $("#editForm"), doFold = isNew && !accomplished && view==="list" && motion();
