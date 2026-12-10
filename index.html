@@ -876,6 +876,21 @@ html.still[data-theme="fl"] #splash .bzs{display:none}html.still[data-theme="fl"
 .q-box figcaption{margin-top:14px;font-family:var(--fd);font-size:14px;letter-spacing:.08em;color:#c9a96a}
 .q-box .rk-go{--m1:#f0c35a}
 .q-box .q-src{display:block;margin-top:6px;font-family:inherit;font-size:13px;letter-spacing:.03em;font-style:italic;color:#a88d5c;overflow-wrap:anywhere}
+.wx{flex-direction:column;gap:14px;perspective:600px;overflow:hidden}
+.wx-stage{position:relative;width:min(44vw,180px);aspect-ratio:1;transform-style:preserve-3d;cursor:pointer;outline:none;touch-action:manipulation}
+.wx-stage:focus-visible{outline:3px solid #e6b94d;outline-offset:8px;border-radius:50%}
+.wx-whole,.wx-pc{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.wx .ly{position:absolute;inset:0}.wx .ly svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wx-sh{transform:translateZ(-16px) scale(1.02);filter:blur(6px);opacity:.6}
+.wx-cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wx-crumb{position:absolute;left:50%;top:50%;border-radius:40%;pointer-events:none}
+.wx-rays{position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;pointer-events:none;opacity:0;background:repeating-conic-gradient(rgba(255,214,110,.55) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 65%);mask:radial-gradient(circle,#000 10%,transparent 65%)}
+.wx-hint{margin:0;font:600 13px Cinzel,Georgia,serif;letter-spacing:.06em;color:#c9a96a}
+.wx-q{position:absolute;inset:0;justify-content:center;padding:20px;margin:auto}
+.wx-q blockquote span{display:inline-block;white-space:pre}
+.wx-tmr{display:block;width:150px;height:3px;margin-top:16px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.15)}
+.wx-tmr i{display:block;height:100%;background:#e6b94d;transform-origin:left}
+.wx-close{margin-top:8px;font:600 11px Cinzel,Georgia,serif;letter-spacing:.06em;color:#c9a96a;opacity:.8}
 .qmodal{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,6,3,.7)}
 .qmodal[hidden]{display:none}
 .qbox{width:min(100%,520px);background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #000}
@@ -2268,7 +2283,95 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const line = draw("cit", pool);
     queueOv(done => quoteScreen(qText(line), qAuthor(line), done, qSrc(line))); flushRank();
   }
+  // ---------- Aventurier : cachet de cire en relief à briser avant la citation ----------
+  const WAX = (()=>{
+    const rng = s => () => (s = s*16807 % 2147483647) / 2147483647;
+    const blob = (()=>{ const r = rng(7), p = []; for(let i=0;i<36;i++){ const a = i/36*Math.PI*2, R = 64+(r()-.5)*5+(i%7===0?4:0); p.push((75+Math.cos(a)*R).toFixed(1)+" "+(75+Math.sin(a)*R).toFixed(1)); } return "M"+p.join(" L")+"Z"; })();
+    const svg = (lit, dark) => `<svg viewBox="0 0 150 150" aria-hidden="true"><defs><radialGradient id="wxW" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e8645a"/><stop offset=".55" stop-color="#b3261e"/><stop offset="1" stop-color="#5e0f0a"/></radialGradient><linearGradient id="wxE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f0805"/><stop offset="1" stop-color="#7a1510"/></linearGradient>`
+      + `<filter id="wxL" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".7" specularExponent="28" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".35"/></filter><clipPath id="wxB"><path d="${blob}"/></clipPath></defs>`
+      + `<g ${lit?'filter="url(#wxL)"':""}><path d="${blob}" fill="url(#wxW)"/><circle cx="75" cy="75" r="46" fill="none" stroke="#5e0f0a" stroke-opacity=".55" stroke-width="3"/><circle cx="75" cy="75" r="43" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/><text x="75" y="95" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="58" fill="url(#wxE)">C</text></g>`
+      + (dark ? `<path d="${blob}" fill="#000" opacity="${dark}"/>` : "") + `</svg>`;
+    const layers = (clip) => [5,4,3,2,1,0].map(k=>`<div class="ly" style="${clip||""}transform:translateZ(${-k*2}px)">${svg(k===0, k ? .25+k*.06 : 0)}</div>`).join("");
+    // fissures en étoile depuis un point décentré ; un morceau entre deux fissures
+    function shatter(n, seed){ const r = rng(seed), cx = 72+r()*8, cy = 70+r()*10, a0 = r()*6.28, rays = [];
+      for(let i=0;i<n;i++){ const a = a0+i/n*6.28+(r()-.5)*.5, pts = [[cx,cy]]; let d = 0; while(d<100){ d += 9+r()*7; const j = (r()-.5)*9; pts.push([cx+Math.cos(a)*d-Math.sin(a)*j, cy+Math.sin(a)*d+Math.cos(a)*j]); } rays.push({a, pts}); }
+      rays.sort((p,q)=>p.a-q.a);
+      return { rays, pieces: rays.map((ry,i)=>{ const nx = rays[(i+1)%n]; let a1 = ry.a, a2 = nx.a; if(a2<=a1) a2 += 6.283; const arc = []; for(let a=a1;a<=a2;a+=.15) arc.push([75+Math.cos(a)*110, 75+Math.sin(a)*110]); return { mid:(a1+a2)/2, poly:[...ry.pts, ...arc, ...nx.pts.slice().reverse()] }; }) }; }
+    const pct = p => p.map(([x,y])=>`${(x/1.5).toFixed(2)}% ${(y/1.5).toFixed(2)}%`).join(",");
+    const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e){} };
+    // sons synthétisés (seulement si le son est activé)
+    function tone(f, t, d, v, type, f2){ const a = sfxCtx(); if(!a) return; const o = a.createOscillator(), g = a.createGain(), T = a.currentTime+t; o.type = type||"sine"; o.frequency.setValueAtTime(f,T); if(f2) o.frequency.exponentialRampToValueAtTime(f2,T+d); g.gain.value = 0; g.gain.setValueAtTime(0,T); g.gain.linearRampToValueAtTime(v,T+.004); g.gain.exponentialRampToValueAtTime(.0001,T+d); o.connect(g); g.connect(a.destination); o.start(T); o.stop(T+d+.05); }
+    function nz(t, d, v, ft, f, q, pw){ const a = sfxCtx(); if(!a) return; const b = a.createBuffer(1, Math.max(1,a.sampleRate*d|0), a.sampleRate), c = b.getChannelData(0); for(let i=0;i<c.length;i++) c[i] = (Math.random()*2-1)*Math.pow(1-i/c.length, pw||2);
+      const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), T = a.currentTime+t; s.buffer = b; fl.type = ft; fl.frequency.value = f; if(q) fl.Q.value = q; g.gain.value = 0; g.gain.setValueAtTime(v,T); s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(T); }
+    const S = {
+      land(){ nz(0,.12,.5,"lowpass",350); tone(70,0,.15,.3); },
+      press(){ nz(0,.06,.25,"lowpass",900,0,3); },
+      crack(big){ const v = big?1:.8; nz(0,.03,v,"highpass",big?1400:2200,0,6); for(let i=0;i<(big?7:4);i++) nz(.004+Math.random()*.045,.012,v*.6,"bandpass",2500+Math.random()*2500,2,4); tone(big?95:150,0,.09,big?.45:.25,"sine",big?45:70); },
+      crumble(){ for(let i=0;i<14;i++) nz(.05+Math.random()*.5,.01,.12+Math.random()*.15,"bandpass",3000+Math.random()*3000,3,3); [0,.09,.16].forEach(t=>nz(.32+t,.03,.35,"bandpass",1200+Math.random()*800,2,4)); },
+      reveal(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.25+i*.07,1.6,.08)); tone(55,0,.5,.35,"sine",35); nz(.05,.7,.12,"lowpass",600); }
+    };
+    return function(text, author, done, src){
+      const b = document.createElement("div"); b.className = "qup wx"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
+      b.innerHTML = `<div class="wx-rays"></div><div class="wx-stage" role="button" tabindex="0" aria-label="Briser le sceau"><div class="wx-whole"><div class="ly wx-sh"><svg viewBox="0 0 150 150"><path d="${blob}" fill="#000"/></svg></div>${layers()}</div><svg class="wx-cracks" viewBox="0 0 150 150"></svg></div><p class="wx-hint">Touche pour briser le sceau</p>`;
+      document.body.appendChild(b);
+      const stg = b.querySelector(".wx-stage"), wh = b.querySelector(".wx-whole");
+      let broken = false, closing = false, breath = null;
+      b.animate([{opacity:0},{opacity:1}], {duration:260});
+      stg.animate([{transform:"translateY(-240px) translateZ(160px) rotateX(50deg) rotateZ(-25deg)"},{transform:"translateY(6px) rotateX(-8deg) rotateZ(3deg)",offset:.72},{transform:"none"}], {duration:560, easing:"ease-in"});
+      const tLand = setTimeout(()=>{ S.land(); buzz(12); }, 400);
+      const tBreath = setTimeout(()=>{ breath = wh.animate([{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}], {duration:1100, iterations:Infinity}); }, 620);
+      const auto = setTimeout(()=>brk(), 6000);
+      // le sceau penche sous le doigt ou la souris
+      stg.addEventListener("pointermove", e=>{ if(broken) return; const r = stg.getBoundingClientRect(), x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5; stg.style.transform = `rotateX(${-y*30}deg) rotateY(${x*30}deg)`; });
+      stg.addEventListener("pointerleave", ()=>{ if(!broken) stg.style.transform = ""; });
+      setTimeout(()=>stg.focus({preventScroll:true}), 50);
+      function brk(){
+        if(broken) return; broken = true; clearTimeout(auto); clearTimeout(tBreath); if(breath) breath.cancel(); b.querySelector(".wx-hint").style.visibility = "hidden";
+        const sh = shatter(7, 11), cr = b.querySelector(".wx-cracks"), base = stg.style.transform||"";
+        // fissures limitées au sceau (découpées par sa forme, sans dépasser du bord)
+        cr.innerHTML = `<defs><clipPath id="wxC"><path d="${blob}" transform="translate(75 75) scale(.94) translate(-75 -75)"/></clipPath></defs><g clip-path="url(#wxC)">` + sh.rays.map((ry,i)=>{ const d = "M"+ry.pts.filter(p=>Math.hypot(p[0]-75,p[1]-75)<60).map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L"); return `<path d="${d}" fill="none" stroke="#3f0805" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" data-i="${i}"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1" transform="translate(1 1)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" data-i="${i}"/>`; }).join("") + `</g>`;
+        const drawRays = sel => [...cr.querySelectorAll("path")].filter(p=>sel(+p.dataset.i)).forEach(p=>p.animate([{strokeDashoffset:1},{strokeDashoffset:0}], {duration:140, easing:"ease-out", fill:"forwards"}));
+        S.press();
+        stg.animate([{transform:base},{transform:base+" translateZ(-30px) scale(.88)"}], {duration:110, easing:"ease-out", fill:"forwards"});
+        setTimeout(()=>{ S.crack(false); buzz(30); drawRays(i=>i%2===0); stg.animate([{transform:base+" translateZ(-30px) scale(.88)"},{transform:base+" translateZ(-30px) scale(.88) rotate(2deg)"},{transform:base+" translateZ(-30px) scale(.88) rotate(-2deg)"},{transform:base+" translateZ(-30px) scale(.88)"}], {duration:160, fill:"forwards"}); }, 110);
+        setTimeout(()=>{ S.crack(true); buzz(30); drawRays(i=>i%2===1); }, 300);
+        setTimeout(()=>{ burst(sh); buzz([40,30,70]); }, 460);
+      }
+      function burst(sh){
+        wh.remove(); const cr = b.querySelector(".wx-cracks"); cr.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"});
+        stg.getAnimations().forEach(a=>a.cancel()); stg.style.transform = "";
+        const r = rng(23);
+        sh.pieces.forEach((p,i)=>{ const pc = document.createElement("div"); pc.className = "wx-pc"; pc.innerHTML = layers(`clip-path:polygon(${pct(p.poly)});`); stg.appendChild(pc);
+          const dx = Math.cos(p.mid), dy = Math.sin(p.mid), z = (i%3===0?1:-1)*(180+r()*260), rx = (r()-.5)*540, ry = (r()-.5)*540, rz = (r()-.5)*360, out = 90+r()*90;
+          pc.animate([{transform:"scale(.88)"},{transform:`translate3d(${dx*out*.5}px,${dy*out*.5-30}px,${z*.4}px) rotateX(${rx*.3}deg) rotateY(${ry*.3}deg) rotateZ(${rz*.3}deg)`,offset:.3},{transform:`translate3d(${dx*out}px,${dy*out+260}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`,opacity:0}], {duration:1100+r()*300, easing:"cubic-bezier(.25,.5,.6,1)", fill:"forwards"}); });
+        for(let i=0;i<22;i++){ const c = document.createElement("i"), s = 3+r()*6; c.className = "wx-crumb"; c.style.width = s+"px"; c.style.height = s*.8+"px"; c.style.background = r()<.5 ? "#b3261e" : "#5e0f0a"; stg.appendChild(c);
+          const a = r()*6.28, v = 60+r()*90; c.animate([{transform:"translate(-50%,-50%)"},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-40}px) translateZ(${(r()-.3)*200}px)`,offset:.35},{transform:`translate(${Math.cos(a)*v*1.3}px,${Math.sin(a)*v+220}px) rotate(${r()*400}deg)`,opacity:0}], {duration:900+r()*500, easing:"cubic-bezier(.3,.4,.7,1)", fill:"forwards"}); }
+        S.crumble();
+        b.querySelector(".wx-rays").animate([{opacity:0,transform:"scale(.3) rotate(0)"},{opacity:1,transform:"scale(1) rotate(20deg)",offset:.3},{opacity:0,transform:"scale(1.3) rotate(45deg)"}], {duration:1500, easing:"ease-out"});
+        document.querySelector(".wrap").animate([{transform:"none"},{transform:"translate(-4px,3px)"},{transform:"translate(4px,-2px)"},{transform:"translate(-2px,1px)"},{transform:"none"}], {duration:260});
+        setTimeout(show, 420);
+      }
+      function show(){
+        S.reveal();
+        const f = document.createElement("figure"); f.className = "q-box wx-q";
+        f.innerHTML = `<blockquote></blockquote><figcaption>— ${esc(author)}${src ? `<small class="q-src">${esc(src)}</small>` : ""}</figcaption><span class="wx-tmr"><i></i></span><small class="wx-close">Touche pour fermer</small>`;
+        b.appendChild(f);
+        const bq = f.querySelector("blockquote"), ws = String(text).split(/(\s+)/);
+        bq.innerHTML = ws.map(w=>`<span>${esc(w)}</span>`).join("");
+        [...bq.children].forEach((s,i)=>s.animate([{opacity:0,transform:"scale(1.4)",filter:"blur(4px)"},{opacity:1,transform:"none",filter:"none"}], {duration:520, delay:i*75, fill:"backwards", easing:"cubic-bezier(.2,.8,.3,1)"}));
+        const d = ws.length*75+450, ms = Math.max(4000, Math.min(9000, 2500+50*String(text).length)) + d;
+        [...f.children].slice(1).forEach(x=>x.animate([{opacity:0},{opacity:1}], {duration:400, delay:d, fill:"backwards"}));
+        f.querySelector(".wx-tmr i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:ms, fill:"forwards"});
+        setTimeout(close, ms);
+      }
+      function close(){ if(closing) return; closing = true; clearTimeout(tLand); b.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = () => { b.remove(); if(done) done(); }; }
+      b.addEventListener("click", e=>{ if(broken){ if(b.querySelector(".wx-q")) close(); } else if(e.target.closest(".wx-stage")) brk(); });
+      stg.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); brk(); } });
+      b.addEventListener("keydown", e=>{ if(e.key==="Escape" && broken && b.querySelector(".wx-q")) close(); });
+    };
+  })();
   function quoteScreen(text, author, done, src){
+    if(themeId==="med" && motion()) return WAX(text, author, done, src);
     const b = document.createElement("div"); b.className = "qup"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
     b.innerHTML = `<figure class="q-box"><blockquote>${esc(text)}</blockquote><figcaption>— ${esc(author)}${src ? `<small class="q-src">${esc(src)}</small>` : ""}</figcaption><button type="button" class="btn rk-go">${themeId==="fl" ? "Continuer ▶" : "Continuer ⚔"}</button></figure>`;
     document.body.appendChild(b);
