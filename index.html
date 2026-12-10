@@ -4472,6 +4472,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     try {
       const mine = localStorage.getItem(K) ? [] : essaiMine();
       if(mine.length){
+        for(let i=0; i<60 && document.getElementById("splash"); i++) await new Promise(r=>setTimeout(r, 250)); // après la cinématique
         const garder = localStorage.getItem("pq-essai-garder")==="1" || await ask(
           TT("Reprendre ton essai ?", "Récupérer tes missions d'essai ?"),
           `<p>Tu as ${mine.length} chronique${mine.length>1?"s":""} créée${mine.length>1?"s":""} pendant l'essai sur cet appareil. Les ajouter à ton compte ?</p><p>Les exemples de l'essai ne sont pas repris.</p>`,
