@@ -1432,7 +1432,9 @@ html.still .empty .mas *,html.still .empty .mas{animation:none!important}
 html[data-theme="fl"] .fab{bottom:calc(var(--dkh) + 10px);border-color:#ffb347;background:linear-gradient(#ffc06a,#e8902a);color:#1e1a16;border-radius:10px}
 html[data-theme="fl"] .bar.stuck{background:linear-gradient(rgba(14,10,8,.96),rgba(14,10,8,.88))}
 /* B3 : console Mercenaire repliée en permanence (téléphone), redéployée seulement pendant l'arrivée des capsules */
-@property --dkh{syntax:"<length>";inherits:true;initial-value:0px}
+/* fluidité : --dkh n'est plus hérité par toute la page (sinon chaque image de la transition recalculait les ~1000 éléments de la liste) ; seuls les éléments qui l'utilisent le reprennent de leur parent */
+@property --dkh{syntax:"<length>";inherits:false;initial-value:0px}
+html[data-theme="fl"] :is(body,.decor,.decor>*,.wrap,.fab),html[data-theme="fl"] .decor::before{--dkh:inherit}
 @media (max-width:600px){
   html[data-theme="fl"]{transition:--dkh .35s ease}
   html[data-theme="fl"].dkmin{--dkh:64px}
@@ -2340,9 +2342,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     b.querySelector(".rk-ribbon").animate([{transform:"scaleX(0)",opacity:0},{transform:"scaleX(1.06)",opacity:1,offset:.7},{transform:"scaleX(1)"}], {duration:500, delay:650, easing:"ease-out", fill:"backwards"});
     go.animate([{opacity:0},{opacity:1}], {duration:400, delay:1600, fill:"backwards"});
     const cols = ["#ffe08a","#f0c35a","#b8392a","#fbe9bd","#8d4cb5","#3d7a3a"];
-    const burst = (at, n) => setTimeout(()=>{ if(gone || skipped) return; const cx = innerWidth/2, cy = innerHeight*.42;
+    const burst = (at, n) => setTimeout(()=>{ if(gone || skipped) return; const vw = innerWidth, cx = vw/2, cy = innerHeight*.42;
       for(let i=0;i<n;i++){ const sp = document.createElement("i"); if(i%2){ sp.className = "c"; sp.style.background = cols[i%cols.length]; } b.appendChild(sp);
-        const a = Math.random()*Math.PI*2, r = 120+Math.random()*Math.min(innerWidth,560)*.45, rot = Math.round(Math.random()*720-360);
+        const a = Math.random()*Math.PI*2, r = 120+Math.random()*Math.min(vw,560)*.45, rot = Math.round(Math.random()*720-360);
         sp.style.left = cx+"px"; sp.style.top = cy+"px";
         sp.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*r*.7}px,${Math.sin(a)*r*.7}px) rotate(${rot/2}deg)`,opacity:1,offset:.45},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*r}px,${Math.sin(a)*r+140}px) rotate(${rot}deg)`,opacity:0}], {duration:1500+Math.random()*700, easing:"cubic-bezier(.2,.7,.4,1)", fill:"forwards"}).onfinish = () => sp.remove();
       } }, at);
@@ -2605,9 +2607,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     o.querySelector(".ex-txt").animate([{opacity:0,transform:"translateY(20px)"},{opacity:1,transform:"none"}], {duration:500, delay:900, fill:"backwards"});
     go.animate([{opacity:0},{opacity:1}], {duration:400, delay:1700, fill:"backwards"});
     const cols = fl ? ["#35e0ff","#f2b632","#ff4fa3","#9dff4f","#fff"] : ["#ffe08a","#f0c35a","#b8392a","#fbe9bd","#8d4cb5","#3d7a3a"];
-    const burst = (at, n) => setTimeout(()=>{ if(gone || skipped) return; const cx = innerWidth/2, cy = innerHeight*.4;
+    const burst = (at, n) => setTimeout(()=>{ if(gone || skipped) return; const vw = innerWidth, cx = vw/2, cy = innerHeight*.4;
       for(let i=0;i<n;i++){ const sp = document.createElement("i"); sp.style.background = cols[i%cols.length]; o.appendChild(sp);
-        const a = Math.random()*Math.PI*2, r = 140+Math.random()*Math.min(innerWidth,620)*.5, rot = Math.round(Math.random()*720-360);
+        const a = Math.random()*Math.PI*2, r = 140+Math.random()*Math.min(vw,620)*.5, rot = Math.round(Math.random()*720-360);
         sp.style.left = cx+"px"; sp.style.top = cy+"px";
         sp.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*r*.7}px,${Math.sin(a)*r*.7}px) rotate(${rot/2}deg)`,opacity:1,offset:.45},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*r}px,${Math.sin(a)*r+160}px) rotate(${rot}deg)`,opacity:0}], {duration:1700+Math.random()*800, easing:"cubic-bezier(.2,.7,.4,1)", fill:"forwards"}).onfinish = () => sp.remove();
       } }, at);
@@ -4644,6 +4646,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       voice(t+.25,.55,{p:[[0,420],[.4,620],[1,380]],w:[[0,"e"],[.5,"a"]],v:.14,breath:.25,pan:-.5,pan2:0}); };
     // un toucher saute l'animation : les bruitages déjà programmés se taisent (la chaîne suivante repart propre)
     const hush=()=>{ if(!POST) return; const p=POST; POST=null; OUT=null; try{ p.gain.setTargetAtTime(0, ac.currentTime, .02); setTimeout(()=>p.disconnect(), 250); }catch(e){} };
+    // fluidité : réverbération et bruits de base préparés pendant les temps morts, après le premier geste (le son est alors débloqué),
+    // au lieu de l'être au premier bruitage, en plein milieu d'une animation (≈ 30 ms de calcul d'un coup sur téléphone)
+    (function(){ const ric=window.requestIdleCallback||(f=>setTimeout(f,200)), job=[()=>on(), ()=>noiseBuf("pink"), ()=>noiseBuf("brown"), ()=>noiseBuf("white")]; let k=0, armed=false;
+      const next=()=>ric(()=>{ if(k>=job.length) return; const sa=sfxAt, ok=on()!=null; sfxAt=sa; if(!ok){ armed=false; return; } job[k++](); if(k<job.length) next(); }, {timeout:4000});
+      const go=()=>{ if(armed || k>=job.length) return; armed=true; setTimeout(next, 600); };
+      ["pointerup","keyup"].forEach(t=>addEventListener(t, go, {passive:true})); })();
     return {AV, FL, BQ, play, hush, DEL:DELS}; })();
   // ---------- Supprimer avec une animation : Aventurier = la ligne brûle depuis le coin, Mercenaire = larguée par le sas dans un courant d'air ----------
   const DEL = (()=>{ const R=Math.random, rr=(a,b)=>a+R()*(b-a), cl=(x,a,b)=>Math.max(a,Math.min(b,x)), ease=x=>1-Math.pow(1-cl(x,0,1),3), easeIn=x=>Math.pow(cl(x,0,1),2);
@@ -4651,21 +4659,31 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const vn=(x,y)=>{ const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; };
     const fbm=(x,y)=>vn(x,y)*.6+vn(x*2.1+7,y*2.1+3)*.3+vn(x*4.3+1,y*4.3+9)*.1;
     // toile plein écran posée au-dessus de tout le temps de l'effet
-    function stage(){ const cv=document.createElement("canvas"), dpr=Math.min(2,window.devicePixelRatio||1); cv.className="delfx"; cv.setAttribute("aria-hidden","true");
-      const W=innerWidth, H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; document.body.appendChild(cv); const c=cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0); return {cv,c,W,H}; }
+    // band = [haut, bas] : toile limitée à une bande de l'écran (moins de pixels à effacer et à composer) ; les coordonnées restent celles de l'écran
+    function stage(band){ const cv=document.createElement("canvas"), dpr=Math.min(2,window.devicePixelRatio||1); cv.className="delfx"; cv.setAttribute("aria-hidden","true");
+      const W=innerWidth, H=innerHeight, Y=band?Math.max(0,Math.floor(band[0])):0, h=band?Math.min(H,Math.ceil(band[1]))-Y:H;
+      cv.width=W*dpr; cv.height=Math.max(1,h)*dpr; if(band){ cv.style.top=Y+"px"; cv.style.height=Math.max(1,h)+"px"; cv.style.bottom="auto"; }
+      document.body.appendChild(cv); const c=cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,-Y*dpr); return {cv,c,W,H,Y,h}; }
     const P=o=>Object.assign({a:0,vx:0,vy:0,r:0,vr:0,s:R()*9},o);
     function step(ps,dt){ for(let i=ps.length-1;i>=0;i--){ const p=ps[i]; p.a+=dt; if(p.a>=p.m){ ps.splice(i,1); continue; }
       if(p.k==="flame"){ p.vy-=60*dt; p.vx+=rr(-30,30)*dt; } else if(p.k==="ember"){ p.vy-=10*dt; p.vx+=rr(-40,40)*dt; } else if(p.k==="smoke") p.vy-=8*dt;
       else if(p.k==="ash"){ p.vy=Math.min(p.vy+40*dt,28); p.vx+=Math.sin(p.a*6+p.s)*20*dt; p.r+=p.vr*dt; } else if(p.k==="rivet"){ p.vy+=650*dt; p.r+=p.vr*dt; } else if(p.k==="spark") p.vy+=200*dt;
       p.x+=p.vx*dt; p.y+=p.vy*dt; } }
-    function paint(c,ps){ for(const p of ps){ const k=p.a/p.m;
-      if(p.k==="flame"){ c.globalCompositeOperation="lighter"; const r=p.sz*(1+k*.8), g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r), h=50-48*k, l=70-30*k; g.addColorStop(0,`hsla(${h},100%,${l}%,${.75*(1-k)})`); g.addColorStop(1,`hsla(${h},100%,${l}%,0)`); c.fillStyle=g; c.beginPath(); c.arc(p.x,p.y,r,0,7); c.fill(); }
-      else if(p.k==="ember"){ c.globalCompositeOperation="lighter"; c.fillStyle=`rgba(255,${170-k*90|0},60,${1-k})`; c.fillRect(p.x,p.y,1.6,1.6); }
+    // fluidité : flammes = sprites de dégradé précalculés (teinte selon l'âge, 48 paliers) dessinés avec globalAlpha ; braises = couleurs précalculées
+    const FN=48, FSP=[], EMB=[]; for(let j=0;j<=FN;j++) EMB.push(`rgba(255,${170-j/FN*90|0},60,${1-j/FN})`);
+    const fSprite=j=>{ if(FSP[j]) return FSP[j]; const k=j/FN, h=50-48*k, l=70-30*k, s=document.createElement("canvas"); s.width=s.height=64; const x=s.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
+      g.addColorStop(0,`hsla(${h},100%,${l}%,1)`); g.addColorStop(1,`hsla(${h},100%,${l}%,0)`); x.fillStyle=g; x.beginPath(); x.arc(32,32,32,0,7); x.fill(); return FSP[j]=s; };
+    // fc (facultatif) : toile basse résolution qui reçoit les flammes (halos flous : 4 fois moins de pixels, même rendu)
+    function paint(c,ps,fc){ if(fc){ fc.setTransform(1,0,0,1,0,0); fc.clearRect(0,0,fc.canvas.width,fc.canvas.height); fc.setTransform(fc.k,0,0,fc.k,0,-fc.Y*fc.k); fc.globalCompositeOperation="lighter"; }
+      for(const p of ps){ const k=p.a/p.m;
+      if(p.k==="flame"){ const r=p.sz*(1+k*.8), f=fc||c; f.globalCompositeOperation="lighter"; f.globalAlpha=.75*(1-k); f.drawImage(fSprite(Math.round(k*FN)),p.x-r,p.y-r,2*r,2*r); f.globalAlpha=1; }
+      else if(p.k==="ember"){ c.globalCompositeOperation="lighter"; c.fillStyle=EMB[Math.round(k*FN)]; c.fillRect(p.x,p.y,1.6,1.6); }
       else if(p.k==="spark"){ c.globalCompositeOperation="lighter"; c.globalAlpha=1-k; c.strokeStyle="rgb(255,220,120)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.x-p.vx*.03,p.y-p.vy*.03); c.stroke(); c.globalAlpha=1; }
       else if(p.k==="smoke"){ c.globalCompositeOperation="source-over"; c.fillStyle=`rgba(70,60,55,${.28*(1-k)})`; c.beginPath(); c.arc(p.x,p.y,p.sz*(1+k*1.6),0,7); c.fill(); }
       else if(p.k==="ash"){ c.globalCompositeOperation="source-over"; c.save(); c.translate(p.x,p.y); c.rotate(p.r); c.fillStyle=`rgba(52,46,40,${1-k*k})`; c.fillRect(-p.sz/2,-p.sz/3,p.sz,p.sz*.66); c.restore(); }
       else if(p.k==="rivet"){ c.globalCompositeOperation="source-over"; c.fillStyle="#5a5046"; c.beginPath(); c.arc(p.x,p.y,3,0,7); c.fill(); c.fillStyle="#e0d8c8"; c.beginPath(); c.arc(p.x-.6+Math.cos(p.r)*.6,p.y-.6,1.4,0,7); c.fill(); } }
-      c.globalCompositeOperation="source-over"; }
+      c.globalCompositeOperation="source-over";
+      if(fc){ c.globalCompositeOperation="lighter"; c.drawImage(fc.canvas,0,fc.Y,fc.canvas.width/fc.k,fc.canvas.height/fc.k); c.globalCompositeOperation="source-over"; } }
     let cut=false, live=0;
     function run(fn, done){ let last=performance.now(); const t0=last; live++;
       const end=()=>{ if(--live<=0){ live=0; cut=false; } done(); };
@@ -4677,17 +4695,20 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const bt=new Float32Array(cw*ch); for(let y=0;y<ch;y++) for(let x=0;x<cw;x++){ const X=x*CS, Y=y*CS; bt[y*cw+x]=T0+Math.hypot(X,Hd-Y)/D*SP+fbm(X/14,Y/14)*.3; }
       const mc=document.createElement("canvas"); mc.width=cw; mc.height=ch; const mx=mc.getContext("2d"), md=mx.createImageData(cw,ch), m=md.data; for(let i=3;i<m.length;i+=4) m[i]=255;
       w.style.webkitMaskSize=w.style.maskSize="100% 100%"; w.style.webkitMaskRepeat=w.style.maskRepeat="no-repeat";
-      const S=stage(), ps=[], END=T0+SP+.3+GL;
-      run((t,dt)=>{ const r=w.getBoundingClientRect(), X0=r.left, Y0=r.top, c=S.c; c.clearRect(0,0,S.W,S.H);
+      const S=stage([r0.top-170,r0.bottom+80]), ps=[], END=T0+SP+.3+GL, gc=document.createElement("canvas"); gc.width=cw; gc.height=ch; const gx=gc.getContext("2d"), gI=gx.createImageData(cw,ch), gd=gI.data;
+      const fcv=document.createElement("canvas"), FK=1; fcv.width=S.W*FK; fcv.height=Math.max(1,S.h)*FK; const fc=fcv.getContext("2d"); fc.k=FK; fc.Y=S.Y;
+      run((t,dt)=>{ const r=w.getBoundingClientRect(), X0=r.left, Y0=r.top, c=S.c; c.clearRect(0,S.Y,S.W,S.h);
         if(t>=T0){ for(let i=0;i<cw*ch;i++){ const d=t-bt[i]; m[i*4+3]=d<.06?255:d<GL?255*(1-(d-.06)/(GL-.06)):0; } mx.putImageData(md,0,0); const u=`url(${mc.toDataURL()})`; w.style.webkitMaskImage=w.style.maskImage=u; }
         for(let i=0;i<cw*ch;i++){ const d=t-bt[i]; if(d<-CH||d>=GL) continue; const x=X0+(i%cw)*CS, y=Y0+(i/cw|0)*CS;
-          if(d<0){ const k=(d+CH)/CH; c.fillStyle=`rgba(${42+(k>.85?(k-.85)*900:0)|0},${22+(k>.85?(k-.85)*260:0)|0},10,${k*k*.92})`; }
-          else { const g=d/GL; c.fillStyle=`rgba(255,${230-170*g|0},${140-130*g|0},${1-g*.7})`;
+          const o=i*4;
+          if(d<0){ const k=(d+CH)/CH; gd[o]=42+(k>.85?(k-.85)*900:0)|0; gd[o+1]=22+(k>.85?(k-.85)*260:0)|0; gd[o+2]=10; gd[o+3]=Math.round(k*k*.92*255); }
+          else { const g=d/GL; gd[o]=255; gd[o+1]=230-170*g|0; gd[o+2]=140-130*g|0; gd[o+3]=Math.round((1-g*.7)*255);
             if(R()<.07) ps.push(P({k:"flame",x,y,vx:rr(-10,10),vy:rr(-50,-20),m:rr(.35,.7),sz:rr(4,9)})); if(R()<.012) ps.push(P({k:"ember",x,y,vx:rr(-20,20),vy:rr(-70,-30),m:rr(.6,1.2)})); if(R()<.005) ps.push(P({k:"smoke",x,y:y-6,vx:rr(-5,5),vy:rr(-25,-12),m:rr(.9,1.6),sz:rr(4,7)}));
             if(d>GL*.6&&R()<.02) ps.push(P({k:"ash",x,y,vx:rr(-8,8),vy:rr(0,10),m:rr(.8,1.5),sz:rr(2,4.5),vr:rr(-6,6)})); }
-          c.fillRect(x,y,CS,CS); }
+          }
+        gx.putImageData(gI,0,0); gd.fill(0); c.imageSmoothingEnabled=false; c.drawImage(gc,X0,Y0,cw*CS,ch*CS); c.imageSmoothingEnabled=true;
         if(t>.05&&t<T0){ const k=(t-.05)/(T0-.05), x=X0+4, y=Y0+Hd-4, rad=4+k*14; c.globalCompositeOperation="lighter"; const g=c.createRadialGradient(x,y,0,x,y,rad); g.addColorStop(0,"rgba(255,245,200,1)"); g.addColorStop(1,"rgba(255,120,20,0)"); c.fillStyle=g; c.beginPath(); c.arc(x,y,rad,0,7); c.fill(); c.globalCompositeOperation="source-over"; if(R()<.6) ps.push(P({k:"spark",x,y,vx:rr(-60,80),vy:rr(-90,-10),m:rr(.15,.3)})); }
-        step(ps,dt); paint(c,ps);
+        step(ps,dt); paint(c,ps,fc);
         if(t>END){ w.style.visibility="hidden"; if(t>END+.6||!ps.length){ S.cv.remove(); return false; } } }, done); }
     // Mercenaire : alarme, rivets qui sautent, courant d'air vers le sas, la plaque est aspirée en tournoyant (≈ 2 s)
     function sas(w, done){ const S=stage(), ps=[], TP=[.55,.7,.82,.92], pop=[0,0,0,0], L=1.1, FLY=.5, tx=S.W*.88, ty=Math.max(30,S.H*.08), winds=[];
