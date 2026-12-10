@@ -1197,6 +1197,59 @@ html.still .tu-ring{animation:none}
 .tu-f .btn,.tu-f .ghost{min-height:40px;padding:6px 14px}
 .tu-f [hidden]{display:none}
 .tu-wait{font-style:italic;color:var(--soft);font-size:14px}
+/* ---------- Appui long sur une ligne : menu d'options rapides ---------- */
+.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#lpm{position:fixed;inset:0;z-index:2000}
+#lpm[hidden]{display:none}
+#lpm .lpbg{position:absolute;inset:0;background:rgba(12,6,2,.62);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);animation:lpFade .18s ease-out}
+#lpm .lpclone{position:fixed;margin:0;pointer-events:none;z-index:1;transition:top .22s cubic-bezier(.3,.7,.4,1),transform .22s;transform:scale(1.03);box-shadow:0 12px 28px rgba(0,0,0,.7);border-radius:6px}
+#lpm .lpclone .hintL,#lpm .lpclone .hintR{display:none}
+#lpm .lpsh{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2;max-width:560px;margin:0 auto;max-height:calc(100% - 90px);overflow:auto;border-radius:14px;padding:10px 14px 12px;font-size:15px;animation:lpUp .24s cubic-bezier(.3,.7,.4,1)}
+@keyframes lpFade{from{opacity:0}}
+@keyframes lpUp{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#lpm .lpbg,#lpm .lpsh{animation:none}#lpm .lpclone{transition:none}}
+#lpm .grab{width:44px;height:5px;border-radius:3px;margin:0 auto 8px;opacity:.4;background:currentColor}
+#lpm .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#lpm .hd b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lpm .lpx{width:40px;height:40px;border:0;background:transparent;color:inherit;border-radius:50%;font-size:18px;opacity:.7;cursor:pointer}
+#lpm .lab{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.75;margin:10px 0 5px}
+#lpm .chips{display:flex;gap:6px}
+#lpm .chip{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:9px;font:inherit;font-weight:700;font-size:13.5px;text-align:center;padding:2px 4px;line-height:1.1;cursor:pointer}
+#lpm .chip.on{outline:2.5px solid var(--lpAcc);outline-offset:-2.5px}
+#lpm .chip .coin{width:22px;height:22px;flex:none}
+#lpm .chips.dif .chip{flex-direction:column;gap:2px;font-size:12px}
+#lpm .chips.dif .crans{display:inline-flex}
+/* Les vrais boutons de la ligne, en plus grand, sur un bout de billet */
+#lpm .lpst{display:flex;justify-content:space-around;align-items:center;gap:8px;padding:8px 6px;border-radius:6px;background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border-left:6px solid var(--cc,var(--c-autre));box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#lpm .lpst .act{min-height:64px;padding:4px 14px}
+#lpm .lpst .act .aic{width:54px;height:46px}
+#lpm .lpst .act .ic-livre{width:64px;height:52px;margin:-4px -6px}
+#lpm .lpst .act .alab{font-size:14px}
+#lpm .lpst .dir{display:block;font-size:10.5px;font-weight:400;opacity:.8;margin-top:1px;color:var(--soft)}
+#lpm .ls{margin-top:10px;border-radius:10px;overflow:hidden}
+#lpm .it{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+#lpm .it i{font-style:normal;width:22px;text-align:center;font-size:17px}
+#lpm .it + .it{border-top:1px solid var(--lpLine)}
+#lpm .it.red{color:var(--lpRed)}
+#lpm .it.red.cf{background:var(--lpRed);color:#fff}
+/* Aventurier : parchemin bordé de cuir et laiton */
+#lpm .lpsh{--lpAcc:#8a1c14;--lpLine:rgba(80,50,20,.25);--lpRed:#8a1c14;background:linear-gradient(170deg,#f3e6c4,#e2cc98);color:#2b1a0c;font-family:Alegreya,Georgia,serif;box-shadow:0 0 0 2px #6b4320,0 0 0 4px #c9a25a,0 -6px 30px rgba(0,0,0,.6)}
+#lpm .hd b{font-family:Cinzel,Georgia,serif}
+#lpm .chip{color:#2b1a0c;background:rgba(255,250,235,.65);border:1px solid rgba(107,67,32,.35);box-shadow:inset 0 -2px 0 rgba(107,67,32,.18)}
+#lpm .chip:active,#lpm .it:active{filter:brightness(.92)}
+#lpm .ls{background:rgba(255,250,235,.55);border:1px solid rgba(107,67,32,.3)}
+/* Mercenaire : panneau d'acier, bande de danger */
+html[data-theme="fl"] #lpm .lpsh{--lpAcc:#ff8a1e;--lpLine:rgba(255,255,255,.08);--lpRed:#ff5a4a;background:linear-gradient(#3a3f45,#24282c);color:#e9edf0;font-family:Barlow,Arial,sans-serif;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 2px #111,0 -6px 30px rgba(0,0,0,.7);padding-top:16px}
+html[data-theme="fl"] #lpm .lpsh::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(-45deg,#f5b70a 0 10px,#151515 10px 20px);opacity:.9}
+html[data-theme="fl"] #lpm .grab{display:none}
+html[data-theme="fl"] #lpm .hd b{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;letter-spacing:.03em;color:#ffb347}
+html[data-theme="fl"] #lpm .lab{font-family:"Barlow Condensed",Arial,sans-serif;color:#35e0ff}
+html[data-theme="fl"] #lpm .chip{background:#14181b;border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 #000;color:#cfe7ee;border-radius:4px}
+html[data-theme="fl"] #lpm .lpst{border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.6)}
+html[data-theme="fl"] #lpm .ls{background:#14181b;border:1px solid #000;border-radius:4px}
+html[data-theme="fl"] #lpm .lpclone{border-radius:2px}
+html[data-theme="fl"] #lpm .chips.rew .chip{flex-direction:column;gap:3px;font-size:12px}
+html[data-theme="fl"] #lpm .lpst .dir{color:#1e1a16;opacity:.75;font-family:"Barlow Condensed",var(--fb);text-transform:uppercase;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -1794,11 +1847,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
       <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${st==="termine"?"":coinH(i.recompense)}${cransH(i.difficulte)}<span class="cat"><i style="background:${c.c}"></i>${esc(c.l)}</span></span>${subLine(i)}</span>
       <span class="c-w">${dateCell(i)}</span>
-      <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${actIc(n.to) ? actIc(n.to)+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div>${sqOpen.has(i.id) && sqOf(i).length ? sqDrop(i) : ""}</div>`;
+      <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${actIc(n.to) ? actIc(n.to)+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div>${sqOpen.has(i.id) && (sqOf(i).length || sqForce.has(i.id)) ? sqDrop(i) : ""}</div>`;
   }
   // ---------- Sous-quêtes (champ « etapes » : [{id, t, ok}]) ----------
   const sqOf = i => Array.isArray(i.etapes) ? i.etapes.filter(e=>e && e.t) : [];
-  const sqOpen = new Set(), sqLater = new Set();
+  const sqOpen = new Set(), sqLater = new Set(), sqForce = new Set(); // sqForce : ouverte depuis l'appui long, liste vide
   const sqDone = l => l.filter(e=>e.ok).length;
   const sqAllDone = l => l.length > 0 && l.every(e=>e.ok);
   function subLine(i){
@@ -3606,6 +3659,107 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   $("#list").addEventListener("pointerup", endSwipe);
   $("#list").addEventListener("pointercancel", endSwipe);
+
+  // ---------- Appui long sur une ligne : options rapides ----------
+  let lpT = null, lpAt = 0, lpId = null, lpArm = true; // lpArm : le doigt qui a ouvert le menu est relevé
+  const lpm = document.createElement("div"); lpm.id = "lpm"; lpm.hidden = true; document.body.appendChild(lpm);
+  const lpAct = (to, l, c, extra) => `<button type="button" class="act ${c}" data-lpmove="${to}" aria-label="${esc(l)}">${actIc(to) ? actIc(to)+`<span class="alab" aria-hidden="true">${esc(l.replace(/\s*[▶✓↺]$/,""))}</span>${extra ? `<small class="dir">${esc(extra)}</small>` : ""}` : esc(l)}</button>`;
+  function lpDates(it){
+    const n = new Date(), e = parse(it.echeance), from = e && e > n ? e : n;
+    return [["Aujourd'hui", ymd(n)], ["Demain", ymd(addDays(n,1))], ["+1 sem.", ymd(addDays(from,7))], ["Sans date", ""]];
+  }
+  function lpBody(it){
+    const st = stOf(it), open = isOpen(it), c = catOf(it.cat);
+    let acts;
+    if(st==="backlog") acts = lpAct("encours", NEXT.backlog.l, NEXT.backlog.c) + lpAct("termine", NEXT.encours.l, NEXT.encours.c, "directement");
+    else if(st==="encours") acts = lpAct("termine", NEXT.encours.l, NEXT.encours.c) + lpAct("backlog", tr("stat.backlog")+" ↺", "", "remettre");
+    else acts = lpAct("backlog", NEXT[st].l, NEXT[st].c);
+    const ds = lpDates(it).map(([l,v])=>`<button type="button" class="chip${(it.echeance||"")===v && (v || !it.echeance) ? " on" : ""}" data-lpdue="${v}">${esc(l)}</button>`).join("");
+    const rw = REW.filter(x=>x.id).map(x=>`<button type="button" class="chip${it.recompense===x.id?" on":""}" data-lprew="${x.id}" aria-label="${esc(x.l)}">${coinH(x.id)}<span>${esc(x.l)}</span></button>`).join("");
+    const df = DIF.filter(x=>x.id).map(x=>`<button type="button" class="chip${it.difficulte===x.id?" on":""}" data-lpdif="${x.id}" aria-label="${esc(x.l)}">${cransH(x.id)}<span>${esc(x.l)}</span></button>`).join("");
+    return `<div class="grab" aria-hidden="true"></div>
+      <div class="hd"><b>${esc(it.titre)}</b><button type="button" class="lpx" data-lpx aria-label="Fermer">✕</button></div>
+      <div class="lpst" style="--cc:${c.c}">${acts}</div>
+      ${open ? `<div class="lab">Échéance</div><div class="chips">${ds}</div>
+      <div class="lab">${esc(TT("Récompense","Prime"))}</div><div class="chips rew">${rw}</div>
+      <div class="lab">${esc(TT("Difficulté","Danger"))}</div><div class="chips dif">${df}</div>` : ""}
+      <div class="ls">
+        <button type="button" class="it" data-lpdo="dup"><i aria-hidden="true">⧉</i>Dupliquer</button>
+        ${open ? `<button type="button" class="it" data-lpdo="sq"><i aria-hidden="true">☐</i>${esc(TT("Ajouter une sous-quête","Ajouter un objectif"))}</button>
+        <button type="button" class="it" data-lpdo="ab"><i aria-hidden="true">✗</i>${esc(TT("Abandonner","Larguer"))}</button>` : ""}
+        <button type="button" class="it red" data-lpdo="del"><i aria-hidden="true">🗑</i>${esc(TT("Supprimer","Pulvériser"))}</button>
+      </div>`;
+  }
+  function lpPlace(){
+    const cl = lpm.querySelector(".lpclone"), sh = lpm.querySelector(".lpsh"); if(!cl || !sh) return;
+    const top = sh.offsetTop, h = cl.offsetHeight, t0 = parseFloat(cl.dataset.t0);
+    cl.style.top = Math.max(8, Math.min(t0, top - h - 12)) + "px";
+  }
+  function lpOpen(id, armed){
+    const it = items.find(x=>x.id===id); if(!it || busy.has(id) || hold) return;
+    const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"]`);
+    lpId = id; lpAt = Date.now(); lpArm = !!armed;
+    try { navigator.vibrate && navigator.vibrate(15); } catch(e){}
+    lpm.innerHTML = `<div class="lpbg" data-lpx></div><div class="lpsh" role="dialog" aria-modal="true" aria-label="Options de « ${esc(it.titre)} »">${lpBody(it)}</div>`;
+    if(w){ const r = w.getBoundingClientRect(), cl = w.cloneNode(true);
+      cl.classList.add("lpclone"); cl.classList.remove("pin","pinfold","land"); cl.removeAttribute("data-id"); cl.querySelectorAll("[data-id]").forEach(x=>x.removeAttribute("data-id")); cl.querySelectorAll(".sqdrop").forEach(x=>x.remove());
+      cl.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`; cl.dataset.t0 = r.top; cl.setAttribute("aria-hidden","true");
+      lpm.insertBefore(cl, lpm.querySelector(".lpsh")); }
+    lpm.hidden = false; document.body.classList.add("lock");
+    requestAnimationFrame(lpPlace);
+    const f = lpm.querySelector(".lpst .act"); if(f) f.focus({preventScroll:true});
+  }
+  function lpClose(){ if(lpm.hidden) return; lpm.hidden = true; lpm.innerHTML = ""; lpId = null; if(!document.querySelector("#m:not([hidden])")) document.body.classList.remove("lock"); }
+  function lpRefresh(it){ const sh = lpm.querySelector(".lpsh"); if(sh && lpId===it.id){ sh.innerHTML = lpBody(it); } }
+  function lpSet(it, patch, msg){ const out = Object.assign({}, it, patch); snd("enregistrer"); save(out); lpRefresh(out); toast(msg, it); }
+  window.addEventListener("pointerup", ()=>{ if(!lpArm) setTimeout(()=>{ lpArm = true; }, 80); }, true);
+  lpm.addEventListener("click", e=>{
+    if(!lpArm || Date.now()-lpAt < 300){ e.preventDefault(); e.stopPropagation(); return; } // pas de clic fantôme quand on relève le doigt
+    if(e.target.closest("[data-lpx]")) return lpClose();
+    const it = items.find(x=>x.id===lpId); if(!it) return lpClose();
+    const mv = e.target.closest("[data-lpmove]");
+    if(mv){ const to = mv.dataset.lpmove, id = it.id; lpClose();
+      // la ligne prend le bouton choisi (même dessin) pour jouer sa vraie animation
+      const b = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"] .act`);
+      if(b && b.dataset.move!==to){ b.outerHTML = lpAct(to, to==="termine" ? NEXT.encours.l : to==="encours" ? NEXT.backlog.l : NEXT[stOf(it)].l, to==="termine" ? "ok" : to==="encours" ? "go" : "").replace("data-lpmove", "data-move"); }
+      return setTimeout(()=>move(id, to), 120); }
+    const du = e.target.closest("[data-lpdue]");
+    if(du){ const v = du.dataset.lpdue; if((it.echeance||"")===v) return; return lpSet(it, {echeance:v}, v ? `Échéance : ${fmt(v)}` : "Échéance retirée"); }
+    const rw = e.target.closest("[data-lprew]");
+    if(rw){ const v = rw.dataset.lprew; if(it.recompense===v) return; return lpSet(it, {recompense:v}, `${TT("Récompense","Prime")} : ${lbl(REW,v)}`); }
+    const df = e.target.closest("[data-lpdif]");
+    if(df){ const v = df.dataset.lpdif; if(it.difficulte===v) return; return lpSet(it, {difficulte:v}, `${TT("Difficulté","Danger")} : ${lbl(DIF,v)}`); }
+    const d = e.target.closest("[data-lpdo]"); if(!d) return;
+    const k = d.dataset.lpdo;
+    if(k==="dup"){
+      const cp = Object.assign({}, it, {id:uid(), statut:isOpen(it) ? stOf(it) : "backlog", cree:today(), fini:"", etapes:sqOf(it).map(x=>({id:uid(), t:x.t, ok:false}))});
+      delete cp.gain; lpClose(); tab = stOf(cp); savePrefs(); justAdded = cp.id; snd("enregistrer"); save(cp); toast(`« ${it.titre} » dupliquée`); return; }
+    if(k==="sq"){ lpClose(); sqForce.add(it.id); sqOpen.add(it.id); render();
+      const inp = document.querySelector(`.sqdrop[data-id="${CSS.escape(it.id)}"] [data-sqnew]`); if(inp){ inp.scrollIntoView({block:"center", behavior:"smooth"}); inp.focus({preventScroll:true}); } return; }
+    if(k==="ab"){ lpClose(); return setTimeout(()=>move(it.id, "annule"), 120); }
+    if(k==="del"){
+      if(!d.classList.contains("cf")){ d.classList.add("cf"); d.lastChild.textContent = "Confirmer la suppression"; return; }
+      lpClose(); snd("supprimer"); remove(it.id); toast(`« ${it.titre} » supprimée`, it); }
+  });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !lpm.hidden){ e.stopPropagation(); lpClose(); } }, true);
+  // Sous-quête ouverte vide : se replie si on sort sans rien écrire
+  $("#list").addEventListener("focusout", e=>{ const n = e.target.closest && e.target.closest("[data-sqnew]"); if(!n) return;
+    const id = n.closest(".sqdrop").dataset.id;
+    setTimeout(()=>{ const it = items.find(x=>x.id===id); if(!sqForce.has(id) || (it && sqOf(it).length)) return sqForce.delete(id);
+      if(document.activeElement && document.activeElement.closest && document.activeElement.closest(`.sqdrop[data-id="${CSS.escape(id)}"]`)) return;
+      sqForce.delete(id); sqOpen.delete(id); render(); }, 200); });
+  // Détection : 480 ms sans bouger (doigt ou souris), clic droit sur PC
+  const lpCancel = () => { if(lpT){ clearTimeout(lpT.t); lpT = null; } };
+  $("#list").addEventListener("pointerdown", e=>{
+    lpCancel(); if(e.button>0 || e.target.closest(".act,.sqpill,.sqdrop")) return;
+    const r = e.target.closest(".row"); if(!r) return;
+    lpT = {x:e.clientX, y:e.clientY, t:setTimeout(()=>{ lpT = null; sw = null; r.classList.remove("drag"); r.style.transform = "";
+      r.dataset.swiped = "1"; setTimeout(()=>{ delete r.dataset.swiped; }, 700); lpOpen(r.dataset.id); }, 480)};
+  });
+  $("#list").addEventListener("pointermove", e=>{ if(lpT && Math.hypot(e.clientX-lpT.x, e.clientY-lpT.y) > 10) lpCancel(); });
+  ["pointerup","pointercancel"].forEach(t=>$("#list").addEventListener(t, lpCancel));
+  window.addEventListener("scroll", lpCancel, {capture:true, passive:true});
+  $("#list").addEventListener("contextmenu", e=>{ const r = e.target.closest(".row"); if(!r) return; e.preventDefault(); if(lpm.hidden) lpOpen(r.dataset.id, e.pointerType==="mouse" || (!e.pointerType && !lpT && e.button===2)); });
 
   // ---------- Tuto de première connexion (relançable depuis le profil) ----------
   const TUTO_K = DEMO ? "pq-essai-tuto" : "pq-tuto";
