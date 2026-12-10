@@ -3664,6 +3664,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 
   // ---------- Appui long sur une ligne : options rapides ----------
   let lpT = null, lpAt = 0, lpId = null, lpArm = true; // lpArm : le doigt qui a ouvert le menu est relevé
+  // Contenu du toucher (piste A choisie par Pascal) ; l'appui long ouvre la fiche complète. Possibles : ech rew dif fiche dup sq ab del
+  const LP = new Set(["ech","ab"]);
   const lpm = document.createElement("div"); lpm.id = "lpm"; lpm.hidden = true; document.body.appendChild(lpm);
   const lpAct = (to, l, c, extra) => `<button type="button" class="act ${c}" data-lpmove="${to}" aria-label="${esc(l)}">${actIc(to) ? actIc(to)+`<span class="alab" aria-hidden="true">${esc(l.replace(/\s*[▶✓↺]$/,""))}</span>${extra ? `<small class="dir">${esc(extra)}</small>` : ""}` : esc(l)}</button>`;
   function lpDates(it){
@@ -3679,19 +3681,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const ds = lpDates(it).map(([l,v])=>`<button type="button" class="chip${(it.echeance||"")===v && (v || !it.echeance) ? " on" : ""}" data-lpdue="${v}">${esc(l)}</button>`).join("");
     const rw = REW.filter(x=>x.id).map(x=>`<button type="button" class="chip${it.recompense===x.id?" on":""}" data-lprew="${x.id}" aria-label="${esc(x.l)}">${coinH(x.id)}<span>${esc(x.l)}</span></button>`).join("");
     const df = DIF.filter(x=>x.id).map(x=>`<button type="button" class="chip${it.difficulte===x.id?" on":""}" data-lpdif="${x.id}" aria-label="${esc(x.l)}">${cransH(x.id)}<span>${esc(x.l)}</span></button>`).join("");
+    const LI = {fiche:["▤","Ouvrir la fiche"], dup:["⧉","Dupliquer"], sq:["☐",TT("Ajouter une sous-quête","Ajouter un objectif")], ab:["✗",TT("Abandonner","Larguer")], del:["🗑",TT("Supprimer","Pulvériser")]};
+    const ls = Object.keys(LI).filter(k=>LP.has(k) && (open || !["sq","ab"].includes(k))).map(k=>`<button type="button" class="it${k==="del"?" red":""}" data-lpdo="${k}"><i aria-hidden="true">${LI[k][0]}</i>${esc(LI[k][1])}</button>`).join("");
     return `<div class="grab" aria-hidden="true"></div>
       <div class="hd"><b>${esc(it.titre)}</b><button type="button" class="lpx" data-lpx aria-label="Fermer">✕</button></div>
       <div class="lpst" style="--cc:${c.c}">${acts}</div>
-      ${open ? `<div class="lab">Échéance</div><div class="chips">${ds}</div>
-      <div class="lab">${esc(TT("Récompense","Prime"))}</div><div class="chips rew">${rw}</div>
-      <div class="lab">${esc(TT("Difficulté","Danger"))}</div><div class="chips dif">${df}</div>` : ""}
-      <div class="ls">
-        <button type="button" class="it" data-lpdo="fiche"><i aria-hidden="true">▤</i>Ouvrir la fiche</button>
-        <button type="button" class="it" data-lpdo="dup"><i aria-hidden="true">⧉</i>Dupliquer</button>
-        ${open ? `<button type="button" class="it" data-lpdo="sq"><i aria-hidden="true">☐</i>${esc(TT("Ajouter une sous-quête","Ajouter un objectif"))}</button>
-        <button type="button" class="it" data-lpdo="ab"><i aria-hidden="true">✗</i>${esc(TT("Abandonner","Larguer"))}</button>` : ""}
-        <button type="button" class="it red" data-lpdo="del"><i aria-hidden="true">🗑</i>${esc(TT("Supprimer","Pulvériser"))}</button>
-      </div>`;
+      ${open && LP.has("ech") ? `<div class="lab">Échéance</div><div class="chips">${ds}</div>` : ""}
+      ${open && LP.has("rew") ? `<div class="lab">${esc(TT("Récompense","Prime"))}</div><div class="chips rew">${rw}</div>` : ""}
+      ${open && LP.has("dif") ? `<div class="lab">${esc(TT("Difficulté","Danger"))}</div><div class="chips dif">${df}</div>` : ""}
+      ${ls ? `<div class="ls">${ls}</div>` : ""}`;
   }
   function lpPlace(){
     const cl = lpm.querySelector(".lpclone"), sh = lpm.querySelector(".lpsh"); if(!cl || !sh) return;
