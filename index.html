@@ -3559,16 +3559,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const A=[ {id:"cd",c:candle(true),k:[[0,{x:250,y:140,s:.7}]]},
       {id:"sm",c:`<path d="M0 0 c-6 -8 6 -12 0 -20 c-6 -8 6 -12 0 -20" fill="none" stroke="#9a8f80" stroke-width="2.5" stroke-linecap="round"/>`,k:[[0,{x:250,y:112,o:0}],[2.9,{o:0,e:"st"}],[2.91,{o:.8,e:"st"}],[4.4,{y:80,o:0}]]},
       {id:"bk",c:closedB,k:[[0,{x:212,y:128,r:-10,s:.7}],[.85,{s:.7,sy:1}],[.9,{s:.75,sy:.7,e:"st"}],[1.05,{s:.9,sy:1}]]},
-      {id:"ane",c:nest(ANE),k:[[0,{x:110,y:192,s:.8}],[.45,{r:9}],[.8,{r:12}],[1.0,{r:0}],[1.8,{r:0}],[2.7,{r:-10,e:"out"}],[2.85,{r:-11}],[2.97,{r:14,e:"out"}],[3.5,{r:0}],[6.95,{sx:1,sy:1}],[7.03,{sx:1.32,sy:.4,e:"out"}],[7.14,{sx:1.22,sy:.48}],[7.22,{sx:1.28,sy:.43}]]},
+      {id:"ane",c:nest(ANE),k:[[0,{x:110,y:192,s:.8}],[.45,{r:9}],[.8,{r:12}],[1.0,{r:0}],[1.8,{r:0}],[2.7,{r:-10,e:"out"}],[2.85,{r:-11}],[2.97,{r:14,e:"out"}],[3.5,{r:0}],[4.75,{sx:1,sy:1}],[4.83,{sx:1.32,sy:.4,e:"out"}],[4.94,{sx:1.22,sy:.48}],[5.02,{sx:1.28,sy:.43}]]},
       {id:"ov",p:"ane",c:"",k:[[0,{}]]},
       {id:"du",c:dust,k:[[0,{x:212,y:118,o:0,s:.3}],[1.05,{o:0,e:"st"}],[1.06,{o:.9,e:"st"}],[1.6,{x:196,y:104,s:1.5}],[2.4,{x:184,y:96,s:1.9,o:.5}],[2.9,{o:0}]]},
       ...P.map(([x,y,ly,r,s],i)=>{ const t1=3.35+(i%5)*.06, t2=4.1+i*.09, w=i%2?7:-7;
-        return {id:"pg"+i,c:page,k:[[0,{x:212,y:124,s:.3,o:0}],[2.89,{o:0,e:"st"}],[2.9,{o:1,e:"st"}],[t1,{x,y,r:(i%2?1:-1)*(300+i*40),s:1,e:"out"}],[(t1+t2)/2,{x:x+w,y:(y+ly)/2,r:(i%2?-1:1)*20}],[t2,{x,y:ly,r,s,e:"in"}],...(i<5?[[6.95,{y:ly}],[7.03,{y:192-(192-ly)*.42,e:"out"}]]:[])]}; }),
-      // la page du logo jaillit du grimoire avec les autres, monte bien plus haut, flotte pendant le « Hum. », puis tombe comme une pierre sur le dos de l'âne et l'aplatit
-      {id:"lab",c:label,k:[[0,{x:212,y:124,s:.25,o:0,r:-360}],[2.91,{o:0,e:"st"}],[2.92,{o:1,e:"st"}],[3.67,{x:130,y:-110,r:-8,s:1,e:"out"}],[4.6,{x:122,y:-100,r:5}],[5.6,{x:136,y:-106,r:-4}],[6.5,{x:126,y:-102,r:2}],[6.62,{y:-108,r:0}],[6.95,{x:120,y:120,e:"in"}],[7.03,{y:156,e:"out"}],[7.14,{y:150}],[7.22,{y:155}]]},
+        return {id:"pg"+i,c:page,k:[[0,{x:212,y:124,s:.3,o:0}],[2.89,{o:0,e:"st"}],[2.9,{o:1,e:"st"}],[t1,{x,y,r:(i%2?1:-1)*(300+i*40),s:1,e:"out"}],[(t1+t2)/2,{x:x+w,y:(y+ly)/2,r:(i%2?-1:1)*20}],[t2,{x,y:ly,r,s,e:"in"}],...(i<5?[[4.75,{y:ly}],[4.83,{y:192-(192-ly)*.42,e:"out"}]]:[])]}; }),
+      // la page du logo jaillit du grimoire avec les autres, monte bien plus haut en ralentissant, puis retombe en accélérant (gravité) et s'écrase sur le dos de l'âne, qu'elle aplatit ; ensuite « Hum. »
+      {id:"lab",c:label,k:[[0,{x:212,y:124,s:.25,o:0,r:-360}],[2.91,{o:0,e:"st"}],[2.92,{o:1,e:"st"}],[3.8,{x:140,y:-110,r:-4,s:1,e:"out"}],[4.75,{x:120,y:120,r:0,e:"in"}],[4.83,{y:156,e:"out"}],[4.94,{y:150}],[5.02,{y:155}]]},
       {id:"aaa",c:bub("A… a… aaa…",90),k:[[0,{x:150,y:56,o:0,s:.6}],[1.8,{o:0,e:"st"}],[1.81,{o:1,e:"st"}],[2.8,{s:1.15}],[2.9,{o:0,e:"st"}]]},
       {id:"atc",c:word("ATCHOUM !",30),k:[[0,{x:140,y:40,r:-8,o:0,s:.2}],[2.9,{o:0,e:"st"}],[2.91,{o:1,e:"st"}],[3.03,{s:1.3}],[3.16,{s:1}],[3.8,{o:1}],[4.1,{o:0}]]},
-      {id:"hum",c:bub("Hum.",44),k:[[0,{x:226,y:72,o:0,s:.2}],[5.6,{o:0,e:"st"}],[5.61,{o:1,e:"st"}],[5.72,{s:1.1}],[5.85,{s:1}],[6.3,{o:1}],[6.6,{o:0}]]} ];
+      {id:"hum",c:bub("Hum.",44),k:[[0,{x:226,y:150,o:0,s:.2}],[6.0,{o:0,e:"st"}],[6.01,{o:1,e:"st"}],[6.12,{s:1.1}],[6.25,{s:1}],[7.0,{o:1}],[7.3,{o:0}]]} ];
     const svg=document.createElementNS(NS,"svg"); svg.setAttribute("class","avs"); svg.setAttribute("viewBox","0 0 300 230"); svg.setAttribute("aria-hidden","true");
     svg.innerHTML=decor+`<g class="avAct"></g>`; const root=svg.lastChild, G={};
     const DEF={x:0,y:0,r:0,s:1,sx:1,sy:1,o:1}, EZ={io:t=>t<.5?2*t*t:1-(-2*t+2)**2/2,in:t=>t*t,out:t=>1-(1-t)**2,st:t=>t<1?0:1};
@@ -3594,19 +3594,19 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       tap:(ac,t,o)=>nz(ac,o,t,{dur:.05,vol:.25,f:1800,q:1.5}),
       hum:(ac,t,o)=>{ tone(ac,o,t,{f:128,f2:100,type:"sawtooth",dur:.8,vol:.55,lp:1000,lp2:330,q:2,att:.05}); tone(ac,o,t,{f:64,f2:50,dur:.8,vol:.2,att:.05}); },
       plane:(ac,t,o)=>{ for(let i=0;i<20;i++) nz(ac,o,t+Math.random()*.9,{dur:.03,vol:.04+Math.random()*.08,type:"highpass",f:3500}); },
-      whistle:(ac,t,o)=>tone(ac,o,t,{f:1400,f2:500,dur:.33,vol:.12,att:.02}),
+      whistle:(ac,t,o)=>tone(ac,o,t,{f:1500,f2:420,dur:.95,vol:.1,att:.04}),
       thud:(ac,t,o)=>{ tone(ac,o,t,{f:110,f2:38,dur:.45,vol:.9,att:.005}); nz(ac,o,t,{dur:.25,vol:.7,type:"lowpass",f:900,f2:200,att:.003}); nz(ac,o,t+.05,{dur:.5,vol:.25,type:"lowpass",f:500,f2:150,att:.05}); },
       slap:(ac,t,o)=>{ nz(ac,o,t,{dur:.07,vol:.6,f:1300}); nz(ac,o,t,{dur:.03,vol:.3,type:"highpass",f:4000}); } };
     const EV=[[.75,()=>S(SND.creak)],[.9,()=>set("bk",openB)],[1.06,()=>S(SND.pouf)],[1.8,()=>{ set("ov",nest(squint)); S(SND.inhale); }],
       [2.9,()=>{ set("ov",""); set("cd",candle(false)); S(SND.atchoum); }],[2.95,()=>S(SND.rustle)],...P.map((_,i)=>[4.1+i*.09,()=>S(SND.tap)]),
-      [5.0,()=>set("ov",nest(meh))],[5.6,()=>S(SND.hum)],[6.62,()=>S(SND.whistle)],[6.95,()=>S(SND.thud)]].sort((a,b)=>a[0]-b[0]);
+      [5.3,()=>set("ov",nest(meh))],[6.0,()=>S(SND.hum)],[3.8,()=>S(SND.whistle)],[4.75,()=>S(SND.thud)]].sort((a,b)=>a[0]-b[0]);
     sp.insertBefore(svg, sp.firstChild); sp.classList.add("avOn");
     let ei=0; const t0=performance.now();
     const run=now=>{ if(!svg.isConnected) return; const t=(now-t0)/1000;
       while(ei<EV.length && EV[ei][0]<=t){ try{ EV[ei][1](); }catch(e){} ei++; }
       for(const id in G){ const v=G[id].f(t), g=G[id].g; g.setAttribute("transform",`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) rotate(${v.r.toFixed(1)}) scale(${(v.s*v.sx).toFixed(3)} ${(v.s*v.sy).toFixed(3)})`); g.setAttribute("opacity",Math.max(0,Math.min(1,v.o)).toFixed(2)); }
-      if(t<8.8) requestAnimationFrame(run); };
-    requestAnimationFrame(run); return 8900; })();
+      if(t<7.9) requestAnimationFrame(run); };
+    requestAnimationFrame(run); return 8000; })();
   (function(){ const sp=document.getElementById("splash"); if(!sp) return; const t0=Date.now(); let done=false;
     const H=document.documentElement, still=H.classList.contains("still")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
     const minT=(H.dataset.theme==="fl"&&!still)?11200:(avSplash||1800);   // Mercenaire : Bloub va jusqu'au scotch final et aux étincelles ; un toucher passe
