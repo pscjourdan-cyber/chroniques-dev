@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dkmin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1431,7 +1431,7 @@ html.still .empty .mas *,html.still .empty .mas{animation:none!important}
 /* B4 en Mercenaire : le « + » flottant reste au-dessus de la console */
 html[data-theme="fl"] .fab{bottom:calc(var(--dkh) + 10px);border-color:#ffb347;background:linear-gradient(#ffc06a,#e8902a);color:#1e1a16;border-radius:10px}
 html[data-theme="fl"] .bar.stuck{background:linear-gradient(rgba(14,10,8,.96),rgba(14,10,8,.88))}
-/* B3 : console Mercenaire repliée pendant le défilement (téléphone) */
+/* B3 : console Mercenaire repliée en permanence (téléphone), redéployée seulement pendant l'arrivée des capsules */
 @property --dkh{syntax:"<length>";inherits:true;initial-value:0px}
 @media (max-width:600px){
   html[data-theme="fl"]{transition:--dkh .35s ease}
@@ -2786,12 +2786,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const quotePend = new Set(), quoteCancel = new Set();
   function quoteAfter(ms, id){ quoteDue = true; if(id!=null) quotePend.add(id); setTimeout(()=>motion() ? whenCalm(()=>showQuote(id)) : showQuote(id), ms); }
   function showQuote(id){
-    if(id!=null){ quotePend.delete(id); if(quoteCancel.delete(id)) return flushRank(); }
-    const autre = themeId==="fl" ? "taverne" : "cantina", pool = qPool().filter(x => { const k = qType(x); return !qOff.includes(k) && k!==autre; }); if(!pool.length) return flushRank();
+    if(id!=null){ quotePend.delete(id); if(quoteCancel.delete(id)){ deckRest(); return flushRank(); } }
+    const autre = themeId==="fl" ? "taverne" : "cantina", pool = qPool().filter(x => { const k = qType(x); return !qOff.includes(k) && k!==autre; }); if(!pool.length){ deckRest(); return flushRank(); }
     const line = draw("cit", pool); nvDiscover(line);
     // Mercenaire : une capsule déjà à quai, la suivante la rejoint dans le tube
     if(themeId==="fl" && motion() && CAPS.join(qText(line), qAuthor(line), qSrc(line), id)) return flushRank();
-    queueOv(done => quoteScreen(qText(line), qAuthor(line), done, qSrc(line), id)); flushRank();
+    queueOv(done => quoteScreen(qText(line), qAuthor(line), ()=>{ deckRest(); if(done) done(); }, qSrc(line), id)); flushRank();
   }
   // ---------- Aventurier : cachet de cire en relief à briser avant la citation ----------
   const WAX = (()=>{
@@ -2994,7 +2994,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     function leave(){
       const s = ses; if(!s || s.leaving) return; s.leaving = true; stopWait(); s.b.classList.remove("dim");
       const next = () => { const k = s.park.shift();
-        if(!k){ setTimeout(()=>s.b.animate([{opacity:1},{opacity:0}], {duration:200, fill:"forwards"}).onfinish = () => { s.b.remove(); if(ses===s) ses = null; if(s.done) s.done(); }, 380); return; }
+        if(!k){ setTimeout(()=>s.b.animate([{opacity:1},{opacity:0}], {duration:200, fill:"forwards"}).onfinish = () => { s.b.remove(); if(ses===s) ses = null; if(s.done) s.done(); deckRest(); }, 380); return; }
         S.whoosh(); k.c.getAnimations().forEach(a=>a.cancel());
         k.c.animate([{transform:k.pk||"none"},{transform:`translate(${s.X0-k.x}px,0)`}], {duration:460, easing:"cubic-bezier(.5,0,.5,1)", fill:"forwards"}).onfinish = () => { S.clunk();
           setTimeout(()=>{ S.fwoump(); k.c.getAnimations().forEach(a=>a.cancel()); k.c.style.transform = ""; k.c.style.left = s.X0+"px"; trail(k.c, 1, s.W);
@@ -3017,7 +3017,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     return {
       show(text, author, done, src, id){ if(!ses && !begin(done)) return false; add(text, author, src, id); return true; },
       join(text, author, src, id){ if(!ses || ses.leaving) return false; add(text, author, src, id); return true; },
-      cancel
+      cancel,
+      on(){ return !!ses; }
     };
   })();
   function quoteScreen(text, author, done, src, id){
@@ -3120,6 +3121,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // B3 : redéploie la console Mercenaire repliée (now = sans transition, pour mesurer aussitôt)
   function deckOpen(now){ const H = document.documentElement; if(!H.classList.contains("dkmin")) return;
     if(now){ H.style.transition = "none"; H.classList.remove("dkmin"); void H.offsetHeight; requestAnimationFrame(()=>{ H.style.transition = ""; }); } else H.classList.remove("dkmin"); }
+  // repli de la console : dès qu'aucune capsule n'est à quai ni attendue
+  function deckRest(){ if(CAPS.on() || quotePend.size) return; document.documentElement.classList.add("dkmin"); }
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
     busy.add(id); lastAct = Date.now(); peekAction(); if(to==="annule") snd("abandonner");
@@ -4124,14 +4127,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   { const fab = $("#fab"), add = $("#addForm"), bar = document.querySelector(".bar");
     // en Mercenaire, seul l'écran .wrap défile (pas la page) : on écoute aussi son défilement
     const wr = document.querySelector(".wrap"), inWrap = () => themeId==="fl" && wr && getComputedStyle(wr).overflowY==="auto";
-    let lastY = 0;
     const onScroll = () => { const w = inWrap(), top = w ? wr.getBoundingClientRect().top + (parseFloat(getComputedStyle(wr).paddingTop)||0) : 0, y = w ? wr.scrollTop : window.scrollY;
       bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= top + 1 && y > 0);
-      // B3 : téléphone Mercenaire, la console se replie quand on descend dans la liste et revient en haut de liste
-      if(w && matchMedia("(max-width:600px)").matches){ const H = document.documentElement;
-        if(y < 40) H.classList.remove("dkmin"); else if(y > lastY + 6) H.classList.add("dkmin"); }
-      else document.documentElement.classList.remove("dkmin");
-      lastY = y; };
+      };
     // le « + » flottant n'apparaît que lorsque la barre de saisie est sortie de l'écran (page ou écran Mercenaire)
     if("IntersectionObserver" in window) new IntersectionObserver(es=>{ fab.hidden = es[es.length-1].isIntersecting; }).observe(add);
     else fab.hidden = true;
