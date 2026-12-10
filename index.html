@@ -4036,6 +4036,89 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   (function(){ const b=document.querySelector("#splash .flbook"), slot=document.querySelector("#login .flslot"); if(b&&slot) slot.outerHTML = b.outerHTML.replace(/(id="|#)fb/g,"$1lfb"); })();  // même journal de bord à la connexion (Mercenaire)
   renderCats();
   render();
+  // ---------- Bruitage des cinématiques de chargement (style « studio » : objets, voix humaine, petite pièce) ----------
+  // Tout est synthétisé : bruit filtré, frottements en trains d'impulsions (bois qui grince, moteur, scotch, caoutchouc sur vitre), voix à formants, réverbération de pièce
+  const FOL = (()=>{ let ac=null, OUT=null, WET=null; const R=Math.random, rr=(a,b)=>a+R()*(b-a), BUF={}; let GLOT=null;
+    function on(){ const a=sfxCtx(); if(!a || a.state!=="running") return null;   // contexte encore bloqué : on saute (sinon tout jouerait d'un coup au déblocage)
+      if(a!==ac){ ac=a; for(const k in BUF) delete BUF[k]; GLOT=null; OUT=null; }
+      if(!OUT){ const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.attack.value=.004; comp.release.value=.2;
+        const lim=ac.createDynamicsCompressor(); lim.threshold.value=-4; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=.001; lim.release.value=.1; const post=ac.createGain(); post.gain.value=.85;
+        const n=ac.sampleRate*.8|0, ir=ac.createBuffer(2,n,ac.sampleRate); for(let c=0;c<2;c++){ const d=ir.getChannelData(c); let lp=0; for(let i=0;i<n;i++){ const x=i/n; lp+=((R()*2-1)-lp)*(.35*(1-x*.85)); d[i]=lp*Math.pow(1-x,4)*(i<ac.sampleRate*.012?i/(ac.sampleRate*.012):1); } }
+        const conv=ac.createConvolver(); conv.buffer=ir; const wet=ac.createGain(); wet.gain.value=.16; const send=ac.createGain(); const dry=ac.createGain();
+        send.connect(conv); conv.connect(wet); wet.connect(comp); dry.connect(comp); comp.connect(lim); lim.connect(post); post.connect(ac.destination); OUT=dry; WET=send; }
+      return ac.currentTime+.01; }
+    function noiseBuf(color){ if(BUF[color]) return BUF[color]; const n=ac.sampleRate*2|0, b=ac.createBuffer(1,n,ac.sampleRate), d=b.getChannelData(0); let l=0,b0=0,b1=0,b2=0;
+      for(let i=0;i<n;i++){ const w=R()*2-1; if(color==="brown"){ l=(l+.02*w)/1.02; d[i]=l*3.5; } else if(color==="pink"){ b0=.99765*b0+w*.099; b1=.963*b1+w*.2965; b2=.57*b2+w*1.0526; d[i]=(b0+b1+b2+w*.1848)*.2; } else d[i]=w; } return BUF[color]=b; }
+    function route(node, t, {pan=0, pan2=null, d=1, wet=1}={}){ let n=node; if(ac.createStereoPanner){ const p=ac.createStereoPanner(); p.pan.setValueAtTime(pan,t); if(pan2!=null) p.pan.linearRampToValueAtTime(pan2,t+d); n.connect(p); n=p; }
+      n.connect(OUT); if(wet){ const g=ac.createGain(); g.gain.value=wet; n.connect(g); g.connect(WET); } }
+    function env(g, t, v, a, d, hold){ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(v,.0002),t+Math.max(a,.001)); if(hold) g.gain.setValueAtTime(v,t+Math.max(a,d*.7)); g.gain.exponentialRampToValueAtTime(.0001,t+d); }
+    function filt(type,f,q=1){ const b=ac.createBiquadFilter(); b.type=type; b.frequency.value=f; b.Q.value=q; return b; }
+    function N(t,{d=.2,v=.3,type="bandpass",f=1000,f2=null,q=1,a=.005,color="white",pan=0,pan2=null,wet=1,hold=false}={}){ const s=ac.createBufferSource(); s.buffer=noiseBuf(color); s.loop=true;
+      const fl=filt(type,f,q); fl.frequency.setValueAtTime(f,t); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+d); const g=ac.createGain(); env(g,t,v,a,d,hold); s.connect(fl); fl.connect(g); route(g,t,{pan,pan2,d,wet}); s.start(t,R()*1.5); s.stop(t+d+.05); }
+    function grains(t,d,n,{v=.1,f0=2000,f1=6000,q=2,len=.012,type="bandpass",pan=0,spread=.6,curve=x=>1}={}){ for(let i=0;i<n;i++){ const x=R(); N(t+x*d,{d:len*rr(.5,1.6),v:v*rr(.3,1)*curve(x),type,f:rr(f0,f1),q,a:.001,pan:Math.max(-1,Math.min(1,pan+rr(-spread,spread)))}); } }
+    function O(t,{f=440,f2=null,d=.3,v=.2,a=.01,pan=0}={}){ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); env(g,t,v,a,d); o.connect(g); route(g,t,{pan}); o.start(t); o.stop(t+d+.05); }
+    function drum(t,{f=90,f2=null,d=.8,v=.6,click=.3,clickF=2500,pan=0,parts=[[1,1],[1.59,.45],[2.14,.25],[2.65,.12]]}={}){ parts.forEach(([m,a])=>O(t,{f:f*m,f2:f2?f2*m:null,d:d/(m*.6+.4),v:v*a,a:.002,pan})); if(click) N(t,{d:.04,v:click,f:clickF,q:.8,a:.001,pan}); }
+    function bell(t,f,{v=.12,d=1.6,pan=0,parts=[[1,1],[2.76,.45],[5.4,.22],[8.93,.1]]}={}){ parts.forEach(([m,a])=>O(t,{f:f*m,d:d/(1+m*.25),v:v*a,a:.002,pan})); }
+    // frottement : impulsions irrégulières dans des résonances (bois, moteur, scotch, caoutchouc)
+    function stick(t,d,{r0=40,r1=80,jit=.3,v=.3,body=[[600,10,1]],pan=0,pan2=null,click=.0006,color=false}={}){ const sr=ac.sampleRate, n=sr*d|0, b=ac.createBuffer(1,n,sr), y=b.getChannelData(0); let ph=0;
+      for(let i=0;i<n;i++){ ph+=r0*Math.pow(r1/r0,i/n)/sr*(1+rr(-jit,jit)); if(ph>=1){ ph-=1; const L=Math.max(1,click*sr|0), A=rr(.6,1); for(let k=0;k<L&&i+k<n;k++) y[i+k]+=A*(1-k/L)*(k%2?-1:1)*(color?R()*2-1:1); } }
+      const s=ac.createBufferSource(); s.buffer=b; const sum=ac.createGain(); body.forEach(([f,q,a])=>{ const bp=filt("bandpass",f,q), g=ac.createGain(); g.gain.value=a; s.connect(bp); bp.connect(g); g.connect(sum); });
+      const g=ac.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+Math.min(.04,d*.2)); g.gain.setValueAtTime(v,t+d*.8); g.gain.exponentialRampToValueAtTime(.0001,t+d); sum.connect(g); route(g,t,{pan,pan2,d}); s.start(t); }
+    // voix : source glottique douce + souffle, dans les formants de la voyelle
+    const VOW={a:[[800,1],[1200,.5],[2600,.18]],o:[[480,1],[820,.45],[2600,.1]],u:[[330,1],[750,.25],[2400,.06]],e:[[450,1],[1900,.4],[2650,.15]],m:[[260,1],[1000,.05],[2300,.02]],h:[[900,.6],[1600,.4],[2700,.3]]};
+    function voice(t,d,{p=[[0,200]],w=[[0,"a"]],v=.4,breath=.08,pan=0,pan2=null,jit=12,trem=0}={}){ if(!GLOT){ const n=40, re=new Float32Array(n), im=new Float32Array(n); for(let k=1;k<n;k++) im[k]=Math.pow(k,-1.45)*(k%3===0?.85:1); GLOT=ac.createPeriodicWave(re,im); }
+      const o=ac.createOscillator(); o.setPeriodicWave(GLOT); p.forEach(([x,f],i)=>i?o.frequency.exponentialRampToValueAtTime(f,t+x*d):o.frequency.setValueAtTime(f,t)); for(let x=0;x<d;x+=.035) o.detune.setTargetAtTime(rr(-jit,jit),t+x,.02);
+      const nz=ac.createBufferSource(); nz.buffer=noiseBuf("pink"); nz.loop=true; const ng=ac.createGain(); ng.gain.value=breath; const src=ac.createGain(), og=ac.createGain(); o.connect(og); og.connect(src); nz.connect(ng); ng.connect(src);
+      if(trem){ const l=ac.createOscillator(), lg=ac.createGain(); l.frequency.value=trem; lg.gain.value=.25; l.connect(lg); lg.connect(og.gain); l.start(t); l.stop(t+d+.05); }
+      const sum=ac.createGain(), fs=[0,1,2].map(i=>{ const bp=filt("bandpass",VOW[w[0][1]][i][0],i?9:6), g=ac.createGain(); g.gain.value=VOW[w[0][1]][i][1]; src.connect(bp); bp.connect(g); g.connect(sum); return {bp,g}; });
+      w.forEach(([x,k])=>fs.forEach(({bp,g},i)=>{ bp.frequency.setTargetAtTime(VOW[k][i][0],t+x*d,.03); g.gain.setTargetAtTime(VOW[k][i][1],t+x*d,.03); }));
+      const g=ac.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.05); g.gain.setValueAtTime(v,t+d*.7); g.gain.exponentialRampToValueAtTime(.0001,t+d); sum.connect(g); route(g,t,{pan,pan2,d});
+      o.start(t); nz.start(t,R()); o.stop(t+d+.05); nz.stop(t+d+.05); }
+    function whoosh(t,d,{f0=400,f1=2500,v=.3,q=1.2,pan=-.8,pan2=.8}={}){ const s=ac.createBufferSource(); s.buffer=noiseBuf("pink"); s.loop=true; const bp=filt("bandpass",f0,q);
+      bp.frequency.setValueAtTime(f0,t); bp.frequency.exponentialRampToValueAtTime(f1,t+d*.6); bp.frequency.exponentialRampToValueAtTime(f0*.8,t+d);
+      const g=ac.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+d*.55); g.gain.exponentialRampToValueAtTime(.0001,t+d); s.connect(bp); bp.connect(g); route(g,t,{pan,pan2,d}); s.start(t,R()); s.stop(t+d+.05); }
+    function glass(t,{v=.5,n=14,d=.12}={}){ for(let i=0;i<n;i++){ const tt=t+Math.pow(R(),1.8)*d; N(tt,{d:.008,v:v*rr(.4,1),type:"highpass",f:rr(2500,5000),a:.0005,pan:rr(-.3,.3)}); O(tt,{f:rr(3500,7500),d:rr(.05,.25),v:v*.12,a:.001}); } }
+    // joue un moment : fn(t) reçoit l'heure audio ; rien si le son est coupé
+    const play=fn=>{ const t=on(); if(t==null) return; try{ fn(t); }catch(e){} };
+    const WOOD=[[430,12,1],[980,14,.6],[2100,10,.3]], ENG=[[170,3,1],[520,4,.5],[1400,6,.2]], PX=[58,82,106,128,162,14,36,204,248,286].map(x=>(x-150)/150);
+    // Aventurier : instants dans l'horloge de l'animation (le moteur avSplash les déclenche)
+    const AV={
+      hoof:(i)=>play(t=>{ drum(t,{f:150+i*20,d:.1,v:.25,click:.25,clickF:1100,pan:-.3,parts:[[1,1],[2.3,.3]]}); grains(t,.08,6,{v:.04,f0:2000,f1:5000,pan:-.3}); }),
+      creak:()=>play(t=>stick(t,.36,{r0:22,r1:65,jit:.5,v:.55,body:WOOD,pan:.4})),
+      flop:()=>play(t=>{ N(t,{d:.14,v:.35,type:"lowpass",f:700,a:.002,pan:.4}); drum(t,{f:110,d:.14,v:.3,click:.15,clickF:900,pan:.4}); }),
+      pouf:()=>play(t=>{ N(t,{d:.7,v:.45,type:"lowpass",f:900,f2:250,a:.02,color:"brown",pan:.4}); grains(t,.9,30,{v:.02,f0:4000,f1:9000,pan:.4,curve:x=>1-x}); }),
+      inhale:()=>play(t=>[[0,.22,250],[.35,.26,290],[.72,.42,340]].forEach(([dt,d,f],i)=>{ voice(t+dt,d,{p:[[0,f],[1,f*1.12]],w:[[0,"a"],[.6,"e"]],v:.14+i*.06,breath:.5,pan:-.2}); N(t+dt,{d,v:.05+i*.03,f:1200,f2:2200,q:.8,a:d*.8,color:"pink",pan:-.2}); })),
+      atchoum:()=>play(t=>{ N(t,{d:.13,v:.85,f:3300,q:.7,a:.002,pan:-.2}); voice(t+.07,.46,{p:[[0,330],[.3,260],[1,170]],w:[[0,"o"],[.35,"u"],[.7,"m"]],v:.5,breath:.3,pan:-.2});
+        N(t+.02,{d:.16,v:.12,f:900,q:.7,a:.01,pan:.65}); N(t+.06,{d:.5,v:.03,type:"highpass",f:3000,a:.05,pan:.65});
+        grains(t+.02,.55,55,{v:.13,f0:1200,f1:5500,q:1,len:.022,pan:.3,curve:x=>1-x*.6}); whoosh(t+.02,.45,{f0:500,f1:2200,v:.12,pan:.4,pan2:-.2}); }),
+      flutter:()=>play(t=>grains(t,1.3,40,{v:.05,f0:1500,f1:5000,q:1,len:.025,spread:.9})),
+      fall:()=>play(t=>N(t,{d:.95,v:.22,f:300,f2:1400,q:1.2,a:.92,color:"pink"})),
+      tap:(i)=>play(t=>N(t,{d:.05,v:.14,f:2000+i*120,q:1.3,a:.002,pan:PX[i]||0})),
+      thud:()=>play(t=>{ drum(t,{f:72,f2:46,d:.45,v:.75,click:.35,clickF:700}); N(t,{d:.35,v:.5,type:"lowpass",f:450,color:"brown",a:.003}); grains(t+.01,.25,20,{v:.08,f0:1500,f1:4500,len:.02});
+        voice(t+.08,.36,{p:[[0,190],[1,120]],w:[[0,"u"],[.5,"m"]],v:.22,breath:.45}); }),
+      sigh:()=>play(t=>N(t,{d:.5,v:.05,f:900,q:.6,a:.15,color:"pink"})),
+      hum:()=>play(t=>voice(t,.85,{p:[[0,150],[.4,138],[1,118]],w:[[0,"h"],[.14,"u"],[.4,"m"]],v:.45,breath:.14,pan:.7})) };
+    // Mercenaire : [seconde du cycle de 7,2 s, son]
+    const peel=t=>{ stick(t,.36,{r0:220,r1:420,jit:.6,v:.32,body:[[1800,2,1],[4200,2,.6]],click:.0003,color:true,pan:-.4,pan2:.4}); grains(t,.36,18,{v:.04,f0:3000,f1:7000,len:.004}); };
+    const rip=t=>{ N(t,{d:.08,v:.45,f:3600,f2:1500,q:.9,a:.002}); N(t,{d:.02,v:.25,type:"highpass",f:5000,a:.001}); };
+    const FL=[
+      [0,t=>{ stick(t,.24,{r0:36,r1:40,jit:.18,v:.4,body:ENG,click:.002,color:true,pan:.1,pan2:.7}); N(t,{d:1.3,v:.07,type:"lowpass",f:250,color:"brown",a:.1,hold:true}); }],
+      [.22,t=>stick(t,.76,{r0:40,r1:44,jit:.18,v:.4,body:ENG,click:.002,color:true,pan:.7,pan2:-.5})],
+      [.98,t=>stick(t,.3,{r0:44,r1:38,jit:.25,v:.4,body:ENG,click:.002,color:true,pan:-.5,pan2:.5})],
+      ...[1.28,1.40,1.52,1.64,1.75,1.87,1.99,2.09,2.19].map((p,i)=>[p,t=>{ N(t,{d:.11,v:.5,type:"lowpass",f:700,a:.002,pan:.5-i*.08}); drum(t,{f:58,d:.14,v:.35,click:.08,clickF:600,pan:.5-i*.08,parts:[[1,1]]}); if(i<8) stick(t+.04,.07,{r0:30,r1:22,jit:.4,v:.25,body:ENG.slice(0,2),click:.002,color:true}); }]),
+      [1.86,t=>{ voice(t,.17,{p:[[0,300],[1,310]],w:[[0,"a"]],v:.22,breath:.25,pan:-.2}); voice(t+.19,.24,{p:[[0,250],[1,225]],w:[[0,"o"]],v:.22,breath:.25,pan:-.2}); }],
+      [2.15,t=>{ whoosh(t,.32,{f0:400,f1:2400,v:.22,pan:.3,pan2:1}); stick(t,.25,{r0:60,r1:20,jit:.4,v:.2,body:ENG.slice(0,2),click:.002,color:true,pan:.6,pan2:1}); }],
+      [2.5,t=>voice(t,.95,{p:[[0,540],[.17,630],[.45,590],[1,330]],w:[[0,"a"]],v:.42,breath:.18,trem:6.5,pan:.85,pan2:-.85})],
+      [3.72,t=>whoosh(t,.3,{f0:250,f1:2600,v:.35,pan:-.5,pan2:0})],
+      [4.0,t=>{ drum(t,{f:95,f2:52,d:.4,v:.85,click:.55,clickF:1300}); N(t,{d:.22,v:.55,type:"lowpass",f:1400,f2:300,a:.002}); glass(t+.005,{v:.55,n:18,d:.15});
+        grains(t+.02,.6,22,{v:.05,f0:2500,f1:6000,q:3,len:.01}); for(let i=0;i<5;i++) bell(t+.08+i*.09+rr(0,.04),rr(2600,4800),{v:.025,d:.4,parts:[[1,1],[2.4,.3]]});
+        grains(t,.45,26,{v:.04,type:"highpass",f0:5000,f1:9000,len:.004}); N(t+.05,{d:.9,v:.05,type:"highpass",f:3000,a:.08}); }],
+      [4.36,t=>{ stick(t,.2,{r0:420,r1:300,jit:.25,v:.22,body:[[1500,8,1],[3100,6,.35]]}); stick(t+.22,.22,{r0:330,r1:220,jit:.25,v:.2,body:[[1400,8,1],[2900,6,.35]]}); }],
+      [4.8,t=>voice(t,.7,{p:[[0,150],[.4,135],[1,115]],w:[[0,"h"],[.14,"u"],[.4,"m"]],v:.42,breath:.14})],
+      [5.5,peel],[5.89,rip],[5.92,peel],[6.33,rip],
+      [6.42,t=>[0,.08].forEach(dt=>drum(t+dt,{f:210,d:.08,v:.25,click:.25,clickF:1800,parts:[[1,1]]}))],
+      [6.55,t=>{ stick(t,.2,{r0:500,r1:700,jit:.2,v:.06,body:[[2600,6,1]]}); [.17,.25,.33,.4].forEach(dt=>bell(t+dt,rr(4200,6200),{v:.02,d:.3,parts:[[1,1]]})); }] ];
+    return {AV, FL, play}; })();
   // Chargement Aventurier « Atchoum ! » : l'âne ouvre le grimoire, nuage de poussière, éternuement, les pages volent et la moitié lui retombe dessus, « Hum. », puis la page « Chroniques » (logo Enluminure), projetée plus haut que les autres, reste en l’air un instant et tombe comme une pierre sur son dos, l’écrasant au sol
   const avSplash = (function(){ const sp=document.getElementById("splash"), H=document.documentElement;
     if(!sp || H.dataset.theme==="fl" || H.classList.contains("still") || (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) return 0;
@@ -4076,29 +4159,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const val=K=>t=>{ if(t<=K[0].t) return K[0].v; for(let i=1;i<K.length;i++) if(t<K[i].t){ const a=K[i-1],b=K[i],u=EZ[b.e]((t-a.t)/(b.t-a.t)),o={}; for(const q in DEF) o[q]=a.v[q]+(b.v[q]-a.v[q])*u; return o; } return K[K.length-1].v; };
     for(const id in G) G[id].f=val(G[id].K);
     const set=(id,c)=>{ G[id].c.innerHTML=c; };
-    // bruitages (seulement si le son est activé et si le navigateur l'autorise avant le premier toucher)
-    const S=(fn)=>{ if(soundOn) sfx(fn); };
-    const tone=(ac,out,t,{f,f2,type="sine",dur,vol,lp,lp2,bp,q=1,att=.01})=>{ const o=ac.createOscillator(),g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur); let n=o;
-      if(lp||bp){ const b=ac.createBiquadFilter(); b.type=bp?"bandpass":"lowpass"; b.frequency.setValueAtTime(bp||lp,t); if(lp2) b.frequency.exponentialRampToValueAtTime(lp2,t+dur*.4); b.Q.value=q; o.connect(b); n=b; }
-      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+att); g.gain.setValueAtTime(vol,t+Math.max(att,dur*.55)); g.gain.exponentialRampToValueAtTime(.0001,t+dur); n.connect(g).connect(out); o.start(t); o.stop(t+dur+.02); };
-    const nz=(ac,out,t,{dur,vol,type="bandpass",f,f2,q=1,att=.005})=>{ const b=ac.createBuffer(1,Math.max(1,ac.sampleRate*dur|0),ac.sampleRate),d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
-      const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=b; fl.type=type; fl.frequency.setValueAtTime(f,t); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+dur); fl.Q.value=q;
-      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+att); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(fl).connect(g).connect(out); s.start(t); s.stop(t+dur+.02); };
-    const SND={
-      creak:(ac,t,o)=>{ tone(ac,o,t,{f:180,f2:260,type:"sawtooth",dur:.35,vol:.08,bp:900,q:6,att:.05}); nz(ac,o,t+.25,{dur:.3,vol:.2,f:1800,f2:5000,q:.8,att:.06}); },
-      pouf:(ac,t,o)=>nz(ac,o,t,{dur:.45,vol:.35,type:"lowpass",f:700,f2:250,att:.02}),
-      inhale:(ac,t,o)=>{ [[200,0,.22,.18],[235,.35,.26,.26],[280,.72,.45,.4]].forEach(([f,at,dur,vol])=>tone(ac,o,t+at,{f,f2:f*1.15,type:"sawtooth",dur,vol,bp:850,q:3,att:.05})); nz(ac,o,t,{dur:1.1,vol:.08,f:1500,q:.6,att:.6}); },
-      atchoum:(ac,t,o)=>{ nz(ac,o,t,{dur:.2,vol:1,f:3200,q:.7,att:.003}); tone(ac,o,t+.14,{f:230,f2:115,type:"sawtooth",dur:.42,vol:.5,lp:800,att:.02}); },
-      rustle:(ac,t,o)=>{ for(let i=0;i<36;i++) nz(ac,o,t+Math.random()*1.2,{dur:.03,vol:.05+Math.random()*.12,type:"highpass",f:3500}); },
-      tap:(ac,t,o)=>nz(ac,o,t,{dur:.05,vol:.25,f:1800,q:1.5}),
-      hum:(ac,t,o)=>{ tone(ac,o,t,{f:128,f2:100,type:"sawtooth",dur:.8,vol:.55,lp:1000,lp2:330,q:2,att:.05}); tone(ac,o,t,{f:64,f2:50,dur:.8,vol:.2,att:.05}); },
-      plane:(ac,t,o)=>{ for(let i=0;i<20;i++) nz(ac,o,t+Math.random()*.9,{dur:.03,vol:.04+Math.random()*.08,type:"highpass",f:3500}); },
-      whistle:(ac,t,o)=>tone(ac,o,t,{f:1500,f2:420,dur:.95,vol:.1,att:.04}),
-      thud:(ac,t,o)=>{ tone(ac,o,t,{f:110,f2:38,dur:.45,vol:.9,att:.005}); nz(ac,o,t,{dur:.25,vol:.7,type:"lowpass",f:900,f2:200,att:.003}); nz(ac,o,t+.05,{dur:.5,vol:.25,type:"lowpass",f:500,f2:150,att:.05}); },
-      slap:(ac,t,o)=>{ nz(ac,o,t,{dur:.07,vol:.6,f:1300}); nz(ac,o,t,{dur:.03,vol:.3,type:"highpass",f:4000}); } };
-    const EV=[[.75,()=>S(SND.creak)],[.9,()=>set("bk",openB)],[1.06,()=>S(SND.pouf)],[1.8,()=>{ set("ov",nest(squint)); S(SND.inhale); }],
-      [2.9,()=>{ set("ov",""); set("cd",candle(false)); S(SND.atchoum); }],[2.95,()=>S(SND.rustle)],...P.map((_,i)=>[4.1+i*.09,()=>S(SND.tap)]),
-      [5.3,()=>set("ov",nest(meh))],[6.0,()=>{ hum.classList.add("on"); S(SND.hum); }],[3.8,()=>S(SND.whistle)],[4.75,()=>S(SND.thud)]].sort((a,b)=>a[0]-b[0]);
+    // bruitage « studio » (FOL.AV) aux instants de l'animation ; rien si le son est coupé
+    const F=FOL.AV, EV=[[.12,()=>F.hoof(0)],[.42,()=>F.hoof(1)],[.75,F.creak],[.9,()=>{ set("bk",openB); F.flop(); }],[1.06,F.pouf],[1.8,()=>{ set("ov",nest(squint)); F.inhale(); }],
+      [2.9,()=>{ set("ov",""); set("cd",candle(false)); F.atchoum(); }],[3.6,F.flutter],[3.8,F.fall],...P.map((_,i)=>[4.1+i*.09,()=>F.tap(i)]),[4.75,F.thud],
+      [5.3,()=>{ set("ov",nest(meh)); F.sigh(); }],[6.0,()=>{ hum.classList.add("on"); F.hum(); }]].sort((a,b)=>a[0]-b[0]);
     sp.insertBefore(svg, sp.firstChild); sp.classList.add("avOn");
     // « Hum. » d'un personnage hors champ : la bulle glisse depuis le bord droit de l'écran, sa pointe sort du cadre
     const hum=document.createElement("div"); hum.className="avHum"; hum.textContent="Hum."; sp.appendChild(hum);
@@ -4117,10 +4181,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     sp.addEventListener("pointerdown", ()=>{ if(ready||needLogin){ clearInterval(iv); hide(); } });
     const iv=setInterval(()=>{ if((ready||needLogin) && Date.now()-t0>minT){ clearInterval(iv); hide(); } },100);
     setTimeout(()=>{ clearInterval(iv); hide(); },minT+4200);
-    // le cri de Bloub quand il repasse (son seulement si activé et si le navigateur l'autorise avant le premier toucher)
-    if(minT>1800 && H.dataset.theme==="fl"){ const tx=sp.querySelector(".bzTx"), an=tx&&tx.getAnimations&&tx.getAnimations()[0], ct=an?an.currentTime||0:0; if(soundOn){ const ac=sfxCtx(); setTimeout(()=>{ if(done||!ac||ac.state==="running") return; const b=document.createElement("button"); b.type="button"; b.className="bzSnd"; b.textContent="🔊 Toucher pour le son"; sp.appendChild(b);
+    // le navigateur bloque le son avant le premier toucher : bouton pour l'activer (les deux thèmes)
+    if(minT>1800 && soundOn){ const ac=sfxCtx(); setTimeout(()=>{ if(done||!ac||ac.state==="running") return; const b=document.createElement("button"); b.type="button"; b.className="bzSnd"; b.textContent="🔊 Toucher pour le son"; sp.appendChild(b);
       b.addEventListener("pointerdown", e=>{ e.stopPropagation(); ac.resume().then(()=>b.remove()).catch(()=>{}); }); }, 250); }
-    setTimeout(()=>{ if(!done && soundOn) snd("aaah"); }, Math.max(0,2500-ct)); setTimeout(()=>{ if(!done && soundOn) snd("scotch", 1.5/2.45); }, Math.max(0,5500-ct)); }
+    // Mercenaire : bruitage calé sur le cycle CSS de 7,2 s (si l'animation a déjà commencé, les sons passés sont sautés)
+    if(minT>1800 && H.dataset.theme==="fl"){ const tx=sp.querySelector(".bzTx"), an=tx&&tx.getAnimations&&tx.getAnimations()[0], ct=an?an.currentTime||0:0;
+      FOL.FL.forEach(([x,fn])=>{ const ms=x*1000-ct; if(ms>-80) setTimeout(()=>{ if(!done) FOL.play(fn); }, Math.max(0,ms)); }); }
   })();
   init();
 }
