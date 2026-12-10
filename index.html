@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" id="thc" content="#2b1d13">
+<meta name="theme-color" id="thc" content="#1a0e06">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="Chroniques">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" id="fav" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" id="ati" href="icon-192.png">
+<link rel="icon" id="fav" type="image/png" href="icon-fl-192.png">
+<link rel="apple-touch-icon" id="ati" href="icon-fl-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Chroniques</title>
-<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme");if(pqT==="fl"){document.documentElement.dataset.theme="fl";document.getElementById("fav").href="icon-fl-192.png";document.getElementById("ati").href="icon-fl-192.png";document.getElementById("thc").content="#1a0e06";document.write('<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&family=Permanent+Marker&display=swap" rel="stylesheet">');}if(!pqE&&window.caches)caches.open("pq-meta").then(function(c){return c.put("pq-theme",new Response(pqT==="fl"?"fl":"med"))}).catch(function(){});}catch(e){}</script>
+<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT;/* Mercenaire par défaut ; une seule fois : un ancien utilisateur sans thème choisi garde l'Aventurier qu'il connaît */if(!pqE&&!localStorage.getItem("pq-thdef")){if(!localStorage.getItem("pq-theme")&&(localStorage.getItem("pq-tuto")||localStorage.getItem("pq-view")||localStorage.getItem("pq-tab")||localStorage.getItem("pq-sound")||localStorage.getItem("pq-anim")||localStorage.getItem("pq-sort")))localStorage.setItem("pq-theme","med");localStorage.setItem("pq-thdef","fl");}pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme")==="med"?"med":"fl";if(pqT==="med"){document.getElementById("fav").href="icon-192.png";document.getElementById("ati").href="icon-192.png";document.getElementById("thc").content="#2b1d13";}else{document.documentElement.dataset.theme="fl";document.write('<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&family=Permanent+Marker&display=swap" rel="stylesheet">');}if(!pqE&&window.caches)caches.open("pq-meta").then(function(c){return c.put("pq-theme",new Response(pqT))}).catch(function(){});}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700;900&family=Alegreya:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@700&text=MercnaiVASU&display=swap" rel="stylesheet"><!-- lettres de la dalle « Mercenaire » du Profil, aussi en thème Aventurier -->
@@ -1281,7 +1281,7 @@ html[data-theme="fl"] #cxm .cxlift{border-radius:2px}
       <span class="xpt" id="xpTxt"></span>
     </button>
     <div class="pop profpop" id="pop_prof" hidden>
-      <div class="thbox" role="radiogroup" aria-labelledby="thLbl"><span class="fl" id="thLbl">Thème</span><div class="thbtns"><button type="button" role="radio" data-th="med" aria-checked="true"><img src="icon-192.png" alt="" width="34" height="34"><b>Aventurier</b><small>taverne</small></button><button type="button" role="radio" data-th="fl" aria-checked="false"><img src="icon-fl-192.png" alt="" width="34" height="34"><b>Mercenaire</b><small>vaisseau</small></button></div></div>
+      <div class="thbox" role="radiogroup" aria-labelledby="thLbl"><span class="fl" id="thLbl">Thème</span><div class="thbtns"><button type="button" role="radio" data-th="fl" aria-checked="true"><img src="icon-fl-192.png" alt="" width="34" height="34"><b>Mercenaire</b><small>vaisseau</small></button><button type="button" role="radio" data-th="med" aria-checked="false"><img src="icon-192.png" alt="" width="34" height="34"><b>Aventurier</b><small>taverne</small></button></div></div>
       <span class="fl" data-t="rangs">Rangs</span>
       <ol class="ladder" id="ladder"></ol>
       <div class="pmenu"><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPeek" aria-expanded="false" aria-controls="peekOpts">L'âne surgit : parfois ▾</button><div class="peekopts" id="peekOpts" role="radiogroup" aria-label="Fréquence" hidden><button type="button" role="radio" data-pf="souvent">Souvent (1 min max)</button><button type="button" role="radio" data-pf="parfois">Parfois (3 min max)</button><button type="button" role="radio" data-pf="rarement">Rarement (10 min max)</button><button type="button" role="radio" data-pf="jamais">Jamais</button></div><button type="button" id="btnSur">Répliques surprises</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar" data-t="bareme">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
@@ -1607,7 +1607,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }, sfx:{}}
   };
   const THKEY = DEMO ? "pq-essai-theme" : "pq-theme", TDOC = "_prefs";
-  let themeId = (()=>{ try { return THEMES[localStorage.getItem(THKEY)] ? localStorage.getItem(THKEY) : "med"; } catch(e){ return "med"; } })();
+  let themeId = (()=>{ try { return THEMES[localStorage.getItem(THKEY)] ? localStorage.getItem(THKEY) : "fl"; } catch(e){ return "fl"; } })();
   const tr = k => { const a = THEMES[themeId].t, b = THEMES.med.t; return k in a ? a[k] : (k in b ? b[k] : k); };
   const TT = (m, f) => themeId==="fl" && f ? f : m; // texte long : Médiéval, Fantastique
   // Recopie les libellés du thème dans les référentiels (STAT, NEXT, REW, DIF, RANKS)
@@ -1622,7 +1622,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     document.querySelectorAll(".thbtns [data-th]").forEach(b=>b.setAttribute("aria-checked", b.dataset.th===themeId ? "true" : "false"));
   }
   function setTheme(id, fromAccount){
-    if(!THEMES[id]) id = "med";
+    if(!THEMES[id]) id = "fl";
     const ch = id!==themeId; themeId = id;
     if(id==="med") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = id;
     try { const ic = id==="fl" ? "icon-fl-192.png" : "icon-192.png"; document.getElementById("fav").href = ic; document.getElementById("ati").href = ic; document.getElementById("thc").content = id==="fl" ? "#1a0e06" : "#2b1d13"; } catch(e){} /* icône d'onglet et barre du navigateur selon le thème */
@@ -3891,8 +3891,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     // Premier lancement : on choisit son univers (une seule fois, tant qu'aucun thème n'a été choisi)
     let chosen = true; try { chosen = !!localStorage.getItem(THKEY); } catch(e){}
     if(!chosen){
-      const v = await tutoStep(T, {n:"Bienvenue", title:"Aventurier ou mercenaire ?", text:"Choisis ton style : aventurier, dans la taverne médiévale et ses quêtes, ou mercenaire, dans un vieux vaisseau rouillé et ses missions. Tu pourras changer quand tu veux, dans ton profil.", next:"Aventurier", alt:"Mercenaire"});
-      setTheme(v==="alt" ? "fl" : "med");
+      const v = await tutoStep(T, {n:"Bienvenue", title:"Mercenaire ou aventurier ?", text:"Choisis ton style : mercenaire, dans un vieux vaisseau rouillé et ses missions, ou aventurier, dans la taverne médiévale et ses quêtes. Tu pourras changer quand tu veux, dans ton profil.", next:"Mercenaire", alt:"Aventurier"});
+      setTheme(v==="alt" ? "med" : "fl");
     }
     await tutoStep(T, {n:P+" · 1/8", title:TT("Bienvenue, aventurier !","Bienvenue à bord, recrue !"), text:TT("Chroniques est ton tableau de quêtes : tâches, achats, démarches, livres, films… Un petit tour de l'interface, puis tu mènes ta première chronique de bout en bout.","Chroniques de bord est le tableau de bord de ton vaisseau : tâches, achats, démarches, livres, films… Un petit tour des commandes, puis tu boucles ta première mission de bout en bout."), next:TT("C'est parti","Allumage !")});
     await tutoStep(T, {n:P+" · 2/8", el:"#addForm", title:"Ajouter une chronique", text: phone ? "Écris un titre ici puis touche « + » pour créer une chronique. Plus bas dans la liste, le bouton rond « + » fait pareil." : "Écris un titre ici puis « Ajouter une chronique » pour créer une chronique.", next:"Suivant"});
