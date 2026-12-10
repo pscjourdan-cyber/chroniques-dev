@@ -2602,12 +2602,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Expérience = gains au barème d'origine, plafonnée à 100 par semaine (lundi-dimanche), le surplus ne compte pas
   const LVL = [0,42,98,161,231,315,406,504,616,728,847,973,1113,1260,1414,1575,1750,1932];
   const PKB = [5,6,7,8,9,10,11,12,12,13,14,15,16,17,18,19,20];   // taille de base du booster gagné au niveau l (PKB[l-1]), ± 30 % au tirage
-  const XPW = 100, ROM = ["I","II","III"], COMP_AT = 3;
+  const XP0 = "2026-12-10", XPW = 100, ROM = ["I","II","III"], COMP_AT = 3;
   const lvlIdx = t => { let k = 0; LVL.forEach((s,j)=>{ if(t>=s) k = j; }); return k; };
   const lvlName = l => RANKS[Math.floor(l/3)][1]+" "+ROM[l%3];
   function xpInfo(){
-    const byW = {}; items.forEach(i=>{ if(stOf(i)!=="termine" || !i.fini) return; const d = parse(i.fini); if(!d) return; const k = ymd(monday(d)); byW[k] = (byW[k]||0) + calcGain(i, REWV0, DIFM0); });
-    let tot = 0; Object.values(byW).forEach(v => tot += Math.min(XPW, v));
+    // chroniques accomplies avant l'arrivée des niveaux (XP0) : comptées sans plafond, en rattrapage
+    const byW = {}; let tot = 0; items.forEach(i=>{ if(stOf(i)!=="termine" || !i.fini) return; const d = parse(i.fini); if(!d) return; const g = calcGain(i, REWV0, DIFM0); if(String(i.fini).slice(0,10) < XP0){ tot += g; return; } const k = ymd(monday(d)); byW[k] = (byW[k]||0) + g; });
+    Object.values(byW).forEach(v => tot += Math.min(XPW, v));
     const wk = byW[ymd(monday(new Date()))] || 0;
     return {tot, week:Math.min(XPW, wk), full:wk>=XPW};
   }
