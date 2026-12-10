@@ -3828,6 +3828,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       h += `<button type="button" class="it" data-cx="ab"><i>✗</i>${esc(TT("Abandonner","Larguer"))}</button>`;
     }
     if(!open) h += `<button type="button" class="it" data-cx="bk"><i>${actIc("backlog")||"↺"}</i>${esc(TT("Remettre à l'affiche","Remettre sur le radar"))}</button>`;
+    h += `<button type="button" class="it" data-cx="dup"><i>⧉</i>Dupliquer</button>`;
     h += `<button type="button" class="it red" data-cx="del"><i>🗑</i>${esc(TT("Supprimer","Pulvériser"))}</button>`;
     return h;
   }
@@ -3895,6 +3896,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(k==="rew" || k==="dif" || k==="cat") return cxPop(k, b, it);
     const p = cxm.querySelector("#cxp"); if(p){ p.remove(); cxm.querySelectorAll("#cx .sel").forEach(x=>x.classList.remove("sel")); }
     if(k==="bk") return cxMove(it.id, "backlog");
+    if(k==="dup"){ cxClose();
+      const cp = Object.assign({}, it, {id:uid(), statut:isOpen(it) ? stOf(it) : "backlog", cree:today(), fini:"", etapes:sqOf(it).map(x=>({id:uid(), t:x.t, ok:false}))});
+      delete cp.gain; tab = stOf(cp); savePrefs(); justAdded = view==="list" ? cp.id : null; snd("enregistrer"); save(cp); return toast(`« ${it.titre} » dupliquée`); }
     if(k==="ok") return cxConfirm(b, TT("Accomplir directement","Boucler directement"), ()=>cxMove(it.id, "termine"));
     if(k==="ab") return cxConfirm(b, TT("Abandonner","Larguer"), ()=>cxMove(it.id, "annule"));
     if(k==="del") return cxConfirm(b, TT("Supprimer","Pulvériser"), ()=>{ cxClose(); snd("supprimer"); remove(it.id); toast(`« ${it.titre} » supprimée`, it); });
