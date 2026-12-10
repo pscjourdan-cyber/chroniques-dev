@@ -1332,6 +1332,13 @@ html.still .tu-ring{animation:none}
 #cx .it .v{margin-left:auto;font-weight:400;opacity:.7;font-size:13px;white-space:nowrap}
 #cx .it .ch{opacity:.5;margin-left:4px}
 #cx .it.red{color:var(--cxR)}
+#e_del svg.aic{width:24px;height:21px;vertical-align:middle;margin-right:6px}
+#e_del{display:inline-flex;align-items:center;gap:0}
+svg.ic-chem .flm{transform-origin:16px 25px;animation:chemFlk 1.1s ease-in-out infinite alternate}
+@keyframes chemFlk{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.92,1.08) skewX(-4deg)}100%{transform:scale(1.04,.94) skewX(3deg)}}
+svg.ic-sas .hatch{transform-origin:16px 14px}
+#cx .it[data-cx="del"]:hover svg.ic-sas .hatch,#e_del:hover svg.ic-sas .hatch{transform:rotate(45deg);transition:transform .35s}
+@media (prefers-reduced-motion:reduce){svg.ic-chem .flm{animation:none}}
 #cx .it.sel{background:var(--cxS)}
 #cx .it.conf{flex-wrap:wrap;padding:8px 10px;background:var(--cxS);cursor:default}
 #cx .yn{display:flex;gap:6px;margin-left:auto}
@@ -3164,6 +3171,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   };
   const ACT_IC_FL = {encours:"<svg class=\"aic ic-ane\" viewBox=\"0 0 40 30\" aria-hidden=\"true\"><path d=\"M4 22 L0 20 L1.5 23.5 L0 26 L4 25.5Z\" fill=\"#e8b923\"/><path d=\"M4 21 Q8 18 26 19 L34 20 Q38 21.5 36.5 24.5 L9 26 Q4 26 4 21Z\" fill=\"#c4561d\" stroke=\"#120d09\" stroke-width=\"1\"/><path d=\"M34 20 L36 11 L39 10\" stroke=\"#120d09\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M13 19.5 Q11 8 20 7 Q29 6.5 28.5 19.5Z\" fill=\"#8fae4a\" stroke=\"#120d09\" stroke-width=\"1\"/><circle cx=\"21.5\" cy=\"12.5\" r=\"3.6\" fill=\"#fff\" stroke=\"#120d09\" stroke-width=\".9\"/><circle cx=\"22.6\" cy=\"13\" r=\"1.8\" fill=\"#120d09\"/><g class=\"ears\"><path d=\"M17 8 Q15 3 12.5 2\" stroke=\"#120d09\" stroke-width=\"1\" fill=\"none\"/><circle cx=\"12.3\" cy=\"1.9\" r=\"1.4\" fill=\"#c4561d\"/><path d=\"M22 7 Q24 2 27 1.2\" stroke=\"#120d09\" stroke-width=\"1\" fill=\"none\"/><circle cx=\"27.3\" cy=\"1.1\" r=\"1.4\" fill=\"#e8b923\"/></g></svg>", termine:"<svg class=\"aic ic-tampon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><g class=\"ink\"><ellipse cx=\"12\" cy=\"21.4\" rx=\"8\" ry=\"1.7\" fill=\"#e8b923\" opacity=\".45\"/><circle cx=\"12\" cy=\"21.4\" r=\"2.6\" fill=\"none\" stroke=\"#c4561d\" stroke-width=\".9\"/></g><g class=\"stp\"><rect x=\"4.5\" y=\"3.6\" width=\"15\" height=\"10\" rx=\"1.2\" fill=\"#a59d8e\" stroke=\"#120d09\" stroke-width=\".8\"/><circle cx=\"6.6\" cy=\"5.6\" r=\".9\" fill=\"#e9e4d8\" stroke=\"#120d09\" stroke-width=\".4\"/><circle cx=\"17.4\" cy=\"5.6\" r=\".9\" fill=\"#e9e4d8\" stroke=\"#120d09\" stroke-width=\".4\"/><circle cx=\"6.6\" cy=\"11.6\" r=\".9\" fill=\"#e9e4d8\" stroke=\"#120d09\" stroke-width=\".4\"/><circle cx=\"17.4\" cy=\"11.6\" r=\".9\" fill=\"#e9e4d8\" stroke=\"#120d09\" stroke-width=\".4\"/><path d=\"M9.2 8.8 l2 2 l3.8 -4.2\" stroke=\"#9e2a1f\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11 14.8 h2 v3.4 h-2z\" fill=\"#8d9bb0\" stroke=\"#120d09\" stroke-width=\".6\"/><path d=\"M7.5 18.2 h9 v1.6 h-9z\" fill=\"#c9cfdd\" stroke=\"#120d09\" stroke-width=\".6\"/></g></svg>", backlog:"<svg class=\"aic ic-capsule\" viewBox=\"0 0 32 24\" aria-hidden=\"true\"><g class=\"cap\"><ellipse cx=\"16\" cy=\"12\" rx=\"10.5\" ry=\"10.5\" fill=\"#3a332b\" stroke=\"#e8b923\" stroke-width=\"1.4\"/><circle cx=\"16\" cy=\"12\" r=\"6.5\" fill=\"#1a1714\" stroke=\"#8fae4a\" stroke-width=\"1\" stroke-dasharray=\"2 1.4\"/><path d=\"M12.4 10.6 A4 4 0 1 1 13 14.6\" stroke=\"#8fae4a\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10.6 9 l1.9 1.9 l1.6 -2.3\" stroke=\"#8fae4a\" stroke-width=\"1.3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"9\" cy=\"5\" r=\"1.2\" fill=\"#c4561d\"/><circle cx=\"24\" cy=\"19\" r=\"1\" fill=\"#e8b923\"/></g></svg>"};
   ACT_IC_FL.annule = ACT_IC_FL.backlog;
+  const DEL_IC = {med:`<svg class="aic ic-chem" viewBox="0 0 32 28" aria-hidden="true"><path d="M10 4.5 L11.5 0.8 H20.5 L22 4.5Z" fill="#7d6f60" stroke="#2a1d12" stroke-width=".8" stroke-linejoin="round"/><rect x="4" y="7" width="24" height="20.2" fill="#a08c70" stroke="#2a1d12" stroke-width=".8"/><path d="M4 12 H9 M23 12 H28 M4 17 H8.5 M23.5 17 H28 M4 22 H8.5 M23.5 22 H28 M6.5 7 V12 M25.5 7 V12 M6 12 V17 M26 12 V17 M6.5 17 V22 M25.5 17 V22" stroke="#6e5a44" stroke-width=".6"/><rect x="1.5" y="4.5" width="29" height="3" rx=".8" fill="#7a4520" stroke="#2a1d12" stroke-width=".8"/><path d="M8.5 27.2 V16.5 Q8.5 10.6 16 10.6 Q23.5 10.6 23.5 16.5 V27.2Z" fill="#1c100a" stroke="#2a1d12" stroke-width=".8"/><path d="M9.6 16.8 Q9.6 11.8 16 11.8 Q22.4 11.8 22.4 16.8" fill="none" stroke="#c4561d" stroke-width=".6" opacity=".45"/><g class="flm"><path d="M16 25 C11.6 25 11.2 21.4 12.6 19.4 C13.2 21 14 21.2 14.2 20.4 C14 18 15.6 15.6 17.2 14.6 C16.8 16.8 18.6 17.4 19.4 19.2 C20.6 21.8 19.6 25 16 25Z" fill="#e8742a"/><path d="M16 25 C13.8 25 13.6 22.8 14.6 21.6 C15 22.4 15.6 22.4 15.6 21.6 C15.8 20.2 16.6 19.2 17.4 18.8 C17.2 20.2 18.4 21 18.4 22.6 C18.4 24.2 17.6 25 16 25Z" fill="#f5c542"/></g><path d="M10.4 26.6 L21.8 24.6 M10.6 24.4 L21.6 26.8" stroke="#5a3418" stroke-width="1.8" stroke-linecap="round"/></svg>`, fl:`<svg class="aic ic-sas" viewBox="0 0 32 28" aria-hidden="true"><rect x="1.5" y="1" width="29" height="26" rx="3.5" fill="#5d6574" stroke="#120d09" stroke-width="1"/><path d="M3.5 3 H28.5 V6 H3.5Z M3.5 22 H28.5 V25 H3.5Z" fill="#e8b923"/><path d="M5 6 L8 3 H10.5 L7.5 6Z M10 6 L13 3 H15.5 L12.5 6Z M15 6 L18 3 H20.5 L17.5 6Z M20 6 L23 3 H25.5 L22.5 6Z M25 6 L28 3 H28.5 V3.8 L27.5 6Z M5 25 L8 22 H10.5 L7.5 25Z M10 25 L13 22 H15.5 L12.5 25Z M15 25 L18 22 H20.5 L17.5 25Z M20 25 L23 22 H25.5 L22.5 25Z M25 25 L28 22 H28.5 V22.8 L27.5 25Z" fill="#120d09"/><circle cx="16" cy="14" r="7.4" fill="#8d9bb0" stroke="#120d09" stroke-width="1"/><g class="hatch"><circle cx="16" cy="14" r="4.6" fill="#1b1430" stroke="#120d09" stroke-width=".8"/><circle cx="14.6" cy="12.8" r=".7" fill="#fff"/><circle cx="17.6" cy="15.4" r=".45" fill="#e8b923"/><path d="M16 6.6 V9.4 M16 18.6 V21.4 M8.6 14 H11.4 M20.6 14 H23.4" stroke="#120d09" stroke-width="1.3" stroke-linecap="round"/></g><circle cx="4.6" cy="14" r=".9" fill="#c9cfdd" stroke="#120d09" stroke-width=".4"/><circle cx="27.4" cy="14" r=".9" fill="#c9cfdd" stroke="#120d09" stroke-width=".4"/><circle cx="26.6" cy="9" r="1.1" fill="#ff3b2f" stroke="#120d09" stroke-width=".4"/></svg>`};
+  const delIc = () => themeId==="fl" ? DEL_IC.fl : DEL_IC.med;
   const actIc = to => (themeId==="fl" ? ACT_IC_FL : ACT_IC)[to];
   function animAct(btn, to){
     if(!btn || !motion()) return 0;
@@ -3353,7 +3362,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
     sqDraft = sqOf(it).map(e=>Object.assign({}, e)); sqFinNo = sqAllDone(sqDraft); $("#sq_new").value = ""; renderSq();
     $("#e_date").textContent = isNew ? "" : (it.cree ? "Créée le "+fmt(it.cree) : "") + (it.fini ? ` · ${stOf(it)==="termine"?"accomplie":"abandonnée"} le ${fmt(it.fini)}` : "");
-    const d = $("#e_del"); d.hidden = isNew; d.textContent = TT("Brûler","Pulvériser"); delete d.dataset.confirm;
+    const d = $("#e_del"); d.hidden = isNew; d.innerHTML = delIc()+`<span>${esc(TT("Brûler","Pulvériser"))}</span>`; delete d.dataset.confirm;
     $("#e_ab").hidden = isNew || !isOpen(it); $("#e_more").hidden = isNew;
     syncNext();
     { const has = (CF[catOf(it.cat).id]||[]).some(n => draft[FL[n].k]); setFold(!has && matchMedia("(max-width:600px)").matches); }
@@ -3907,7 +3916,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_del").addEventListener("click", e=>{
     const d = e.currentTarget; if(!editing || editing.isNew) return;
     if(d.dataset.confirm){ const it = editing.it; closeSheet(); setTimeout(()=>delAnim(it.id, ()=>{ remove(it.id); toast(`« ${it.titre} » ${tr("mv.suppr")}`, it); }), motion() ? 280 : 0); }
-    else { d.dataset.confirm = "1"; d.textContent = TT("Confirmer : brûler","Confirmer : pulvériser"); }
+    else { d.dataset.confirm = "1"; d.innerHTML = delIc()+`<span>${esc(TT("Confirmer : brûler","Confirmer : pulvériser"))}</span>`; }
   });
   $("#e_ab").addEventListener("click", ()=>{ if(!editing || editing.isNew) return; setPill("p_st","annule"); $("#editForm").requestSubmit(); });
   $("#e_close").addEventListener("click", ()=>{ if(editing && !editing.isNew) return liveUndo(); askClose(); });
@@ -4279,7 +4288,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
     if(!open) h += `<button type="button" class="it" data-cx="bk"><i>${actIc("backlog")||"↺"}</i>${esc(TT("Remettre à l'affiche","Remettre sur le radar"))}</button>`;
     h += `<button type="button" class="it" data-cx="dup"><i>⧉</i>Dupliquer</button>`;
-    h += `<button type="button" class="it red" data-cx="del"><i>🗑</i>${esc(TT("Brûler","Pulvériser"))}</button>`;
+    h += `<button type="button" class="it red" data-cx="del"><i>${delIc()}</i>${esc(TT("Brûler","Pulvériser"))}</button>`;
     return h;
   }
   function cxPlace(el, anchor, below){
