@@ -4531,7 +4531,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 
   // ---------- Tuto de première connexion (relançable depuis le profil) ----------
   // ---------- Accueil des amis : question générique, essai repris, exemples, invitation, installation, confidentialité, suppression du compte ----------
-  const RETOUR_URL = ""; // lien du formulaire Google « Signaler un souci ou une idée » (vide = bouton caché)
+  const RETOUR_URL = "https://docs.google.com/forms/d/e/1FAIpQLScXRGSP5AiKqfbWgg2xuPYiQoy6sovfbesLIRrr3kc9ZkVYxw/viewform"; // lien du formulaire Google « Signaler un souci ou une idée » (vide = bouton caché)
   function ask(t, html, ok, no, danger){
     return new Promise(res => {
       const m = $("#am"), bo = $("#am_ok"), bn = $("#am_no");
