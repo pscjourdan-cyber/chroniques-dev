@@ -434,6 +434,22 @@ html[data-theme="fl"] .row:not(.drag):active,html[data-theme="fl"] .ev:active{fi
 .mhead small{font-family:var(--fb);color:#cbb88f;font-size:14px;display:inline-flex;gap:6px;align-items:center}
 .paper{background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.55);padding:6px 0 10px}
 .empty{padding:24px 16px;text-align:center;color:var(--soft)}
+/* C3 : lignes fantômes pendant le chargement des données (au lieu d'une liste vide) */
+.board.skel .rowwrap.sk{pointer-events:none;animation:skIn .35s ease both;animation-delay:calc(var(--k)*70ms)}
+.row.sk{cursor:default}
+.row.sk .ti{line-height:1}
+.skb{display:inline-block;vertical-align:middle;height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 11%,transparent) 30%,color-mix(in srgb,currentColor 26%,transparent) 50%,color-mix(in srgb,currentColor 11%,transparent) 70%);background-size:300% 100%;animation:skSh 1.5s linear infinite;animation-delay:calc(var(--k)*-.18s)}
+.skb.sc{width:20px;height:20px;border-radius:50%}.skb.sd{width:34px;height:12px}.skb.sw{width:52px}.skb.sa{width:84px;height:34px;border-radius:6px}
+.skcap{display:table;margin:4px auto 0;padding:3px 14px;border-radius:14px;background:color-mix(in srgb,var(--parch) 82%,transparent);color:var(--soft);font-style:italic;font-size:14px}
+.board.skel.still .rowwrap.sk,.board.skel.still .skb{animation:none}
+@keyframes skSh{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes skIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* C2 : aide des raccourcis clavier (PC) */
+.kbh{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:6px 0 2px;text-align:left;align-items:center}
+.kbh kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid currentColor;border-bottom-width:3px;border-radius:6px;font:700 13px/1.3 ui-monospace,Menlo,Consolas,monospace;text-align:center;opacity:.9}
+.kbh dt{white-space:nowrap}.kbh dd{margin:0}
+.kbtip{display:none}
+@media (hover:hover) and (pointer:fine){.kbtip{display:block}}
 .empty b{font-family:var(--fd);color:var(--ink);display:block;font-size:18px;margin-bottom:4px}
 @media(max-width:600px){
   .thead{display:none}
@@ -1493,6 +1509,7 @@ html[data-theme="fl"] .bar.stuck{background:linear-gradient(rgba(14,10,8,.96),rg
       <div class="pmenu"><button type="button" id="btnRec">Recueil</button><button type="button" id="btnQuotes">Citations</button><button type="button" id="btnRepl">Répliques de l'âne</button><button type="button" id="btnPeek" aria-expanded="false" aria-controls="peekOpts">L'âne surgit : parfois ▾</button><div class="peekopts" id="peekOpts" role="radiogroup" aria-label="Fréquence" hidden><button type="button" role="radio" data-pf="souvent">Souvent (1 min max)</button><button type="button" role="radio" data-pf="parfois">Parfois (3 min max)</button><button type="button" role="radio" data-pf="rarement">Rarement (10 min max)</button><button type="button" role="radio" data-pf="jamais">Jamais</button></div><button type="button" id="btnSur">Répliques surprises</button><button type="button" id="btnPer" hidden>Ajouter les citations de Pérusse</button><button type="button" id="btnBar" data-t="bareme">Barème des pièces</button><button type="button" id="btnAnim" aria-pressed="true">Animations : oui</button><button type="button" id="btnTuto">Revoir le tuto</button></div>
       <p class="who" id="who"></p>
       <button type="button" class="ghost" id="btnOut" hidden>Se déconnecter</button>
+      <button type="button" class="ghost kbtip" id="btnKeys" title="Touche ?">Raccourcis clavier</button>
       <button type="button" class="wipe" id="btnWipe">Tout supprimer</button>
       <p class="pver">Chroniques V3</p>
     </div>
@@ -1635,6 +1652,11 @@ html[data-theme="fl"] .bar.stuck{background:linear-gradient(rgba(14,10,8,.96),rg
   <p id="wm_d"></p>
   <div class="qfoot"><span class="sp"></span><button type="button" class="ghost" id="wm_no"></button><button type="button" class="btn danger" id="wm_ok"></button></div>
 </div></div>
+<div class="qmodal" id="km" hidden role="dialog" aria-modal="true" aria-labelledby="km_t"><div class="qbox">
+  <div class="qhead"><h3 id="km_t">Raccourcis clavier</h3><button type="button" class="x" id="km_x" aria-label="Fermer">×</button></div>
+  <p class="qhelp">Sur ordinateur, depuis la liste (pas pendant la saisie dans un champ).</p>
+  <dl class="kbh" id="km_l"></dl>
+</div></div>
 <div class="qmodal" id="em" hidden role="dialog" aria-modal="true" aria-labelledby="em_t" aria-describedby="em_d"><div class="qbox ebox">
   <h3 id="em_t"></h3>
   <div id="em_d"></div>
@@ -1653,7 +1675,7 @@ window.FB = {
   signIn: async () => { const p = new GoogleAuthProvider(); try { return await signInWithPopup(auth, p); } catch(e){ if(e && (e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")) return signInWithRedirect(auth,p); throw e; } },
   signOut: () => signOut(auth),
   col: uid => { const c = collection(fs,"users",uid,"chroniques"); return {
-    onSnapshot: (ok, ko) => onSnapshot(c, ok, ko),
+    onSnapshot: (ok, ko) => onSnapshot(c, {includeMetadataChanges:true}, ok, ko),
     set: (id,data) => setDoc(doc(c,id), data),
     del: id => deleteDoc(doc(c,id)) }; }
 };
@@ -1923,8 +1945,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       showLogin(false); curUid = user.uid; $("#btnOut").hidden=false; $("#who").textContent = user.email||"";
       const c = FB.col(user.uid);
       col = { doc: id => ({ set: d => c.set(id,d), delete: () => c.del(id) }) };
-      let migrated = false;
-      unsub = c.onSnapshot(snap => {
+      let migrated = false, skelT = 0;
+      const onSnap = (snap, force) => {
+        // instantané qui ne change que les métadonnées (écriture confirmée, passage en ligne) : rien à refaire
+        if(synced && typeof snap.docChanges==="function" && !snap.docChanges().length) return;
+        // C3 : nouvel appareil, cache local encore vide : on garde les lignes fantômes jusqu'à la réponse du serveur (6 s au plus si hors ligne), pas d'état vide qui clignote
+        if(!force && !ready && snap.metadata && snap.metadata.fromCache && !snap.docs.length){ clearTimeout(skelT); skelT = setTimeout(()=>{ if(!synced) onSnap(snap, true); }, 6000); return; }
+        clearTimeout(skelT);
         const wasReady = ready; synced = true; ready = true; banner("");
         const vd = snap.docs.find(d => d.id===VDOC); if(vd) setVu(vd.data());
         const nd = snap.docs.find(d => d.id===NDOC); if(nd) setNV(nd.data());
@@ -1942,7 +1969,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         items = next;
         if(changed) render();
         if(!migrated){ migrated = true; migrateLocal(); tutoMaybe(); }
-      }, err => banner("Lecture impossible : "+(err&&err.message||err)));
+      };
+      unsub = c.onSnapshot(onSnap, err => { clearTimeout(skelT); if(!ready){ ready = true; render(); } banner("Lecture impossible : "+(err&&err.message||err)); });
     });
   }
   // Import ponctuel : window.importChroniques([...]) depuis la console du navigateur.
@@ -1996,9 +2024,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const nb = s => items.filter(i=>stOf(i)===s).length, late = items.filter(isLate).length;
     // la ligne garde sa hauteur : « N en retard » s'efface en fondu au lieu de retirer sa place (pas de saut de la page)
     { const ce = $("#count"); if(!ce.querySelector(".late")) ce.innerHTML = `<span class="cnt-st"></span><span class="cnt-sep cnt-st"> · </span><span class="late"></span>`;
-      ce.firstChild.textContent = `${nb("backlog")} ${tr("cnt.backlog")} · ${nb("encours")} ${tr("cnt.encours")}`;
+      ce.firstChild.textContent = ready ? `${nb("backlog")} ${tr("cnt.backlog")} · ${nb("encours")} ${tr("cnt.encours")}` : "";
       const lt = ce.querySelector(".late"); if(late) lt.textContent = `${late} en retard`; lt.classList.toggle("off", !late); ce.querySelector(".cnt-sep").classList.toggle("off", !late); }
-    document.querySelectorAll(".tab").forEach(b=>{ b.setAttribute("aria-selected", b.dataset.tab===tab); const n=b.querySelector(".n"); n.textContent = nb(b.dataset.tab); bump(n, "t"+b.dataset.tab, n.textContent); });
+    document.querySelectorAll(".tab").forEach(b=>{ b.setAttribute("aria-selected", b.dataset.tab===tab); const n=b.querySelector(".n"); if(!ready){ n.textContent = ""; return; } n.textContent = nb(b.dataset.tab); bump(n, "t"+b.dataset.tab, n.textContent); });
     const tot = purseTotal(), xi = xpInfo(), rk = lvlIdx(xi.tot), cur = [LVL[rk], lvlName(rk)], nxt = rk+1<LVL.length ? [LVL[rk+1], lvlName(rk+1)] : null;
     if(purseFly) prev.purse = tot; else { $("#purseN").textContent = tot; bump($("#purseN"), "purse", tot); }
     if(ready && "wkfull" in prev && xi.full && !prev.wkfull && Date.now()-lastAct < 5000) setTimeout(()=>toast(`Plafond de la semaine atteint (${XPW} XP) : tes ${tr("unites")} vont bien dans ${themeId==="fl" ? "la réserve" : "la bourse"}, l'expérience reprend lundi.`), 1800);
@@ -2025,10 +2053,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     document.querySelectorAll(".views button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.view===view));
     $("#searchBtn").classList.toggle("on", !!(q||fcat||lateOnly));
     const el = $("#list");
-    if(!ready){ el.className = "paper"; el.innerHTML = `<div class="empty">${esc(tr("chargement"))}</div>`; return; }
+    if(!ready){ if(!el.classList.contains("skel") || el.dataset.th!==themeId){ el.className = "board skel"+(motion() ? "" : " still"); el.dataset.th = themeId; el.setAttribute("aria-busy","true"); el.innerHTML = skelH(); } return; }
+    if(el.hasAttribute("aria-busy")){ el.removeAttribute("aria-busy"); delete el.dataset.th; }
     if(view==="week") return renderWeek(el);
     if(view==="month") return renderMonth(el);
     renderList(el);
+  }
+  // C3 : lignes fantômes à la forme des vraies lignes (thème compris) tant que les données n'ont pas répondu
+  function skelH(){
+    return [70,46,84,58,64].map((p,k)=>`<div class="rowwrap sk" style="--k:${k}" aria-hidden="true"><div class="row sk"><i class="nail"></i><span class="ti"><span class="skb" style="width:${p}%"></span><span class="rd"><span class="skb sc"></span><span class="skb sd"></span></span></span><span class="c-w"><span class="skb sw"></span></span><span class="c-a"><span class="skb sa"></span></span></div></div>`).join("") + `<p class="skcap">${esc(tr("chargement"))}</p>`;
   }
   // B5 : petite pose de la mascotte sur un onglet vide (âne qui broute / Bloub qui flotte, qui dort sur En route…)
   function emptyArt(t){
@@ -4229,6 +4262,60 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       if(Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)*.6 || dt > 800) return;
       const i = TABS.indexOf(tab) + (dx<0 ? 1 : -1); if(i<0 || i>=TABS.length) return;
       vib(8); switchTab(TABS[i]); tutoEv("tab", {tab}); }, {passive:true}); }
+  // ---------- C2 : raccourcis clavier (PC) ----------
+  // Jamais pendant une saisie (champ, liste déroulante), avec Ctrl/Cmd/Alt, ni quand une fiche, un menu, le tuto, le chargement ou un grand écran est ouvert
+  { const KEYS = () => [
+      [["N"], "Nouvelle : aller au champ du titre"],
+      [["/"], "Chercher et filtrer"],
+      [["1","2","3","4"], TABS.map(t=>tr("tab."+t)).join(" · ")],
+      [["←","→"], "Onglet précédent / suivant (Semaine et Mois : période)"],
+      [["J","K"], "Ligne suivante / précédente (aussi ↓ ↑ depuis une ligne)"],
+      [["Entrée"], "Ouvrir la fiche de la ligne"],
+      [["A"], "Bouton de droite de la ligne (" + [NEXT.backlog.l, NEXT.encours.l].join(", ") + "…)"],
+      [["Menu"], "Actions rapides de la ligne (ou Maj+F10)"],
+      [["L","S","M"], "Vue Liste / Semaine / Mois"],
+      [["T"], "Aujourd'hui (Semaine et Mois)"],
+      [["P"], "Profil"],
+      [["Échap"], "Fermer la fiche, le menu ou la fenêtre ; vider la recherche"],
+      [["?"], "Cette aide"]];
+    const km = $("#km");
+    const kmOpen = () => { closePops(); $("#km_l").innerHTML = KEYS().map(([k,d])=>`<dt>${k.map(x=>`<kbd>${esc(x)}</kbd>`).join(" ")}</dt><dd>${esc(d)}</dd>`).join(""); km.hidden = false; $("#km_x").focus(); };
+    const kmClose = () => { km.hidden = true; };
+    $("#km_x").addEventListener("click", kmClose);
+    km.addEventListener("click", e=>{ if(e.target===km) kmClose(); });
+    $("#btnKeys").addEventListener("click", kmOpen);
+    const busy = () => document.body.classList.contains("lock") || tuto || ovOn || quoteDue
+      || (()=>{ const sp = $("#splash"); return !!sp && !sp.classList.contains("out"); })()
+      || !!document.querySelector('.qmodal:not([hidden]),#m:not([hidden]),#login:not([hidden]),#cxm:not([hidden]),#leave:not([hidden]),.qup,.rankup');
+    const rows = () => [...document.querySelectorAll("#list .row[data-id]")];
+    const goRow = d => { const l = rows(); if(!l.length) return; const i = l.indexOf(document.activeElement); const r = l[i<0 ? (d>0 ? 0 : l.length-1) : Math.max(0, Math.min(l.length-1, i+d))]; r.focus({preventScroll:true}); r.scrollIntoView({block:"nearest", behavior: motion() ? "smooth" : "auto"}); };
+    // Échap dans la barre de titre ou la recherche : on vide, puis on sort du champ
+    $("#newTitle").addEventListener("keydown", e=>{ if(e.key!=="Escape") return; e.preventDefault(); if(e.target.value) e.target.value = ""; else e.target.blur(); });
+    $("#q").addEventListener("keydown", e=>{ if(e.key!=="Escape") return; e.preventDefault(); if(e.target.value){ e.target.value = ""; q = ""; render(); } else { e.target.blur(); $("#filters").hidden = true; $("#searchBtn").setAttribute("aria-expanded", false); $("#searchBtn").focus(); } });
+    document.addEventListener("keydown", e=>{
+      if(e.key==="Escape" && !km.hidden){ e.preventDefault(); return kmClose(); }
+      if(e.key==="?" && !km.hidden){ e.preventDefault(); return kmClose(); }
+      if(e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.repeat && !/^(Arrow|j$|k$)/i.test(e.key)) return;
+      const t = e.target; if(t instanceof Element && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+      if(busy()) return;
+      const k = e.key.length===1 ? e.key.toLowerCase() : e.key, onRow = t instanceof Element && t.matches("#list .row[data-id]");
+      const cal = view!=="list", nav = d => { const b = document.querySelector(`#list [data-nav="${d}"]`); if(b) b.click(); };
+      let ok = true;
+      if(k==="n"){ const fab = $("#fab"); if(fab && !fab.hidden) fab.click(); else { $("#newTitle").focus(); $("#newTitle").select(); } }
+      else if(k==="/"){ const f = $("#filters"); if(f.hidden) $("#searchBtn").click(); else $("#q").focus(); }
+      else if(/^[1-4]$/.test(k)){ if(cal){ view = "list"; savePrefs(); } switchTab(TABS[+k-1]); tutoEv("tab", {tab}); }
+      else if(k==="ArrowLeft" || k==="ArrowRight"){ const d = k==="ArrowLeft" ? -1 : 1; if(cal) nav(d); else { const i = TABS.indexOf(tab)+d; if(i<0 || i>=TABS.length) ok = false; else { switchTab(TABS[i]); tutoEv("tab", {tab}); } } }
+      else if(k==="j" || (k==="ArrowDown" && onRow)) goRow(1);
+      else if(k==="k" || (k==="ArrowUp" && onRow)) goRow(-1);
+      else if(k==="a" && onRow){ const b = t.querySelector(".act[data-move]"); if(b) b.click(); else ok = false; }
+      else if(k==="l" || k==="s" || k==="m"){ view = {l:"list", s:"week", m:"month"}[k]; savePrefs(); render(); }
+      else if(k==="t" && cal) nav(0);
+      else if(k==="p") $("#rank").click();
+      else if(k==="?") kmOpen();
+      else if(k==="Escape" && (q || fcat || lateOnly) && view==="list"){ q = ""; fcat = ""; lateOnly = false; $("#q").value = ""; renderCats(); render(); }
+      else ok = false;
+      if(ok) e.preventDefault();
+    }); }
   document.querySelector(".views").addEventListener("click", e=>{ const b=e.target.closest("[data-view]"); if(!b) return; view = b.dataset.view; savePrefs(); render(); });
   $("#sortSel").addEventListener("change", e=>{ const [k,d] = e.target.value.split(":"); sort = {k, d:+d}; savePrefs(); render(); });
   $("#searchBtn").addEventListener("click", ()=>{ const f=$("#filters"), open=f.hidden; f.hidden = !open; $("#searchBtn").setAttribute("aria-expanded", open); if(open) $("#q").focus(); });
