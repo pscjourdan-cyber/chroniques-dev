@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" id="ati" href="icon-fl-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Chroniques</title>
-<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT;/* Mercenaire par défaut ; une seule fois : un ancien utilisateur sans thème choisi garde l'Aventurier qu'il connaît */if(!pqE&&!localStorage.getItem("pq-thdef")){if(!localStorage.getItem("pq-theme")&&(localStorage.getItem("pq-tuto")||localStorage.getItem("pq-view")||localStorage.getItem("pq-tab")||localStorage.getItem("pq-sound")||localStorage.getItem("pq-anim")||localStorage.getItem("pq-sort")))localStorage.setItem("pq-theme","med");localStorage.setItem("pq-thdef","fl");}pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme")==="med"?"med":"fl";/* chargement complet une fois par jour (ou après une mise à jour), court ensuite */var pqD=new Date(),pqJ=pqD.getFullYear()+"-"+(pqD.getMonth()+1)+"-"+pqD.getDate();if(localStorage.getItem("pq-splday")===pqJ&&!/[?&]splash/.test(location.search))document.documentElement.classList.add("splq");else localStorage.setItem("pq-splday",pqJ);if(pqT==="med"){document.getElementById("fav").href="icon-192.png";document.getElementById("ati").href="icon-192.png";document.getElementById("thc").content="#2b1d13";}else{document.documentElement.dataset.theme="fl";document.write('<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&family=Permanent+Marker&display=swap" rel="stylesheet">');}if(!pqE&&window.caches)caches.open("pq-meta").then(function(c){return c.put("pq-theme",new Response(pqT))}).catch(function(){});}catch(e){}</script>
+<script>/* Thème choisi (Profil) posé avant l'affichage : pas de flash */try{var pqE=/[?&]essai(=|&|$)/.test(location.search)||localStorage.getItem("pq-essai-on")==="1",pqT;/* Mercenaire par défaut ; une seule fois : un ancien utilisateur sans thème choisi garde l'Aventurier qu'il connaît */if(!pqE&&!localStorage.getItem("pq-thdef")){if(!localStorage.getItem("pq-theme")&&(localStorage.getItem("pq-tuto")||localStorage.getItem("pq-view")||localStorage.getItem("pq-tab")||localStorage.getItem("pq-sound")||localStorage.getItem("pq-anim")||localStorage.getItem("pq-sort")))localStorage.setItem("pq-theme","med");localStorage.setItem("pq-thdef","fl");}pqT=localStorage.getItem(pqE?"pq-essai-theme":"pq-theme")==="med"?"med":"fl";/* cinématique en attente : elle démarre quand le gros du chargement de la page est passé (sinon ses premières images sautent) */document.documentElement.classList.add("spl0");setTimeout(function(){document.documentElement.classList.remove("spl0")},4000);/* chargement complet une fois par jour (ou après une mise à jour), court ensuite */var pqD=new Date(),pqJ=pqD.getFullYear()+"-"+(pqD.getMonth()+1)+"-"+pqD.getDate();if(localStorage.getItem("pq-splday")===pqJ&&!/[?&]splash/.test(location.search))document.documentElement.classList.add("splq");else localStorage.setItem("pq-splday",pqJ);if(pqT==="med"){document.getElementById("fav").href="icon-192.png";document.getElementById("ati").href="icon-192.png";document.getElementById("thc").content="#2b1d13";}else{document.documentElement.dataset.theme="fl";document.write('<link id="flFonts" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700&family=VT323&family=Permanent+Marker&display=swap" rel="stylesheet">');}if(!pqE&&window.caches)caches.open("pq-meta").then(function(c){return c.put("pq-theme",new Response(pqT))}).catch(function(){});}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700;900&family=Alegreya:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@700&text=MercnaiVASU&display=swap" rel="stylesheet"><!-- lettres de la dalle « Mercenaire » du Profil, aussi en thème Aventurier -->
@@ -852,6 +852,7 @@ html[data-theme="fl"] .ex-txt small{color:#c8fbff}
 .rankup i.c{width:8px;height:13px;border-radius:2px;box-shadow:none}
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,#3a1636 0%,#1d0a22 70%);transition:opacity .6s ease,visibility .6s}
 #splash.out{opacity:0;visibility:hidden}
+html.spl0 #splash *,html.spl0 #splash::after{animation-play-state:paused!important}
 #splash.avOn .sc{display:none}#splash .avHum{position:absolute;right:22px;top:36%;padding:6px 16px;background:#f4e7c8;border:2.5px solid #1d140c;border-radius:14px;font:italic 700 1.15rem Alegreya,Georgia,serif;color:#3a2012;transform:translateX(calc(100% + 40px));transition:transform .2s ease-out;pointer-events:none}#splash .avHum.on{transform:none}#splash .avHum::before,#splash .avHum::after{content:"";position:absolute;top:50%;border-style:solid;border-color:transparent;transform:translateY(-50%)}#splash .avHum::before{right:-23px;border-width:9px 0 9px 22px;border-left-color:#1d140c}#splash .avHum::after{right:-17px;border-width:6px 0 6px 17px;border-left-color:#f4e7c8}
 #splash .avs{width:min(88vw,400px);aspect-ratio:300/230;overflow:visible}
 #splash .sc{position:relative;width:min(62vw,300px);aspect-ratio:1}
@@ -1486,11 +1487,11 @@ html[data-theme="fl"] .bar.stuck{background:linear-gradient(rgba(14,10,8,.96),rg
     +'<circle cx="0" cy="22" r="13" fill="#5e574c" stroke="'+K+'" stroke-width="3"/><circle cx="0" cy="22" r="8" fill="#ffe14a"/>'
     +'<path d="M-50 10 L-66 18 L-48 22Z M50 10 L66 18 L48 22Z" fill="#9e2a1f" stroke="'+K+'" stroke-width="2.5"/>';
   g.setAttribute("opacity","0"); sc.insertBefore(g, cr);
-  var fl=g.firstChild, t0=performance.now()+120, D=1300; window.pqBq=t0; var X0=28, Y0=300, X1=150, Y1=150, S0=2.4;
-  (function run(now){ if(!sp.isConnected) return; var t=Math.min(1,Math.max(0,(now-t0)/D)), q=Math.pow(t,2.6), k=1-q;   // lent au départ, puis forte accélération
+  var fl=g.firstChild, t0=null, D=1300; var X0=28, Y0=300, X1=150, Y1=150, S0=2.4;
+  (function run(now){ if(!sp.isConnected) return; if(t0===null&&window.pqGo) t0=window.pqBq=window.pqGo+120; var t=t0===null?0:Math.min(1,Math.max(0,(now-t0)/D)), q=Math.pow(t,2.6), k=1-q;   // lent au départ, puis forte accélération
     var x=X0+(X1-X0)*q, y=Y0+(Y1-Y0)*q, sc_=S0*k*k+.03, r=-14*k+Math.sin(now/90)*2*k;
     g.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+") rotate("+r.toFixed(1)+") scale("+sc_.toFixed(3)+")");
-    g.setAttribute("opacity", now<t0?0:(t>.93?((1-t)/.07).toFixed(2):1));
+    g.setAttribute("opacity", t0===null||now<t0?0:(t>.93?((1-t)/.07).toFixed(2):1));
     fl.setAttribute("transform","scale(1 "+(0.85+Math.random()*.35).toFixed(2)+")");
     if(t<1) requestAnimationFrame(run); })(performance.now());
 }catch(e){} })();</script>
@@ -2023,7 +2024,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Filtres et tri ----------
   const matchF = i => (!lateOnly || isLate(i)) && (!fcat || i.cat===fcat) && (!q || fold([i.titre,i.notes].concat(FKEYS.map(k=>i[k]), sqOf(i).map(e=>e.t)).join(" ")).includes(q));
   const dateKey = i => stOf(i)==="termine" ? (i.fini||"") : (i.echeance||"");
-  function byDate(a,b,d){ const ka=dateKey(a), kb=dateKey(b); if(!ka||!kb) return (ka?0:1)-(kb?0:1); return d*(tab==="termine"?-1:1)*ka.localeCompare(kb); }
+  function byDate(a,b,d){ const ka=dateKey(a), kb=dateKey(b); if(!ka||!kb) return (ka?0:1)-(kb?0:1); return d*(tab==="termine"?-1:1)*(ka<kb?-1:ka>kb?1:0); }   // dates AAAA-MM-JJ : comparaison directe (localeCompare chargeait le moteur de tri ICU au démarrage)
   const base = (a,b) => byDate(a,b,1) || (RW[b.recompense]||0)-(RW[a.recompense]||0) || (b.cree||"").localeCompare(a.cree||"");
   function cmp(a,b){
     const d = sort.d;
@@ -2035,7 +2036,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 
   // ---------- Rendu ----------
   function bump(el, key, val){
-    if(key in prev && prev[key]!==val && motion()){ el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+    if(key in prev && prev[key]!==val && motion()){ el.classList.remove("bump"); requestAnimationFrame(()=>el.classList.add("bump")); }   // relance à l'image suivante : pas de calcul de mise en page forcé
     prev[key] = val;
   }
   const purseTotal = () => items.filter(i=>stOf(i)==="termine").reduce((s,i)=>s+gainOf(i),0);
@@ -5005,16 +5006,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const l=v0.lab; G.lab.f=val(mk([[0,l],[.22,{y:l.y-34,r:-12,e:"out"}],[.6,{x:l.x-40,y:176,r:-22,e:"in"}]]));
       G.du.f=val(mk([[0,{x:a.x,y:178,o:0,s:.4}],[.84,{o:0,e:"st"}],[.85,{o:.9,e:"st"}],[1.45,{x:a.x-30,y:166,s:1.9,o:0}]]));
       const EVq=[[.05,F.pouf],[.36,()=>set("ov","")],[.45,F.ebroue],[.5,F.flutter],[.86,F.file]];
-      let ei=0; const t0=performance.now();
-      const run=now=>{ if(!svg.isConnected) return; const t=(now-t0)/1000;
+      let ei=0, t0=null;   // l'horloge part au signal pqGo (le gros du chargement est passé) ; avant, image 0 immobile
+      const run=now=>{ if(!svg.isConnected) return; if(t0===null&&window.pqGo) t0=window.pqGo; const t=t0===null?0:(now-t0)/1000;
         while(ei<EVq.length && EVq[ei][0]<=t){ try{ EVq[ei][1](); }catch(e){} ei++; }
         for(const id in G){ const v=G[id].f(t), g=G[id].g; g.setAttribute("transform",`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) rotate(${v.r.toFixed(1)}) scale(${(v.s*v.sx).toFixed(3)} ${(v.s*v.sy).toFixed(3)})`); g.setAttribute("opacity",Math.max(0,Math.min(1,v.o)).toFixed(2)); }
         if(t<2) requestAnimationFrame(run); };
       requestAnimationFrame(run); return 1500; }
-    let ei=0, t0=performance.now();
+    let ei=0, t0=null;
     avCut=()=>{ if(!svg.isConnected) return false; set("bk",openB); set("cd",candle(false)); set("ov",nest(meh)); hum.classList.add("on"); ei=EV.length;
-      const fresh=(performance.now()-t0)/1000>=7.6; t0=performance.now()-7.2e3; if(fresh) requestAnimationFrame(run); return true; };
-    const run=now=>{ if(!svg.isConnected) return; const rt=(now-t0)/1000, t=warp(rt);
+      const fresh=t0!==null&&(performance.now()-t0)/1000>=7.6; t0=performance.now()-7.2e3; if(fresh) requestAnimationFrame(run); return true; };
+    const run=now=>{ if(!svg.isConnected) return; if(t0===null&&window.pqGo) t0=window.pqGo; const rt=t0===null?0:(now-t0)/1000, t=warp(rt);
       while(ei<EV.length && EV[ei][0]<=t){ try{ EV[ei][1](); }catch(e){} ei++; }
       for(const id in G){ const v=G[id].f(t), g=G[id].g; g.setAttribute("transform",`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) rotate(${v.r.toFixed(1)}) scale(${(v.s*v.sx).toFixed(3)} ${(v.s*v.sy).toFixed(3)})`); g.setAttribute("opacity",Math.max(0,Math.min(1,v.o)).toFixed(2)); }
       if(rt<7.6) requestAnimationFrame(run); };
@@ -5026,7 +5027,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(minT>1800) setTimeout(()=>{ if(done) return; const k=document.createElement("div"); k.className="skip"; k.textContent="Toucher pour passer ›"; sp.appendChild(k); }, 1500);
     // la version de l'appli change (nouveau service worker) : la prochaine ouverture rejoue le chargement complet
     try { caches.keys().then(ks=>{ const v=ks.filter(k=>/^chroniques-v\d+$/.test(k)).sort((a,b)=>parseInt(a.slice(12))-parseInt(b.slice(12))).pop(); if(!v) return; if(localStorage.getItem("pq-splv")!==v){ if(localStorage.getItem("pq-splv")) localStorage.removeItem("pq-splday"); localStorage.setItem("pq-splv",v); } }).catch(()=>{}); } catch(e){}   // Mercenaire : Bloub va jusqu'au scotch final et aux étincelles (7 s) ; un toucher passe
-    const hide=()=>{ if(done) return; done=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),700); };
+    const hide=()=>{ if(done) return; done=true;
+      // Mercenaire : le cycle CSS de 7,2 s reboucle sur sa 1re image pendant le fondu de sortie (Bloub réapparaissait) ; on fige la scène de fin, comme le toucher pour passer
+      if(H.dataset.theme==="fl" && minT>1800 && sp.getAnimations) sp.getAnimations({subtree:true}).forEach(a=>{ const d=a.effect&&a.effect.getTiming().duration; if(d===7200){ try{ a.currentTime=7080; a.pause(); }catch(e){} } });
+      sp.classList.add("out"); setTimeout(()=>sp.remove(),700); };
     // 1er toucher : la cinématique saute à sa scène de fin (sans les bruitages restants) ; le suivant ouvre l'appli
     let cut=false, endAt=t0+minT;
     const jump=()=>{ if(cut || minT<=1800) return false; cut=true;
@@ -5041,10 +5045,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(minT>1800 && soundOn){ const ac=sfxCtx(); setTimeout(()=>{ if(done||!ac||ac.state==="running") return; const b=document.createElement("button"); b.type="button"; b.className="bzSnd"; b.textContent="🔊 Toucher pour le son"; sp.appendChild(b);
       b.addEventListener("pointerdown", e=>{ e.stopPropagation(); ac.resume().then(()=>b.remove()).catch(()=>{}); }); }, 250); }
     // chargement court Mercenaire : le départ de Bloub (calé sur l'heure de départ notée par le script du splash)
-    if(quick && H.dataset.theme==="fl" && window.pqBq){ const ms=window.pqBq-performance.now(); if(ms>-250) setTimeout(()=>{ if(!done) FOL.play(FOL.BQ); }, Math.max(0,ms)); }
-    // Mercenaire : bruitage calé sur le cycle CSS de 7,2 s (si l'animation a déjà commencé, les sons passés sont sautés)
-    if(minT>1800 && H.dataset.theme==="fl"){ const tx=sp.querySelector(".bzTx"), an=tx&&tx.getAnimations&&tx.getAnimations()[0], ct=an?an.currentTime||0:0;
-      FOL.FL.forEach(([x,fn])=>{ const ms=x*1000-ct; if(ms>-80) setTimeout(()=>{ if(!done && !cut) FOL.play(fn); }, Math.max(0,ms)); }); }
+    // Départ des cinématiques : après init() et la première image complète de la page (les deux coûtent cher), pour que les premières images ne sautent pas.
+    // Jusque-là, les animations CSS du splash sont en pause (html.spl0) et les horloges JS restent à 0 ; window.pqGo = instant du départ.
+    const go=()=>{ if(window.pqGo) return; window.pqGo=performance.now(); H.classList.remove("spl0"); if(!cut) endAt=Date.now()+minT;
+      if(quick && H.dataset.theme==="fl"){ const ms=window.pqGo+120-performance.now(); setTimeout(()=>{ if(!done) FOL.play(FOL.BQ); }, Math.max(0,ms)); }
+      // Mercenaire : bruitage calé sur le cycle CSS de 7,2 s (si l'animation a déjà commencé, les sons passés sont sautés)
+      if(minT>1800 && H.dataset.theme==="fl"){ const tx=sp.querySelector(".bzTx"), an=tx&&tx.getAnimations&&tx.getAnimations()[0], ct=an?an.currentTime||0:0;
+        FOL.FL.forEach(([x,fn])=>{ const ms=x*1000-ct; if(ms>-80) setTimeout(()=>{ if(!done && !cut) FOL.play(fn); }, Math.max(0,ms)); }); } };
+    requestAnimationFrame(()=>requestAnimationFrame(go)); setTimeout(go, 1500);
   })();
   init();
 }
