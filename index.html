@@ -4166,7 +4166,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     return {AV, FL, play}; })();
   // Chargement Aventurier « Atchoum ! » : l'âne ouvre le grimoire, nuage de poussière, éternuement, les pages volent et la moitié lui retombe dessus, « Hum. », puis la page « Chroniques » (logo Enluminure), projetée plus haut que les autres, reste en l’air un instant et tombe comme une pierre sur son dos, l’écrasant au sol
   const avSplash = (function(){ const sp=document.getElementById("splash"), H=document.documentElement;
-    if(!sp || H.dataset.theme==="fl" || H.classList.contains("still") || H.classList.contains("splq") || (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) return 0;
+    if(!sp || H.dataset.theme==="fl" || H.classList.contains("still") || (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) return 0;
     const D="#1d140c", NS="http://www.w3.org/2000/svg", ANE=HORSE.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"").replace(/<g class="fly">.*?<\/g>/,"");   // sans la mouche (immobile ici, elle faisait deux points blancs)
     const nest=c=>`<svg x="-100" y="-130" width="200" height="150" viewBox="0 0 200 150" overflow="visible">${c}</svg>`;
     const squint=`<g fill="#8f8170"><circle cx="149" cy="28" r="9"/><circle cx="160" cy="25" r="8"/></g><path d="M142 28 l7 -3 l7 3 M153 25 l7 -3 l7 3" stroke="${D}" stroke-width="2.6" fill="none"/>`;
@@ -4213,6 +4213,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const hum=document.createElement("div"); hum.className="avHum"; hum.textContent="Hum."; sp.appendChild(hum);
     // 7 s en tout : l'horloge de l'animation file plus vite pendant les temps morts (avant le grincement, poussière qui retombe, attente du « Hum. ») ; les gags gardent leur tempo
     const WP=[[0,0],[.65,.75],[.96,1.06],[1.56,1.8],[4.78,5.02],[5.48,6.0],[7.2,7.72]], warp=r=>{ for(let i=1;i<WP.length;i++) if(r<WP[i][0]) return WP[i-1][1]+(r-WP[i-1][0])*(WP[i][1]-WP[i-1][1])/(WP[i][0]-WP[i-1][0]); return r+.52; };
+    // chargement court : la scène de fin, figée (âne aplati sous la page « Chroniques », pages éparpillées, « Hum. »)
+    if(H.classList.contains("splq")){ set("bk",openB); set("cd",candle(false)); set("ov",nest(meh)); hum.classList.add("on");
+      for(const id in G){ const v=G[id].f(7.72), g=G[id].g; g.setAttribute("transform",`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) rotate(${v.r.toFixed(1)}) scale(${(v.s*v.sx).toFixed(3)} ${(v.s*v.sy).toFixed(3)})`); g.setAttribute("opacity",Math.max(0,Math.min(1,v.o)).toFixed(2)); }
+      return 1500; }
     let ei=0; const t0=performance.now();
     const run=now=>{ if(!svg.isConnected) return; const rt=(now-t0)/1000, t=warp(rt);
       while(ei<EV.length && EV[ei][0]<=t){ try{ EV[ei][1](); }catch(e){} ei++; }
