@@ -1225,7 +1225,9 @@ html.still .tu-ring{animation:none}
 #lpm .lpst .act .aic{width:54px;height:46px}
 #lpm .lpst .act .ic-livre{width:64px;height:52px;margin:-4px -6px}
 #lpm .lpst .act .alab{font-size:14px}
-#lpm .lpst .dir{display:block;font-size:10.5px;font-weight:400;opacity:.8;margin-top:1px;color:var(--soft)}
+#lpm .lpst{padding-bottom:22px}
+#lpm .lpst .act{position:relative}
+#lpm .lpst .dir{position:absolute;left:-20px;right:-20px;top:100%;margin-top:1px;text-align:center;font-size:10.5px;font-weight:400;opacity:.8;color:var(--soft);white-space:nowrap}
 #lpm .ls{margin-top:10px;border-radius:10px;overflow:hidden}
 #lpm .it{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}
 #lpm .it i{font-style:normal;width:22px;text-align:center;font-size:17px}
@@ -3619,7 +3621,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const f = e.target.closest("[data-sqfin]");
       if(f){ if(f.dataset.sqfin==="ok"){ sqOpen.delete(id); return move(id, "termine"); } sqLater.add(id); return render(); }
       return; }
-    const r = e.target.closest(".row,.ev"); if(r){ if(r.dataset.swiped) return; return openById(r.dataset.id); }
+    const r = e.target.closest(".row,.ev"); if(r){ if(r.dataset.swiped) return; return lpOpen(r.dataset.id, true); } // toucher = options rapides, appui long = fiche
     const day = e.target.closest("[data-day]");
     if(day && view==="month" && matchMedia("(max-width:520px)").matches && day.querySelector(".dots")){ anchor = parse(day.dataset.day); view = "week"; savePrefs(); return render(); }
     if(day) openSheet({id:uid(), titre:"", statut:"backlog", cat: fcat || DEF_CAT, recompense:"cuivre", difficulte:"facile", cree:today(), echeance:day.dataset.day}, true);
@@ -3627,7 +3629,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#list").addEventListener("keydown", e=>{
     const ni = e.target.closest("[data-sqnew]");
     if(ni && e.key==="Enter"){ e.preventDefault(); const t = ni.value.trim(); if(!t) return; const id = ni.closest(".sqdrop").dataset.id; sqListChange(id, l => l.concat({id:uid(), t, ok:false}), true); return; }
-    const r=e.target.closest(".row"); if(r && e.target===r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openById(r.dataset.id); } });
+    const r=e.target.closest(".row"); if(r && e.target===r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); lpOpen(r.dataset.id, true); } });
 
   // Glisser du doigt : à droite = étape suivante, à gauche = abandonner
   let sw = null;
@@ -3684,6 +3686,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       <div class="lab">${esc(TT("Récompense","Prime"))}</div><div class="chips rew">${rw}</div>
       <div class="lab">${esc(TT("Difficulté","Danger"))}</div><div class="chips dif">${df}</div>` : ""}
       <div class="ls">
+        <button type="button" class="it" data-lpdo="fiche"><i aria-hidden="true">▤</i>Ouvrir la fiche</button>
         <button type="button" class="it" data-lpdo="dup"><i aria-hidden="true">⧉</i>Dupliquer</button>
         ${open ? `<button type="button" class="it" data-lpdo="sq"><i aria-hidden="true">☐</i>${esc(TT("Ajouter une sous-quête","Ajouter un objectif"))}</button>
         <button type="button" class="it" data-lpdo="ab"><i aria-hidden="true">✗</i>${esc(TT("Abandonner","Larguer"))}</button>` : ""}
@@ -3699,7 +3702,6 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const it = items.find(x=>x.id===id); if(!it || busy.has(id) || hold) return;
     const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"]`);
     lpId = id; lpAt = Date.now(); lpArm = !!armed;
-    try { navigator.vibrate && navigator.vibrate(15); } catch(e){}
     lpm.innerHTML = `<div class="lpbg" data-lpx></div><div class="lpsh" role="dialog" aria-modal="true" aria-label="Options de « ${esc(it.titre)} »">${lpBody(it)}</div>`;
     if(w){ const r = w.getBoundingClientRect(), cl = w.cloneNode(true);
       cl.classList.add("lpclone"); cl.classList.remove("pin","pinfold","land"); cl.removeAttribute("data-id"); cl.querySelectorAll("[data-id]").forEach(x=>x.removeAttribute("data-id")); cl.querySelectorAll(".sqdrop").forEach(x=>x.remove());
@@ -3731,6 +3733,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(df){ const v = df.dataset.lpdif; if(it.difficulte===v) return; return lpSet(it, {difficulte:v}, `${TT("Difficulté","Danger")} : ${lbl(DIF,v)}`); }
     const d = e.target.closest("[data-lpdo]"); if(!d) return;
     const k = d.dataset.lpdo;
+    if(k==="fiche"){ lpClose(); return openById(it.id); }
     if(k==="dup"){
       const cp = Object.assign({}, it, {id:uid(), statut:isOpen(it) ? stOf(it) : "backlog", cree:today(), fini:"", etapes:sqOf(it).map(x=>({id:uid(), t:x.t, ok:false}))});
       delete cp.gain; lpClose(); tab = stOf(cp); savePrefs(); justAdded = cp.id; snd("enregistrer"); save(cp); toast(`« ${it.titre} » dupliquée`); return; }
@@ -3748,18 +3751,18 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     setTimeout(()=>{ const it = items.find(x=>x.id===id); if(!sqForce.has(id) || (it && sqOf(it).length)) return sqForce.delete(id);
       if(document.activeElement && document.activeElement.closest && document.activeElement.closest(`.sqdrop[data-id="${CSS.escape(id)}"]`)) return;
       sqForce.delete(id); sqOpen.delete(id); render(); }, 200); });
-  // Détection : 480 ms sans bouger (doigt ou souris), clic droit sur PC
+  // Appui long (480 ms sans bouger, doigt ou souris) ou clic droit sur PC : fiche complète
   const lpCancel = () => { if(lpT){ clearTimeout(lpT.t); lpT = null; } };
   $("#list").addEventListener("pointerdown", e=>{
     lpCancel(); if(e.button>0 || e.target.closest(".act,.sqpill,.sqdrop")) return;
-    const r = e.target.closest(".row"); if(!r) return;
+    const r = e.target.closest(".row,.ev"); if(!r) return;
     lpT = {x:e.clientX, y:e.clientY, t:setTimeout(()=>{ lpT = null; sw = null; r.classList.remove("drag"); r.style.transform = "";
-      r.dataset.swiped = "1"; setTimeout(()=>{ delete r.dataset.swiped; }, 700); lpOpen(r.dataset.id); }, 480)};
+      r.dataset.swiped = "1"; setTimeout(()=>{ delete r.dataset.swiped; }, 700); try { navigator.vibrate && navigator.vibrate(15); } catch(e){} openById(r.dataset.id); }, 480)};
   });
   $("#list").addEventListener("pointermove", e=>{ if(lpT && Math.hypot(e.clientX-lpT.x, e.clientY-lpT.y) > 10) lpCancel(); });
   ["pointerup","pointercancel"].forEach(t=>$("#list").addEventListener(t, lpCancel));
   window.addEventListener("scroll", lpCancel, {capture:true, passive:true});
-  $("#list").addEventListener("contextmenu", e=>{ const r = e.target.closest(".row"); if(!r) return; e.preventDefault(); if(lpm.hidden) lpOpen(r.dataset.id, e.pointerType==="mouse" || (!e.pointerType && !lpT && e.button===2)); });
+  $("#list").addEventListener("contextmenu", e=>{ const r = e.target.closest(".row,.ev"); if(!r) return; e.preventDefault(); if(lpT || r.dataset.swiped || !$("#m").hidden) return; lpCancel(); openById(r.dataset.id); });
 
   // ---------- Tuto de première connexion (relançable depuis le profil) ----------
   const TUTO_K = DEMO ? "pq-essai-tuto" : "pq-tuto";
