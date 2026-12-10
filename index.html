@@ -1937,11 +1937,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#toastUndo").hidden = !undo;
     const t = $("#toast"); t.hidden = false; t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
     // Le délai d'annulation ne court pas tant qu'un grand écran (rang, citation) couvre le message
-    clearTimeout(toastTimer); let left = 5500;
-    const tick = () => { if(ovOn || quoteDue){ toastTimer = setTimeout(tick, 300); return; } left -= 300; if(left <= 0){ t.hidden = true; undo = null; } else toastTimer = setTimeout(tick, 300); };
+    clearTimeout(toastTimer); let left = 3500;
+    const tick = () => { if(document.querySelector(".qup:not(.cpx),.qup.cpx.dim,.rankup")){ toastTimer = setTimeout(tick, 300); return; } left -= 300; if(left <= 0){ t.hidden = true; undo = null; } else toastTimer = setTimeout(tick, 300); };
     toastTimer = setTimeout(tick, 300);
   }
-  $("#toastUndo").addEventListener("click", ()=>{ snd("annuler"); if(undo){ save(undo); undo = null; } $("#toast").hidden = true; });
+  $("#toastUndo").addEventListener("click", ()=>{ snd("annuler");
+    if(undo){ const cur = items.find(x=>x.id===undo.id);
+      // annuler une chronique accomplie : sa capsule (pas encore ouverte) repart, ou sa citation ne vient pas
+      if(cur && stOf(cur)==="termine" && stOf(undo)!=="termine"){ if(quotePend.has(undo.id)) quoteCancel.add(undo.id); else CAPS.cancel(undo.id); }
+      save(undo); undo = null; }
+    $("#toast").hidden = true; });
   // Pièces d'or qui volent vers la bourse, nombre selon le gain
   let purseFly = 0, lastAct = 0;
   function fly(r, n, metal){
@@ -2369,11 +2374,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Ordre : la citation d'abord, puis l'éventuelle montée en rang
   let quoteDue = false, pendingRank = null;
   function flushRank(){ quoteDue = false; if(pendingRank!==null){ const lvl = pendingRank; pendingRank = null; queueOv(d=>rankUp(lvl, d)); } }
-  function quoteAfter(ms){ quoteDue = true; setTimeout(()=>motion() ? whenCalm(showQuote) : showQuote(), ms); }
-  function showQuote(){
+  const quotePend = new Set(), quoteCancel = new Set();
+  function quoteAfter(ms, id){ quoteDue = true; if(id!=null) quotePend.add(id); setTimeout(()=>motion() ? whenCalm(()=>showQuote(id)) : showQuote(id), ms); }
+  function showQuote(id){
+    if(id!=null){ quotePend.delete(id); if(quoteCancel.delete(id)) return flushRank(); }
     const autre = themeId==="fl" ? "taverne" : "cantina", pool = quotes.filter(x => { const k = qType(x); return !qOff.includes(k) && k!==autre; }); if(!pool.length) return flushRank();
     const line = draw("cit", pool);
-    queueOv(done => quoteScreen(qText(line), qAuthor(line), done, qSrc(line))); flushRank();
+    // Mercenaire : une capsule déjà à quai, la suivante la rejoint dans le tube
+    if(themeId==="fl" && motion() && CAPS.join(qText(line), qAuthor(line), qSrc(line), id)) return flushRank();
+    queueOv(done => quoteScreen(qText(line), qAuthor(line), done, qSrc(line), id)); flushRank();
   }
   // ---------- Aventurier : cachet de cire en relief à briser avant la citation ----------
   const WAX = (()=>{
@@ -2478,80 +2487,132 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       whoosh(){ nz(0,.6,.4,"bandpass",400,1,1,3000); }
     };
     const CAP = `<div class="cp-cb"></div><div class="cp-cr" style="left:24px"></div><div class="cp-cr" style="left:38px"></div><div class="cp-cc"></div>`;
-    return function(text, author, done, src){
+    // Séance de capsules : elles se rangent dans le tube, s'ouvrent l'une après l'autre,
+    // attendent sur le côté une fois lues, puis repartent une à une par le tube
+    let ses = null;
+    const puff = (x, y, w, opts, kf) => { if(!ses) return; const p = document.createElement("i"); p.className = "cp-puff"; p.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${w}px`; ses.b.appendChild(p); p.animate(kf || [{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:"scale(1.5)"}], opts||{duration:450}).onfinish = () => p.remove(); };
+    // gaz seulement derrière la capsule, au fil de son passage
+    const trail = (c, dir, stop) => { const ty = ses.ty; let last = dir<0 ? 1e9 : -1e9; const f = () => { if(!c.isConnected || !ses) return; const x = c.getBoundingClientRect().left; if(Math.abs(x-last)>26){ last = x; puff(dir<0 ? x+40 : x-12, ty-13, 26, {duration:450}, [{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:`scale(1.5) translateX(${dir<0?10:-10}px)`}]); } if(dir<0 ? x>stop+1 : x<stop) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    const slot = i => { const s = ses, step = Math.min(62, Math.max(26, (s.W-s.X0-70)/Math.max(1, s.q.length))); return s.X0 + i*step; };
+    function begin(done){
       const dock = document.querySelector(".dk-dock"), tube = document.querySelector(".dk-tube");
       const dr = dock && dock.getBoundingClientRect(), trr = tube && tube.getBoundingClientRect();
       if(!dr || !dr.width || !trr) return false;   // console absente : écran de citation habituel
       const b = document.createElement("div"); b.className = "qup cpx"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
       document.body.appendChild(b);
-      const ty = trr.top + trr.height/2, X0 = dr.left + 4, W = innerWidth;
-      const c = document.createElement("div"); c.className = "cp-caps"; c.innerHTML = CAP; c.setAttribute("role","button"); c.setAttribute("tabindex","0"); c.setAttribute("aria-label","Ouvrir la capsule");
-      c.style.left = (W+30)+"px"; c.style.top = (ty-12)+"px"; b.appendChild(c);
-      const puff = (x, y, w, opts, kf) => { const p = document.createElement("i"); p.className = "cp-puff"; p.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${w}px`; b.appendChild(p); p.animate(kf || [{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:"scale(1.5)"}], opts||{duration:450}).onfinish = () => p.remove(); };
-      // gaz seulement derrière la capsule, au fil de son passage
-      const trail = (dir, stop) => { let last = dir<0 ? 1e9 : -1e9; const f = () => { if(!c.isConnected) return; const x = c.getBoundingClientRect().left; if(Math.abs(x-last)>26){ last = x; puff(dir<0 ? x+40 : x-12, ty-13, 26, {duration:450}, [{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:`scale(1.5) translateX(${dir<0?10:-10}px)`}]); } if(dir<0 ? x>stop+1 : x<stop) requestAnimationFrame(f); }; requestAnimationFrame(f); };
-      let open = false, closing = false, blink = null, tip = null;
-      S.fwoump(); trail(-1, X0);
-      c.animate([{left:(W+30)+"px"},{left:X0+"px"}], {duration:480, easing:"cubic-bezier(.55,0,.9,.6)", fill:"forwards"});
-      const tLand = setTimeout(()=>{ c.style.left = X0+"px"; S.clunk(); buzz(25);
-        c.animate([{transform:"none"},{transform:"translateX(8px) rotate(4deg)"},{transform:"none"},{transform:"translateX(3px)"},{transform:"none"}], {duration:380});
-        puff(dr.left-4, ty-22, 50, {duration:500}, [{opacity:.8,transform:"scale(.4)"},{opacity:0,transform:"scale(1.6)"}]);
-        dock.classList.add("on"); blink = setInterval(()=>dock.classList.toggle("on"), 400);
-        tip = document.createElement("span"); tip.className = "cp-tip"; tip.textContent = "◀ Touche la capsule"; tip.style.left = (dr.right+8)+"px"; tip.style.top = (innerWidth>=700 ? ty-36 : ty+16)+"px"; b.appendChild(tip); tip.animate([{opacity:0},{opacity:1}], {duration:300});
-        c.focus({preventScroll:true});
-      }, 480);
-      const auto = setTimeout(go, 6000);
-      c.addEventListener("click", e=>{ e.stopPropagation(); go(); });
-      c.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
-      let big = "", rib = null;
-      function go(){
-        if(open) return; open = true; clearTimeout(auto); clearInterval(blink); dock.classList.remove("on"); if(tip) tip.remove(); buzz(15);
-        b.classList.add("dim");
-        // le ruban se colle au bas de l'écran ; la capsule vient juste au-dessus
-        const pied = document.querySelector(".dk-pied"), wr = document.querySelector(".wrap").getBoundingClientRect();
-        const bottom = Math.min(innerHeight-8, pied && pied.getBoundingClientRect().height ? pied.getBoundingClientRect().top-4 : innerHeight-8);
-        const rw = Math.min(560, wr.width-20), rl = wr.left + (wr.width-rw)/2;
-        rib = document.createElement("figure"); rib.className = "cp-rib";
-        rib.innerHTML = `<span class="cp-h">▤ Transmission reçue</span><blockquote></blockquote><figcaption>— ${esc(author)}${src ? `<small>${esc(src)}</small>` : ""}</figcaption><span class="cp-tm"><i></i></span><small class="cp-cl">Touche pour refermer</small>`;
-        rib.style.left = rl+"px"; rib.style.width = rw+"px"; rib.style.bottom = (innerHeight-bottom)+"px"; rib.style.visibility = "hidden"; b.appendChild(rib);
-        const bq = rib.querySelector("blockquote"); bq.textContent = text; bq.style.minHeight = bq.offsetHeight+"px"; bq.textContent = "";
-        const rt = rib.getBoundingClientRect().top, cr = c.getBoundingClientRect();
-        const dx = (rl+rw/2) - (cr.left+cr.width/2), dy = (rt-40) - (cr.top+cr.height/2);
-        big = `translate(${dx}px,${dy}px) rotate(-6deg) scale(2.6)`;
-        S.whoosh(); c.style.left = X0+"px";
-        c.animate([{transform:"none"},{transform:`translate(${dx*.45}px,${dy*.3-60}px) rotate(-200deg) scale(1.8)`,offset:.45},{transform:big}], {duration:620, easing:"cubic-bezier(.3,.8,.3,1)", fill:"forwards"});
-        const cc = c.querySelector(".cp-cc");
-        setTimeout(()=>{ S.unscrew(); cc.animate([{transform:"none"},{transform:"translateX(-2px) scaleY(.94)"},{transform:"none"},{transform:"translateX(-2px) scaleY(.94)"},{transform:"none"}], {duration:420});
-          setTimeout(()=>{ S.psch(); buzz([20,30,20]); cc.animate([{transform:"none",opacity:1},{transform:"translate(-30px,-20px) rotate(-80deg)",opacity:0}], {duration:420, easing:"ease-out", fill:"forwards"});
-            const x0 = rl+rw/2-90, y0 = rt-70; for(let i=0;i<6;i++) puff(x0-i*4, y0-i*3, 40, {duration:700, delay:i*40}, [{opacity:.9,transform:"scale(.4)"},{opacity:0,transform:`translate(${-30-i*12}px,${-20+i*8}px) scale(2)`}]);
-            telex(); }, 440); }, 640);
-      }
-      function telex(){
-        rib.style.visibility = ""; rib.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:520, easing:"cubic-bezier(.3,1.1,.5,1)"}); S.whoosh();
-        const bq = rib.querySelector("blockquote"), T = String(text); let i = 0;
-        const typ = () => { if(closing) return; i++; bq.textContent = T.slice(0,i)+(i<T.length?"▌":""); if(T[i-1]!==" ") S.tick(); if(i<T.length) setTimeout(typ, 45+Math.random()*35); else fin(); };
-        setTimeout(typ, 450);
-        function fin(){ S.ding(); [...rib.querySelectorAll("figcaption,.cp-cl,.cp-tm")].forEach(x=>{ x.style.opacity = 1; x.animate([{opacity:0},{opacity:1}], {duration:300}); });
-          const ms = Math.max(4000, Math.min(9000, 2500+50*T.length)); rib.querySelector(".cp-tm i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:ms, fill:"forwards"}); setTimeout(close, ms); }
-      }
-      function close(){
-        if(closing || !rib) return; closing = true;
-        rib.animate([{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 100% 0)"}], {duration:380, easing:"ease-in", fill:"forwards"}).onfinish = () => { rib.remove(); S.unscrew();
-          c.querySelector(".cp-cc").animate([{transform:"translate(-30px,-20px) rotate(-80deg)",opacity:0},{transform:"none",opacity:1}], {duration:260, fill:"forwards"});
-          setTimeout(()=>{ b.classList.remove("dim"); S.whoosh(); c.getAnimations().forEach(a=>a.cancel());
-            c.animate([{transform:big},{transform:"none"}], {duration:520, easing:"cubic-bezier(.5,0,.5,1)", fill:"forwards"}).onfinish = () => { S.clunk();
-              setTimeout(()=>{ S.fwoump(); c.getAnimations().forEach(a=>a.cancel()); trail(1, W);
-                c.animate([{left:X0+"px"},{left:(W+40)+"px"}], {duration:480, easing:"cubic-bezier(.4,0,.8,.4)", fill:"forwards"}).onfinish = () => { b.animate([{opacity:1},{opacity:0}], {duration:200, fill:"forwards"}).onfinish = () => { b.remove(); if(done) done(); }; };
-              }, 250); }; }, 300); };
-      }
-      b.addEventListener("click", ()=>{ if(rib && rib.style.visibility!=="hidden") close(); });
-      b.addEventListener("keydown", e=>{ if(e.key==="Escape" && rib) close(); });
+      ses = {b, dock, dr, ty: trr.top+trr.height/2, X0: dr.left+4, W: innerWidth, q:[], park:[], cur:null, leaving:false, done, auto:null, blink:null, tip:null};
+      b.addEventListener("click", ()=>{ const k = ses && ses.cur; if(k && k.rib && k.rib.style.visibility!=="hidden") closeCur(); });
+      b.addEventListener("keydown", e=>{ if(e.key==="Escape" && ses && ses.cur && ses.cur.rib) closeCur(); });
       return true;
+    }
+    function add(text, author, src, id){
+      const s = ses, c = document.createElement("div"); c.className = "cp-caps"; c.innerHTML = CAP; c.setAttribute("role","button"); c.setAttribute("tabindex","0"); c.setAttribute("aria-label","Ouvrir la capsule");
+      const k = {c, text:String(text), author, src, id, x:s.W+30, landed:false};
+      c.addEventListener("click", e=>{ e.stopPropagation(); openNext(); });
+      c.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openNext(); } });
+      s.q.push(k); layout();
+      c.style.left = (s.W+30)+"px"; c.style.top = (s.ty-12)+"px"; s.b.appendChild(c);
+      const x = slot(s.q.indexOf(k));
+      S.fwoump(); trail(c, -1, x);
+      c.animate([{left:(s.W+30)+"px"},{left:x+"px"}], {duration:480, easing:"cubic-bezier(.55,0,.9,.6)", fill:"forwards"});
+      setTimeout(()=>{ if(k.gone || ses!==s) return; c.getAnimations().forEach(a=>a.cancel()); k.x = slot(s.q.indexOf(k)); c.style.left = k.x+"px"; k.landed = true;
+        S.clunk(); buzz(25);
+        c.animate([{transform:"none"},{transform:"translateX(8px) rotate(4deg)"},{transform:"none"},{transform:"translateX(3px)"},{transform:"none"}], {duration:380});
+        if(s.q.indexOf(k)===0) puff(s.dr.left-4, s.ty-22, 50, {duration:500}, [{opacity:.8,transform:"scale(.4)"},{opacity:0,transform:"scale(1.6)"}]);
+        if(!s.cur){ if(s.b.classList.contains("dim")) openNext(); else waitTap(); }
+      }, 480);
+    }
+    // les capsules à quai glissent vers le bout du tube
+    function layout(){ ses.q.forEach((k,i)=>{ if(!k.landed) return; const x = slot(i); if(Math.abs(x-k.x)>.5){ k.c.animate([{left:k.x+"px"},{left:x+"px"}], {duration:320, easing:"ease-out"}); k.x = x; k.c.style.left = x+"px"; } }); }
+    function waitTap(){
+      const s = ses; if(!s || s.cur || s.leaving) return; const n = s.q.filter(k=>k.landed).length; if(!n) return;
+      if(!s.blink){ s.dock.classList.add("on"); s.blink = setInterval(()=>s.dock.classList.toggle("on"), 400); }
+      if(!s.tip){ s.tip = document.createElement("span"); s.tip.className = "cp-tip"; s.tip.style.left = (s.dr.right+8)+"px"; s.tip.style.top = (s.ty-36)+"px"; /* au-dessus du tube : le bandeau Annuler peut occuper le bas */ s.b.appendChild(s.tip); s.tip.animate([{opacity:0},{opacity:1}], {duration:300}); }
+      s.tip.textContent = n>1 ? `◀ Touche les capsules (${n})` : "◀ Touche la capsule";
+      clearTimeout(s.auto); s.auto = setTimeout(openNext, 6000);
+      s.q.find(k=>k.landed).c.focus({preventScroll:true});
+    }
+    function stopWait(){ const s = ses; clearTimeout(s.auto); clearInterval(s.blink); s.blink = null; s.dock.classList.remove("on"); if(s.tip){ s.tip.remove(); s.tip = null; } }
+    function openNext(){
+      const s = ses; if(!s || s.cur || s.leaving) return; const k = s.q.find(k=>k.landed); if(!k) return;
+      stopWait(); s.q.splice(s.q.indexOf(k), 1); s.cur = k; buzz(15);
+      s.b.classList.add("dim"); layout();
+      const c = k.c;
+      // le ruban se colle au bas de l'écran ; la capsule vient juste au-dessus
+      const pied = document.querySelector(".dk-pied"), wr = document.querySelector(".wrap").getBoundingClientRect();
+      const bottom = Math.min(innerHeight-8, pied && pied.getBoundingClientRect().height ? pied.getBoundingClientRect().top-4 : innerHeight-8);
+      const rw = Math.min(560, wr.width-20), rl = wr.left + (wr.width-rw)/2;
+      const rib = k.rib = document.createElement("figure"); rib.className = "cp-rib";
+      rib.innerHTML = `<span class="cp-h">▤ Transmission reçue</span><blockquote></blockquote><figcaption>— ${esc(k.author)}${k.src ? `<small>${esc(k.src)}</small>` : ""}</figcaption><span class="cp-tm"><i></i></span><small class="cp-cl">Touche pour refermer</small>`;
+      rib.style.left = rl+"px"; rib.style.width = rw+"px"; rib.style.bottom = (innerHeight-bottom)+"px"; rib.style.visibility = "hidden"; s.b.appendChild(rib);
+      const bq = rib.querySelector("blockquote"); bq.textContent = k.text; bq.style.minHeight = bq.offsetHeight+"px"; bq.textContent = "";
+      const rt = rib.getBoundingClientRect().top, cr = c.getBoundingClientRect();
+      const dx = (rl+rw/2) - (cr.left+cr.width/2), dy = (rt-40) - (cr.top+cr.height/2);
+      k.rt = rt; k.big = `translate(${dx}px,${dy}px) rotate(-6deg) scale(2.6)`;
+      S.whoosh();
+      c.animate([{transform:"none"},{transform:`translate(${dx*.45}px,${dy*.3-60}px) rotate(-200deg) scale(1.8)`,offset:.45},{transform:k.big}], {duration:620, easing:"cubic-bezier(.3,.8,.3,1)", fill:"forwards"});
+      const cc = c.querySelector(".cp-cc");
+      setTimeout(()=>{ S.unscrew(); cc.animate([{transform:"none"},{transform:"translateX(-2px) scaleY(.94)"},{transform:"none"},{transform:"translateX(-2px) scaleY(.94)"},{transform:"none"}], {duration:420});
+        setTimeout(()=>{ S.psch(); buzz([20,30,20]); cc.animate([{transform:"none",opacity:1},{transform:"translate(-30px,-20px) rotate(-80deg)",opacity:0}], {duration:420, easing:"ease-out", fill:"forwards"});
+          const x0 = rl+rw/2-90, y0 = rt-70; for(let i=0;i<6;i++) puff(x0-i*4, y0-i*3, 40, {duration:700, delay:i*40}, [{opacity:.9,transform:"scale(.4)"},{opacity:0,transform:`translate(${-30-i*12}px,${-20+i*8}px) scale(2)`}]);
+          telex(k); }, 440); }, 640);
+    }
+    function telex(k){
+      const rib = k.rib; rib.style.visibility = ""; rib.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:520, easing:"cubic-bezier(.3,1.1,.5,1)"}); S.whoosh();
+      const bq = rib.querySelector("blockquote"), T = k.text; let i = 0;
+      const typ = () => { if(k.closing) return; i++; bq.textContent = T.slice(0,i)+(i<T.length?"▌":""); if(T[i-1]!==" ") S.tick(); if(i<T.length) setTimeout(typ, 45+Math.random()*35); else fin(); };
+      setTimeout(typ, 450);
+      function fin(){ S.ding(); [...rib.querySelectorAll("figcaption,.cp-cl,.cp-tm")].forEach(x=>{ x.style.opacity = 1; x.animate([{opacity:0},{opacity:1}], {duration:300}); });
+        const ms = Math.max(4000, Math.min(9000, 2500+50*T.length)); rib.querySelector(".cp-tm i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:ms, fill:"forwards"}); setTimeout(()=>{ if(ses && ses.cur===k) closeCur(); }, ms); }
+    }
+    // ruban refermé : la capsule se revisse et va attendre sur le côté de l'écran
+    function closeCur(){
+      const s = ses, k = s && s.cur; if(!k || k.closing || !k.rib) return; k.closing = true;
+      k.rib.animate([{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 100% 0)"}], {duration:380, easing:"ease-in", fill:"forwards"}).onfinish = () => { k.rib.remove(); S.unscrew();
+        k.c.querySelector(".cp-cc").animate([{transform:"translate(-30px,-20px) rotate(-80deg)",opacity:0},{transform:"none",opacity:1}], {duration:260, fill:"forwards"});
+        setTimeout(()=>{
+          const j = s.park.length, wr = document.querySelector(".wrap").getBoundingClientRect();
+          const px = Math.min(s.W, wr.right) - 66 - Math.floor(j/6)*62, py = Math.max(70, innerHeight*.22) + (j%6)*34;
+          k.pk = `translate(${px-k.x}px,${py-(s.ty-12)}px) rotate(${(j%2 ? 4 : -4)}deg)`;
+          S.whoosh(); k.c.getAnimations().forEach(a=>a.cancel());
+          k.c.animate([{transform:k.big},{transform:k.pk}], {duration:520, easing:"cubic-bezier(.5,0,.5,1)", fill:"forwards"}).onfinish = () => {
+            S.tick(); s.park.push(k); s.cur = null;
+            if(s.q.length) setTimeout(openNext, 350); else leave();
+          }; }, 300); };
+    }
+    // toutes lues : elles repartent une à une par le tube
+    function leave(){
+      const s = ses; if(!s || s.leaving) return; s.leaving = true; stopWait(); s.b.classList.remove("dim");
+      const next = () => { const k = s.park.shift();
+        if(!k){ setTimeout(()=>s.b.animate([{opacity:1},{opacity:0}], {duration:200, fill:"forwards"}).onfinish = () => { s.b.remove(); if(ses===s) ses = null; if(s.done) s.done(); }, 380); return; }
+        S.whoosh(); k.c.getAnimations().forEach(a=>a.cancel());
+        k.c.animate([{transform:k.pk||"none"},{transform:`translate(${s.X0-k.x}px,0)`}], {duration:460, easing:"cubic-bezier(.5,0,.5,1)", fill:"forwards"}).onfinish = () => { S.clunk();
+          setTimeout(()=>{ S.fwoump(); k.c.getAnimations().forEach(a=>a.cancel()); k.c.style.transform = ""; k.c.style.left = s.X0+"px"; trail(k.c, 1, s.W);
+            k.c.animate([{left:s.X0+"px"},{left:(s.W+40)+"px"}], {duration:480, easing:"cubic-bezier(.4,0,.8,.4)", fill:"forwards"}).onfinish = () => k.c.remove();
+            setTimeout(next, 240); }, 200); };
+      };
+      next();
+    }
+    // « Annuler » : la capsule de cette chronique, pas encore ouverte, repart par le tube
+    function cancel(id){
+      const s = ses; if(id==null || !s || s.leaving) return false; const k = s.q.find(k=>k.id===id); if(!k) return false;
+      k.gone = true; s.q.splice(s.q.indexOf(k), 1);
+      const c = k.c; c.getAnimations().forEach(a=>a.cancel()); const x = c.getBoundingClientRect().left; c.style.left = x+"px";
+      S.fwoump(); trail(c, 1, s.W);
+      c.animate([{left:x+"px"},{left:(s.W+40)+"px"}], {duration:420, easing:"cubic-bezier(.4,0,.8,.4)", fill:"forwards"}).onfinish = () => c.remove();
+      layout();
+      if(!s.cur){ if(s.q.some(q=>q.landed)) waitTap(); else { stopWait(); if(!s.q.length) setTimeout(leave, 450); } }
+      return true;
+    }
+    return {
+      show(text, author, done, src, id){ if(!ses && !begin(done)) return false; add(text, author, src, id); return true; },
+      join(text, author, src, id){ if(!ses || ses.leaving) return false; add(text, author, src, id); return true; },
+      cancel
     };
   })();
-  function quoteScreen(text, author, done, src){
+  function quoteScreen(text, author, done, src, id){
     if(themeId==="med" && motion()) return WAX(text, author, done, src);
-    if(themeId==="fl" && motion() && CAPS(text, author, done, src)) return;
+    if(themeId==="fl" && motion() && CAPS.show(text, author, done, src, id)) return;
     const b = document.createElement("div"); b.className = "qup"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
     b.innerHTML = `<figure class="q-box"><blockquote>${esc(text)}</blockquote><figcaption>— ${esc(author)}${src ? `<small class="q-src">${esc(src)}</small>` : ""}</figcaption><button type="button" class="btn rk-go">${themeId==="fl" ? "Continuer ▶" : "Continuer ⚔"}</button></figure>`;
     document.body.appendChild(b);
@@ -2602,12 +2663,26 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       d.style.cssText = `width:${sz}px;height:${sz}px;left:${hr.left+20}px;top:${hr.top+hr.height-14+Math.random()*6}px`; document.body.appendChild(d);
       d.animate([{opacity:.7,transform:"scale(.5)"},{opacity:0,transform:"translate(-30px,-16px) scale(1.8)"}], {duration:650, easing:"ease-out"}).onfinish = () => d.remove(); };
     for(let i=0;i<6;i++) at(i*.05, dust);
+    // un toucher ou un clic n'importe où (ou Échap) fait disparaître la monture, son et bulle compris
+    const ac0 = sfxCtx(), bus = ac0 ? ac0.createGain() : null; if(bus) bus.connect(ac0.destination);
+    const bye = e => { if(!h.isConnected) return off(); if(e && e.type==="keydown" && e.key!=="Escape") return; off();
+      // ce toucher-là ne sert qu'à faire disparaître la monture (pas d'ouverture de fiche ni de clic)
+      if(e && e.type==="pointerdown"){ e.stopPropagation(); const eat = ev => { ev.stopPropagation(); if(ev.type==="click") ev.preventDefault(); };
+        ["pointerup","click"].forEach(t=>window.addEventListener(t, eat, {capture:true, once:true})); setTimeout(()=>["pointerup","click"].forEach(t=>window.removeEventListener(t, eat, true)), 700); }
+      if(bus){ try { bus.gain.setTargetAtTime(0, ac0.currentTime, .03); setTimeout(()=>bus.disconnect(), 400); } catch(err){} }
+      document.querySelectorAll(".bubble,.sweat,.dust").forEach(x=>x.remove());
+      h.getAnimations().forEach(a=>a.pause()); h.animate([{opacity:1},{opacity:0,transform:getComputedStyle(h).transform+" scale(.85)"}], {duration:160, fill:"forwards"}).onfinish = () => h.remove(); };
+    const off = () => { window.removeEventListener("pointerdown", bye, true); window.removeEventListener("keydown", bye, true); };
+    setTimeout(()=>{ if(h.isConnected){ window.addEventListener("pointerdown", bye, true); window.addEventListener("keydown", bye, true); } }, 0);
+    setTimeout(off, dur+200);
+    sndBus = bus;
     // le son suit la traversée entière (âne : sabots au rythme de chaque phase ; Bloub : moteur)
     if(themeId==="fl") snd("traverse", dur/1000);
     else { const ph = [[0,.22,.28],[.22,.40,.42],[.40,.56,.7],[.56,.64,1.4],[.75,1,.55]];
       ph.forEach(([a,b,lt])=>{ for(let x=a*dur/1000; x<b*dur/1000; x+=lt/2) hoof(x, (.08+.06*Math.random())*(x>.88*dur/1000 ? .5 : 1)); });
       setTimeout(()=>{ if(h.isConnected) snort(); }, .57*dur); // il s'arrête souffler
       [0,.06,.13].forEach((d,i)=>hoof(.64*dur/1000+d, .18-.04*i)); } // le trébuchement
+    sndBus = null;
     at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
     at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); });
     at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
@@ -2648,7 +2723,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
     busy.delete(id);
     if(to==="termine" && !(motion() && wrap)) snd("accomplir", metalOf(out.recompense));
-    if(to==="termine") quoteAfter(350);
+    if(to==="termine") quoteAfter(350, id);
     save(out);
     if(to==="backlog") reopenShow(out.id);
     toast(to==="termine" ? `« ${it.titre} » ${tr("mv.termine")} · +${plural(g)}${rankMsg(r0)}` : moveMsg(it,to), it);
@@ -3133,8 +3208,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const SFX_VOL = {page:.35}, SFX_VOL_FL = {fermer:.3};
   function snd(moment, ...a){ const f = THEMES[themeId].sfx[moment] || SFX_MED[moment]; if(!f) return; const v = (themeId==="fl" && SFX_VOL_FL[moment]!=null) ? SFX_VOL_FL[moment] : SFX_VOL[moment];
     if(v==null) return sfx(f, ...a);
-    const ac = sfxCtx(); if(!ac) return; try { const g = ac.createGain(); g.gain.value = v; g.connect(ac.destination); f(ac, ac.currentTime+.005, g, ...a); } catch(e){} }
-  function sfx(fn, ...a){ const ac = sfxCtx(); if(!ac) return; try { fn(ac, ac.currentTime+.005, ac.destination, ...a); } catch(e){} }
+    const ac = sfxCtx(); if(!ac) return; try { const g = ac.createGain(); g.gain.value = v; g.connect(sndBus||ac.destination); f(ac, ac.currentTime+.005, g, ...a); } catch(e){} }
+  function sfx(fn, ...a){ const ac = sfxCtx(); if(!ac) return; try { fn(ac, ac.currentTime+.005, sndBus||ac.destination, ...a); } catch(e){} }
+  let sndBus = null; // sortie provisoire (coupable d'un coup), ex. la traversée de Partir
   const CLIC_UTILE = "button, a[href], [role=button], [role=tab], [role=switch], [role=menuitem], [role=radio], .pill, .row, .ev, [data-sort], [data-nav], [data-clear], summary, select, input[type=checkbox], input[type=radio]";
   window.addEventListener("click", e=>{ const el = e.target.closest && e.target.closest(CLIC_UTILE); if(!el || el.disabled || el.getAttribute("aria-disabled")==="true") return;
     const t0 = performance.now(); const page = el.matches("[data-tab], [data-view], [data-nav]");
@@ -3144,7 +3220,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     [[0,900,vol],[.07,700,vol*.7]].forEach(([dt,f,v])=>{ const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
       o.type = "triangle"; o.frequency.setValueAtTime(f, t+dt); o.frequency.exponentialRampToValueAtTime(f*.55, t+dt+.05);
       bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 4; g.gain.setValueAtTime(v, t+dt); g.gain.exponentialRampToValueAtTime(.0005, t+dt+.06);
-      o.connect(bp).connect(g).connect(ac.destination); o.start(t+dt); o.stop(t+dt+.07); }); }
+      o.connect(bp).connect(g).connect(sndBus||ac.destination); o.start(t+dt); o.stop(t+dt+.07); }); }
   function snort(){ const ac = sfxCtx(); if(!ac) return; const t = ac.currentTime, n = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
     n.buffer = noiseBuf(ac, .45); lp.type = "bandpass"; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1100, t+.4); lp.Q.value = 1.5;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t+.06); g.gain.setValueAtTime(.08, t+.15); g.gain.linearRampToValueAtTime(.0, t+.42);
@@ -3389,7 +3465,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(accomplished){ megaSeal(out.recompense); setTimeout(()=>fly(centerRect(), gainOf(out), metalOf(out.recompense)), 380); }
     else if(st==="encours" && (isNew || stOf(it)!=="encours")){ if(doFold) setTimeout(()=>gallop(null), 1900); else gallop(null); } // après l'épinglage (repli + marteau), l'âne part
     if(isNew){ $("#newTitle").value = ""; tab = st; savePrefs(); justAdded = view==="list" && !doFold ? out.id : null; }
-    if(accomplished) quoteAfter(1300);
+    if(accomplished) quoteAfter(1300, out.id);
     save(out);
     if(doFold) foldIntoRow();
     if(accomplished) toast(`« ${out.titre} » ${tr("mv.termine")} · +${plural(gainOf(out))}${rankMsg(r0)}`, isNew ? null : it);
