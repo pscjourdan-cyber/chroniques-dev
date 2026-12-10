@@ -2298,6 +2298,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function nextOv(){ const f = ovQ.shift(); if(!f){ ovOn = false; return; } ovOn = true; f(nextOv); }
   // Règle des écrans animés : un toucher amène directement à la fin de l'animation, le suivant ferme
   const animLive = el => el.getAnimations({subtree:true}).filter(a=>{ if(a.playState==="finished" || a.playState==="idle") return false; const t = a.effect && a.effect.getComputedTiming(); return !!t && isFinite(t.endTime); });
+  const MINVU = 1000;   // un commentaire (citation, réplique) reste lisible au moins 1 s avant qu'un toucher puisse le fermer
+  const tropTot = t => Date.now() - (t||0) < MINVU;
+  // 1er toucher : fin de l'animation (le texte devient lisible) ; toucher suivant : ferme, mais pas avant 1 s de lecture
+  function vuSkip(el){ if(animSkip(el)){ el._vu = Date.now(); return true; } return tropTot(el._vu); }
   function animSkip(el){ const l = animLive(el); l.forEach(a=>{ try { a.finish(); } catch(e){} }); return l.length>0; }
   function rankUp(lv, done){
     const rk = Math.max(1, Math.floor(lv/3)), nom = lvlName(lv);
@@ -2308,13 +2312,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     [["m",st.m],["f",st.f],["r",st.rib]].forEach(([k,a])=>a.forEach((c,j)=>b.style.setProperty(`--${k}${j}`, c)));
     if(themeId==="fl"){ b.style.setProperty("--r0","#a6491a"); b.style.setProperty("--r1","#4f1d08"); }
     b.innerHTML = `<div class="rk-stage"><div class="rk-rays"></div><div class="rk-tr l">${themeId==="fl" ? GYRO : TRUMPET}</div><div class="rk-tr r">${themeId==="fl" ? GYRO : TRUMPET}</div><div class="rk-crest">${themeId==="fl" ? CREST_FL : CREST}</div><div class="rk-ribbon"><small>${esc(lv%3 ? (themeId==="fl" ? "Montée en grade" : "Nouveau niveau") : tr("nouveau.rang"))}</small><b>${esc(nom)}</b></div><button type="button" class="btn rk-go">${themeId==="fl" ? "Continuer ▶" : "Continuer ▸"}</button></div>`;
-    document.body.appendChild(b);
+    document.body.appendChild(b); b._vu = Date.now();
     const mo = motion();
     let gone = false;
     const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = end; else end(); };
     const go = b.querySelector(".rk-go"); go.addEventListener("click", bye); setTimeout(()=>go.focus({preventScroll:true}), 50);
     let skipped = false;
-    b.addEventListener("click", e=>{ if(gone || e.target.closest(".rk-go")) return; skipped = true; if(!animSkip(b)) bye(); });
+    b.addEventListener("click", e=>{ if(gone || e.target.closest(".rk-go")) return; skipped = true; if(!vuSkip(b)) bye(); });
     if(!mo) return;
     const E = "cubic-bezier(.2,1.3,.4,1)";
     b.animate([{opacity:0},{opacity:1}], {duration:300});
@@ -2564,7 +2568,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       resT = setTimeout(showRes, mo ? 900+N*90 : 50);
       function showRes(){ clearTimeout(resT); const rs = o.querySelector(".bs-res"); if(rs.classList.contains("on")) return; rs.querySelector("b").textContent = `+${pk.n} citation${pk.n>1?"s":""} · ${ncLab(pk.c)}`;
         rs.querySelector("span").textContent = `Elles rejoignent ${fl ? "l'holothèque" : "le recueil"} et se dévoileront au fil de tes ${fl ? "missions bouclées" : "chroniques accomplies"}.`;
-        rs.classList.add("on"); rs.querySelector("button").focus({preventScroll:true}); }
+        rs.classList.add("on"); rs._vu = Date.now(); rs.querySelector("button").focus({preventScroll:true}); }
       resNow = () => { animSkip(o); showRes(); animSkip(o); }; }
     const row = o.querySelector(".bs-row");
     row.addEventListener("pointerdown", e=>{ const b = e.target.closest(".bs"); if(!b) return; const i = +b.dataset.i;
@@ -2577,7 +2581,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     // (pas le toucher qui a fini la déchirure)
     o.addEventListener("pointerdown", ()=>{ downSt = state; }, true);
     o.addEventListener("click", e=>{ if(state!=="open" || downSt!=="open" || e.target.closest(".bs-go")) return; const rs = o.querySelector(".bs-res");
-      if(!rs.classList.contains("on")){ if(resNow) resNow(); } else o.querySelector(".bs-go").click(); });
+      if(!rs.classList.contains("on")){ if(resNow) resNow(); } else if(!tropTot(rs._vu)) o.querySelector(".bs-go").click(); });
     let gone = false;
     o.querySelector(".bs-go").addEventListener("click", ()=>{ if(gone) return; gone = true; removeEventListener("resize", onR); removeEventListener("pointerup", up);
       const end = () => { o.remove(); render(); done && done(); }; if(mo) o.animate([{opacity:1},{opacity:0}], {duration:300, fill:"forwards"}).onfinish = end; else end(); });
@@ -2590,11 +2594,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const o = document.createElement("div"); o.className = "exr"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Récompense exceptionnelle");
     const pic = (fl ? BLOUB : HORSE);
     o.innerHTML = `<div class="ex-rays"></div><div class="ex-band">${fl ? "BUTIN EXCEPTIONNEL" : "Récompense exceptionnelle"}</div><div class="ex-mid"><div class="ex-bub">${fl ? "Bloub ! Bloub bloub ! (Enfin libre !)" : "Hi-han ! Enfin, on va pouvoir causer."}</div><div class="ex-medal">${pic}</div></div><div class="ex-txt"><small>${fl ? "Nouveau membre d'équipage" : "Nouveau compagnon"}</small><b>${fl ? "Bloub et ses répliques" : "L'âne et ses répliques"}</b><span>Il surgira de temps en temps sur le côté de l'écran pour commenter tes ${fl ? "missions" : "chroniques"}. Réglable dans le Profil.</span></div><button type="button" class="btn ex-go">${fl ? "Génial ! ▶" : "Fabuleux !"}</button>`;
-    document.body.appendChild(o); NV.comp = 1; saveNV();
+    document.body.appendChild(o); o._vu = Date.now(); NV.comp = 1; saveNV();
     if(themeId==="fl") snd("rang"); else fanfare(4); vib([30,60,30,60,80]);
     const go = o.querySelector(".ex-go"); setTimeout(()=>go.focus({preventScroll:true}), 50);
     let gone = false, skipped = false;
-    o.addEventListener("click", e=>{ if(gone || e.target.closest(".ex-go")) return; skipped = true; if(!animSkip(o)) go.click(); });
+    o.addEventListener("click", e=>{ if(gone || e.target.closest(".ex-go")) return; skipped = true; if(!vuSkip(o)) go.click(); });
     go.addEventListener("click", ()=>{ if(gone) return; gone = true; peekLast = Date.now() - peekGap() + 20e3; peekPlan(); peekLabels(); const end = () => { o.remove(); done && done(); }; if(mo) o.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = end; else end(); });
     if(!mo) return;
     o.animate([{opacity:0},{opacity:1}], {duration:250});
@@ -2882,7 +2886,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         if(!qf){ ["wx-whole","wx-cracks"].forEach(c=>{ const x = b.querySelector("."+c); if(x) x.remove(); }); stg.querySelectorAll(".wx-pc,.wx-crumb").forEach(x=>x.remove());
           stg.getAnimations().forEach(a=>a.cancel()); stg.style.transform = ""; b.querySelector(".wx-rays").getAnimations().forEach(a=>a.cancel()); show(); }
         full(); }
-      function full(){ if(!qf || qf.dataset.full) return; qf.dataset.full = "1";
+      function full(){ if(!qf || qf.dataset.full) return; qf.dataset.full = "1"; qf.fullAt = Date.now();
         qf.querySelectorAll("blockquote span").forEach(x=>x.getAnimations().forEach(a=>a.finish())); [...qf.children].forEach(x=>x.getAnimations().forEach(a=>a.finish()));
         clearTimeout(qT); qf.querySelector(".wx-tmr i").getAnimations().forEach(a=>a.cancel()); qf.querySelector(".wx-tmr i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:qMs, fill:"forwards"}); qT = setTimeout(close, qMs); }
       function show(){
@@ -2896,10 +2900,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         const d = ws.length*75+450, ms = Math.max(4000, Math.min(9000, 2500+50*String(text).length)) + d;
         [...f.children].slice(1).forEach(x=>x.animate([{opacity:0},{opacity:1}], {duration:400, delay:d, fill:"backwards"}));
         f.querySelector(".wx-tmr i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:ms, fill:"forwards"});
-        qMs = ms-d; qT = setTimeout(close, ms); tms.push(setTimeout(()=>{ f.dataset.full = "1"; }, d));
+        qMs = ms-d; qT = setTimeout(close, ms); tms.push(setTimeout(()=>{ f.dataset.full = "1"; f.fullAt = Date.now(); }, d));
       }
       function close(){ if(closing) return; closing = true; clearTimeout(tLand); clearTimeout(qT); tms.forEach(clearTimeout); b.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = () => { b.remove(); if(done) done(); }; }
-      b.addEventListener("click", e=>{ if(closing) return; if(!broken){ if(e.target.closest(".wx-stage")) brk(); return; } if(qf && qf.dataset.full) close(); else skip(); });
+      b.addEventListener("click", e=>{ if(closing) return; if(!broken){ if(e.target.closest(".wx-stage")) brk(); return; } if(qf && qf.dataset.full){ if(!tropTot(qf.fullAt)) close(); } else skip(); });
       stg.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); brk(); } });
       b.addEventListener("keydown", e=>{ if(e.key==="Escape" && broken && b.querySelector(".wx-q")) close(); });
     };
@@ -2936,14 +2940,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       document.body.appendChild(b);
       ses = {b, dock, dr, ty: trr.top+trr.height/2, X0: dr.left+4, W: innerWidth, q:[], park:[], cur:null, leaving:false, done, auto:null, blink:null, tip:null};
       // 1er toucher : la capsule s'ouvre d'un coup et le message s'affiche en entier ; le suivant referme
-      b.addEventListener("click", ()=>{ const k = ses && ses.cur; if(!k || k.closing || !k.rib) return; if(k.full) closeCur(); else skipCur(k); });
+      b.addEventListener("click", ()=>{ const k = ses && ses.cur; if(!k || k.closing || !k.rib) return; if(k.full){ if(!tropTot(k.fullAt)) closeCur(); } else skipCur(k); });
       b.addEventListener("keydown", e=>{ if(e.key==="Escape" && ses && ses.cur && ses.cur.rib) closeCur(); });
       return true;
     }
     function add(text, author, src, id){
       const s = ses, c = document.createElement("div"); c.className = "cp-caps"; c.innerHTML = CAP; c.setAttribute("role","button"); c.setAttribute("tabindex","0"); c.setAttribute("aria-label","Ouvrir la capsule");
       const k = {c, text:String(text), author, src, id, x:s.W+30, landed:false};
-      c.addEventListener("click", e=>{ e.stopPropagation(); openNext(); });
+      c.addEventListener("click", e=>{ if(ses && ses.cur && ses.cur.rib) return; e.stopPropagation(); openNext(); });   // capsule déjà ouverte : même règle qu'ailleurs (le toucher passe à l'écran)
       c.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openNext(); } });
       s.q.push(k); layout();
       c.style.left = (s.W+30)+"px"; c.style.top = (s.ty-12)+"px"; s.b.appendChild(c);
@@ -3005,7 +3009,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       rib.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:520, easing:"cubic-bezier(.3,1.1,.5,1)"}); S.whoosh();
       const typ = () => { if(k.closing || k.full) return; i++; bq.textContent = T.slice(0,i)+(i<T.length?"▌":""); if(T[i-1]!==" ") S.tick(); if(i<T.length) setTimeout(typ, 45+Math.random()*35); else fin(); };
       k.tms = [setTimeout(typ, 450)];
-      function fin(){ if(k.full) return; k.full = true; S.ding(); [...rib.querySelectorAll("figcaption,.cp-cl,.cp-tm")].forEach(x=>{ x.style.opacity = 1; x.animate([{opacity:0},{opacity:1}], {duration:300}); });
+      function fin(){ if(k.full) return; k.full = true; k.fullAt = Date.now(); S.ding(); [...rib.querySelectorAll("figcaption,.cp-cl,.cp-tm")].forEach(x=>{ x.style.opacity = 1; x.animate([{opacity:0},{opacity:1}], {duration:300}); });
         const ms = Math.max(4000, Math.min(9000, 2500+50*T.length)); rib.querySelector(".cp-tm i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:ms, fill:"forwards"}); setTimeout(()=>{ if(ses && ses.cur===k) closeCur(); }, ms); }
     }
     // ruban refermé : la capsule se revisse et va attendre sur le côté de l'écran
@@ -3059,11 +3063,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(themeId==="fl" && motion() && CAPS.show(text, author, done, src, id)) return;
     const b = document.createElement("div"); b.className = "qup"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
     b.innerHTML = `<figure class="q-box"><blockquote>${esc(text)}</blockquote><figcaption>— ${esc(author)}${src ? `<small class="q-src">${esc(src)}</small>` : ""}</figcaption><button type="button" class="btn rk-go">${themeId==="fl" ? "Continuer ▶" : "Continuer ▸"}</button></figure>`;
-    document.body.appendChild(b);
+    document.body.appendChild(b); b._vu = Date.now();
     const mo = motion(); let gone = false;
     const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{opacity:1},{opacity:0}], {duration:400, fill:"forwards"}).onfinish = end; else end(); };
-    const go = b.querySelector(".rk-go"); go.addEventListener("click", bye); setTimeout(()=>go.focus({preventScroll:true}), 50);
-    b.addEventListener("click", e=>{ if(gone || e.target.closest(".rk-go")) return; if(!animSkip(b)) bye(); });
+    const go = b.querySelector(".rk-go"); go.addEventListener("click", ()=>{ if(!vuSkip(b)) bye(); }); setTimeout(()=>go.focus({preventScroll:true}), 50);
+    b.addEventListener("click", e=>{ if(gone || e.target.closest(".rk-go")) return; if(!vuSkip(b)) bye(); });
     if(!mo) return;
     b.animate([{opacity:0},{opacity:1}], {duration:600, easing:"ease-out"});
     [...b.querySelector(".q-box").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}], {duration:500, delay:350+i*280, easing:"ease-out", fill:"backwards"}));
@@ -3097,7 +3101,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       {transform:`translateX(${X(1)})`}
     ], {duration:dur, easing:"linear"}).onfinish = () => h.remove();
     const at = (f, fn) => setTimeout(()=>{ if(h.isConnected) fn(); }, f*dur);
-    const say = (txt, ms) => { const b = document.createElement("div"); b.className = "bubble"; b.textContent = txt; const hr = h.getBoundingClientRect(); b.style.left = Math.min(vw-110, hr.left+hr.width*.7)+"px"; b.style.top = (hr.top-26)+"px"; document.body.appendChild(b); b.style.left = Math.max(6, Math.min(vw-b.offsetWidth-8, hr.left+hr.width*.7))+"px"; b.style.top = (hr.top+4-b.offsetHeight)+"px";
+    const say = (txt, ms) => { const b = document.createElement("div"); b.className = "bubble"; b.textContent = txt; b._vu = Date.now(); const hr = h.getBoundingClientRect(); b.style.left = Math.min(vw-110, hr.left+hr.width*.7)+"px"; b.style.top = (hr.top-26)+"px"; document.body.appendChild(b); b.style.left = Math.max(6, Math.min(vw-b.offsetWidth-8, hr.left+hr.width*.7))+"px"; b.style.top = (hr.top+4-b.offsetHeight)+"px";
       b.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.08)",offset:.2},{opacity:1,transform:"none",offset:.85},{opacity:0}], {duration:ms, easing:"ease-out"}).onfinish = () => b.remove();
       // la bulle suit la monture pendant qu'elle avance
       const dx = parseFloat(b.style.left) - hr.left, follow = () => { if(!b.isConnected || !h.isConnected) return; b.style.left = Math.max(6, Math.min(vw-b.offsetWidth-8, h.getBoundingClientRect().left+dx))+"px"; requestAnimationFrame(follow); }; requestAnimationFrame(follow); };
@@ -3110,7 +3114,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     for(let i=0;i<6;i++) at(i*.05, dust);
     // un toucher ou un clic n'importe où (ou Échap) fait disparaître la monture, son et bulle compris
     const ac0 = sfxCtx(), bus = ac0 ? ac0.createGain() : null; if(bus) bus.connect(ac0.destination);
-    const bye = e => { if(!h.isConnected) return off(); if(e && e.type==="keydown" && e.key!=="Escape") return; off();
+    const bye = e => { if(!h.isConnected) return off(); if(e && e.type==="keydown" && e.key!=="Escape") return;
+      // une réplique vient d'apparaître : elle reste lisible 1 s, ce toucher-là ne fait rien
+      if(e && e.type==="pointerdown" && [...document.querySelectorAll(".bubble:not(.pkb)")].some(x=>tropTot(x._vu))){ e.stopPropagation(); const eat = ev => { ev.stopPropagation(); if(ev.type==="click") ev.preventDefault(); };
+        ["pointerup","click"].forEach(t=>window.addEventListener(t, eat, {capture:true, once:true})); setTimeout(()=>["pointerup","click"].forEach(t=>window.removeEventListener(t, eat, true)), 700); return; }
+      off();
       // ce toucher-là ne sert qu'à faire disparaître la monture (pas d'ouverture de fiche ni de clic)
       if(e && e.type==="pointerdown"){ e.stopPropagation(); const eat = ev => { ev.stopPropagation(); if(ev.type==="click") ev.preventDefault(); };
         ["pointerup","click"].forEach(t=>window.addEventListener(t, eat, {capture:true, once:true})); setTimeout(()=>["pointerup","click"].forEach(t=>window.removeEventListener(t, eat, true)), 700); }
@@ -4114,7 +4122,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     b.classList.toggle("dn", c.dn); b.style.left = c.bx+"px"; b.style.top = c.by+"px";
     const tip = Math.max(12, Math.min(bw-24, (c.right ? c.x + S*.35 : c.x + S*.62) - c.bx)); b.style.setProperty("--tx", tip+"px");
     b.style.visibility = "";
-    peekEl = {h, b, t:0};
+    peekEl = {h, b, t:0, at:Date.now()};
     sfx(peekPop);
     h.animate([{transform:"translateY(28px) scale(.25)", opacity:0}, {transform:"translateY(-4px) scale(1.08)", opacity:1, offset:.7}, {transform:"none", opacity:1}], {duration:380, easing:"ease-out"});
     b.animate([{opacity:0, transform:"scale(.85)"}, {opacity:0, transform:"scale(.85)", offset:.5}, {opacity:1, transform:"none"}], {duration:520, easing:"ease-out"});
@@ -4134,9 +4142,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t+.006); g.gain.exponentialRampToValueAtTime(.001, t+.12);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t+.14);
   }
-  const peekTouch = e => { peekInput = Date.now(); peekIdle = true; if(peekEl) peekHide(); };
+  const peekTouch = e => { peekInput = Date.now(); peekIdle = true; if(peekEl && !tropTot(peekEl.at)) peekHide(); };
   ["pointerdown","keydown","wheel","touchmove"].forEach(ev => window.addEventListener(ev, peekTouch, {capture:true, passive:true}));
-  window.addEventListener("scroll", ()=>{ peekInput = Date.now(); if(peekEl) peekHide(); }, {capture:true, passive:true});
+  window.addEventListener("scroll", ()=>{ peekInput = Date.now(); if(peekEl && !tropTot(peekEl.at)) peekHide(); }, {capture:true, passive:true});
   document.addEventListener("visibilitychange", ()=>{ if(document.hidden && peekEl) peekHide(); });
   setInterval(()=>{
     const now = Date.now();
