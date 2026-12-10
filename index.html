@@ -4142,6 +4142,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       thud:()=>play(t=>{ drum(t,{f:72,f2:46,d:.45,v:.75,click:.35,clickF:700}); N(t,{d:.35,v:.5,type:"lowpass",f:450,color:"brown",a:.003}); grains(t+.01,.25,20,{v:.08,f0:1500,f1:4500,len:.02});
         voice(t+.08,.36,{p:[[0,190],[1,120]],w:[[0,"u"],[.5,"m"]],v:.22,breath:.45}); }),
       sigh:()=>play(t=>N(t,{d:.5,v:.05,f:900,q:.6,a:.15,color:"pink"})),
+      ebroue:()=>play(t=>{ for(let i=0;i<5;i++) grains(t+i*.08,.07,9,{v:.07,f0:1500,f1:4500,len:.02,pan:i%2?.45:-.45}); voice(t+.02,.42,{p:[[0,130],[1,105]],w:[[0,"u"]],v:.22,breath:.7}); }),
+      file:()=>play(t=>{ [0,.07,.14,.21].forEach((d,i)=>drum(t+d,{f:160+i*15,d:.08,v:.22,click:.25,clickF:1100,pan:-.2+i*.25,parts:[[1,1],[2.3,.3]]})); whoosh(t+.08,.45,{f0:400,f1:2600,v:.2,pan:-.2,pan2:.9}); }),
       hum:()=>play(t=>voice(t,.85,{p:[[0,150],[.4,138],[1,118]],w:[[0,"h"],[.14,"u"],[.4,"m"]],v:.45,breath:.14,pan:.7})) };
     // Mercenaire : [seconde du cycle de 7,2 s, son]
     const peel=t=>{ stick(t,.36,{r0:220,r1:420,jit:.6,v:.32,body:[[1800,2,1],[4200,2,.6]],click:.0003,color:true,pan:-.4,pan2:.4}); grains(t,.36,18,{v:.04,f0:3000,f1:7000,len:.004}); };
@@ -4213,10 +4215,23 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const hum=document.createElement("div"); hum.className="avHum"; hum.textContent="Hum."; sp.appendChild(hum);
     // 7 s en tout : l'horloge de l'animation file plus vite pendant les temps morts (avant le grincement, poussière qui retombe, attente du « Hum. ») ; les gags gardent leur tempo
     const WP=[[0,0],[.65,.75],[.96,1.06],[1.56,1.8],[4.78,5.02],[5.48,6.0],[7.2,7.72]], warp=r=>{ for(let i=1;i<WP.length;i++) if(r<WP[i][0]) return WP[i-1][1]+(r-WP[i-1][0])*(WP[i][1]-WP[i-1][1])/(WP[i][0]-WP[i-1][0]); return r+.52; };
-    // chargement court : la scène de fin, figée (âne aplati sous la page « Chroniques », pages éparpillées, « Hum. »)
-    if(H.classList.contains("splq")){ set("bk",openB); set("cd",candle(false)); set("ov",nest(meh)); hum.classList.add("on");
-      for(const id in G){ const v=G[id].f(7.72), g=G[id].g; g.setAttribute("transform",`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) rotate(${v.r.toFixed(1)}) scale(${(v.s*v.sx).toFixed(3)} ${(v.s*v.sy).toFixed(3)})`); g.setAttribute("opacity",Math.max(0,Math.min(1,v.o)).toFixed(2)); }
-      return 1500; }
+    // chargement court : on repart de la scène de fin (âne aplati sous la page « Chroniques ») ; il se relève, s'ébroue et part comme une flèche
+    if(H.classList.contains("splq")){ set("bk",openB); set("cd",candle(false)); set("ov",nest(meh));
+      const v0={}; for(const id in G){ v0[id]=G[id].f(7.72); }
+      const mk=k=>{ let q={...DEF}; return k.map(([t,v])=>{ q={...q,...v}; const o={...q}; delete o.e; return {t,v:o,e:v.e||"io"}; }); };
+      for(const id in G) G[id].f=val(mk([[0,v0[id]]]));
+      const a=v0.ane;
+      G.ane.f=val(mk([[0,a],[.18,{sx:1.18,sy:.75,e:"out"}],[.34,{sx:.95,sy:1.08}],[.42,{sx:1,sy:1}],[.47,{r:-9}],[.53,{r:9}],[.59,{r:-8}],[.65,{r:7}],[.71,{r:0}],[.8,{x:a.x-12,sx:1.06,sy:.93,r:-4}],[1.2,{x:470,sx:1.2,sy:.9,r:-6,e:"in"}]]));
+      for(let i=0;i<5;i++){ const p=v0["pg"+i]; G["pg"+i].f=val(mk([[0,p],[.12+i*.03,{y:p.y-18-i*4,r:p.r+(i%2?25:-25),e:"out"}],[.5+i*.05,{x:p.x+(i%2?24:-20),y:178,r:p.r+(i%2?70:-60),e:"in"}]])); }
+      const l=v0.lab; G.lab.f=val(mk([[0,l],[.22,{y:l.y-34,r:-12,e:"out"}],[.6,{x:l.x-40,y:176,r:-22,e:"in"}]]));
+      G.du.f=val(mk([[0,{x:a.x,y:178,o:0,s:.4}],[.84,{o:0,e:"st"}],[.85,{o:.9,e:"st"}],[1.45,{x:a.x-30,y:166,s:1.9,o:0}]]));
+      const EVq=[[.05,F.pouf],[.36,()=>set("ov","")],[.45,F.ebroue],[.5,F.flutter],[.86,F.file]];
+      let ei=0; const t0=performance.now();
+      const run=now=>{ if(!svg.isConnected) return; const t=(now-t0)/1000;
+        while(ei<EVq.length && EVq[ei][0]<=t){ try{ EVq[ei][1](); }catch(e){} ei++; }
+        for(const id in G){ const v=G[id].f(t), g=G[id].g; g.setAttribute("transform",`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) rotate(${v.r.toFixed(1)}) scale(${(v.s*v.sx).toFixed(3)} ${(v.s*v.sy).toFixed(3)})`); g.setAttribute("opacity",Math.max(0,Math.min(1,v.o)).toFixed(2)); }
+        if(t<2) requestAnimationFrame(run); };
+      requestAnimationFrame(run); return 1500; }
     let ei=0; const t0=performance.now();
     const run=now=>{ if(!svg.isConnected) return; const rt=(now-t0)/1000, t=warp(rt);
       while(ei<EV.length && EV[ei][0]<=t){ try{ EV[ei][1](); }catch(e){} ei++; }
