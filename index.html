@@ -236,6 +236,12 @@ html[data-theme="fl"] .wrap{position:relative;margin-top:clamp(14px,3.5vh,34px);
   transform-origin:50% 100%;animation:flDeploy .95s cubic-bezier(.2,.9,.3,1) backwards}
 html[data-theme="fl"] body{height:100vh;overflow:hidden;display:flow-root}
 html[data-theme="fl"] .wrap::-webkit-scrollbar{display:none}
+.ptr{display:none}
+html[data-theme="fl"] .ptr{display:flex;position:absolute;left:50%;top:0;z-index:40;align-items:center;gap:6px;padding:4px 12px;border-radius:0 0 10px 10px;background:rgba(14,10,7,.92);border:1px solid rgba(143,224,106,.45);border-top:0;color:#8fe06a;font:600 13px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;white-space:nowrap;text-shadow:0 0 6px rgba(143,224,106,.6);pointer-events:none;opacity:0;transform:translate(-50%,-100%)}
+html[data-theme="fl"] .ptr b{display:inline-block;font-size:16px;transition:transform .15s}
+html[data-theme="fl"] .ptr.ok b{transform:rotate(180deg)}
+html[data-theme="fl"] .ptr.go b{animation:ptrSpin .7s linear infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
 html[data-theme="fl"] .dk-pied{left:50%;bottom:calc(var(--dkh) - 52px);width:min(46%,260px);height:30px;transform:translateX(-50%);transform:translateX(-50%);background:linear-gradient(180deg,#9199a3,#4a4f58 60%,#23262b);border:2px solid #120d09;border-top:0;border-radius:0 0 12px 12px;box-shadow:0 6px 10px rgba(0,0,0,.6)}
 @keyframes flDeploy{0%{transform:scale(.5,.03);opacity:0;filter:brightness(2.2)}25%{opacity:1}60%{transform:scale(1,.92);filter:brightness(1.5)}100%{transform:none;filter:none}}
 html.still[data-theme="fl"] .wrap{animation:none}
@@ -1201,6 +1207,7 @@ html.still .tu-ring{animation:none}
 <div class="t">Chroniques</div><div class="d" data-t="splash">Le carnet s'ouvre…</div></div>
 
 <div class="wrap">
+<div class="ptr" id="ptr" aria-hidden="true"><b>↓</b><span>Tirer pour rafraîchir</span></div>
 <header>
   <div>
     <h1 data-t="app.titre">Chroniques</h1>
@@ -3840,6 +3847,30 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   })();
   init();
 }
+</script>
+<script>
+/* Mercenaire : la page ne défile pas (c'est l'écran .wrap qui défile), donc le « tirer pour rafraîchir »
+   du navigateur ne se déclenche jamais. On le refait sur l'écran. */
+(function(){
+  var w=document.querySelector('.wrap'),ind=document.getElementById('ptr');if(!w||!ind)return;
+  var lab=ind.querySelector('span'),y0=null,d=0,SEUIL=80;
+  function fl(){return document.documentElement.getAttribute('data-theme')==='fl'&&!document.body.classList.contains('lock')}
+  function show(v){ind.style.opacity=v?Math.min(1,v/40):0;ind.style.transform=v?'translate(-50%,'+(Math.min(v,SEUIL+30)*.55-10)+'px)':''}
+  w.addEventListener('touchstart',function(e){y0=(fl()&&w.scrollTop<=0&&e.touches.length===1)?e.touches[0].clientY:null;d=0},{passive:true});
+  w.addEventListener('touchmove',function(e){
+    if(y0==null)return;
+    if(w.scrollTop>0){y0=null;show(0);return}
+    d=e.touches[0].clientY-y0;
+    if(d<=0){show(0);return}
+    show(d);var ok=d>=SEUIL;ind.classList.toggle('ok',ok);lab.textContent=ok?'Relâcher pour rafraîchir':'Tirer pour rafraîchir';
+  },{passive:true});
+  function fin(){
+    if(y0==null)return;y0=null;
+    if(d>=SEUIL){ind.classList.remove('ok');ind.classList.add('go');lab.textContent='Rafraîchissement…';show(SEUIL);setTimeout(function(){location.reload()},250)}
+    else{ind.classList.remove('ok');show(0)}
+  }
+  w.addEventListener('touchend',fin,{passive:true});w.addEventListener('touchcancel',function(){y0=null;show(0)},{passive:true});
+})();
 </script>
 </body>
 </html>
