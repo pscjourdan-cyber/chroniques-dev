@@ -4734,9 +4734,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     let id = null;
     while(!id){
       window.scrollTo({top:0, behavior: motion() ? "smooth" : "auto"});
-      await tutoStep(T, {n:C+" · 1/4", el:"#addForm", scroll:false, title:TT("Ta première chronique","Ta première mission"), text:`Écris un titre, par exemple « Arroser les plantes », puis touche ${phone ? "« + »" : "« Ajouter une chronique »"}.`, hint:"J'attends ton titre…", wait:e=>e.t==="open"});
+      await tutoStep(T, {n:C+" · 1/5", el:"#addForm", scroll:false, title:TT("Ta première chronique","Ta première mission"), text:`Écris un titre, par exemple « Arroser les plantes », puis touche ${phone ? "« + »" : "« Ajouter une chronique »"}.`, hint:"J'attends ton titre…", wait:e=>e.t==="open"});
       await tutoPause(T, motion() ? 950 : 120);
-      const r = await tutoStep(T, {n:C+" · 1/4", el:"#e_ok", free:true, title:"La fiche de chronique", text:`${TT("Récompense, difficulté","Prime, danger")}, date, catégorie  : règle-les maintenant ou plus tard. Touche « ${$("#e_ok").textContent} ».`, hint:"J'attends ton geste…", wait:e=>e.t==="saved"||e.t==="close"});
+      const r = await tutoStep(T, {n:C+" · 1/5", el:"#e_ok", free:true, title:"La fiche de chronique", text:`${TT("Récompense, difficulté","Prime, danger")}, date, catégorie  : règle-les maintenant ou plus tard. Touche « ${$("#e_ok").textContent} ».`, hint:"J'attends ton geste…", wait:e=>e.t==="saved"||e.t==="close"});
       if(r.t==="saved") id = r.id;
     }
     const itOf = () => items.find(x=>x.id===id);
@@ -4747,14 +4747,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     // 4. Partir
     if(it && stOf(it)==="backlog"){
       if(tab!=="backlog"){ tab = "backlog"; render(); }
-      await tutoStep(T, {n:C+" · 2/4", el:rowAct, title:TT("Partir","Décoller"), text:TT("Quand tu t'y mets, touche « Partir » : elle passe En route.","Quand tu t'y mets, touche « Décoller » : elle passe En orbite."), hint:TT("Touche « Partir »…","Touche « Décoller »…"), wait:gone});
+      await tutoStep(T, {n:C+" · 2/5", el:rowAct, title:TT("Partir","Décoller"), text:TT("Quand tu t'y mets, touche « Partir » : elle passe En route.","Quand tu t'y mets, touche « Décoller » : elle passe En orbite."), hint:TT("Touche « Partir »…","Touche « Décoller »…"), wait:gone});
       await tutoPause(T, motion() ? 1800 : 250);
     }
     // 5. Accomplir
     it = itOf();
     if(it && stOf(it)==="encours"){
-      if(tab!=="encours") await tutoStep(T, {n:C+" · 3/4", el:'[data-tab="encours"]', title:TT("Elle est en route","Elle est en orbite"), text:TT("Ouvre l'onglet En route pour la retrouver.","Ouvre l'onglet En orbite pour la retrouver."), hint:"Touche l'onglet…", wait:e=>e.t==="tab" && e.tab==="encours"});
-      await tutoStep(T, {n:C+" · 3/4", el:rowAct, title:TT("Accomplir","Boucler"), text:TT("C'est fait ? Touche « Accomplir » pour encaisser tes pièces.","C'est fait ? Touche « Boucler » pour encaisser tes crédits."), hint:TT("Touche « Accomplir »…","Touche « Boucler »…"), wait:gone});
+      if(tab!=="encours") await tutoStep(T, {n:C+" · 3/5", el:'[data-tab="encours"]', title:TT("Elle est en route","Elle est en orbite"), text:TT("Ouvre l'onglet En route pour la retrouver.","Ouvre l'onglet En orbite pour la retrouver."), hint:"Touche l'onglet…", wait:e=>e.t==="tab" && e.tab==="encours"});
+      await tutoStep(T, {n:C+" · 3/5", el:rowAct, title:TT("Accomplir","Boucler"), text:TT("C'est fait ? Touche « Accomplir » pour encaisser tes pièces.","C'est fait ? Touche « Boucler » pour encaisser tes crédits."), hint:TT("Touche « Accomplir »…","Touche « Boucler »…"), wait:gone});
       // laisser passer le tampon, les pièces, la citation et un éventuel nouveau rang
       tutoHide(true); T.get = null; await wait(900);
       for(let calm=0; calm<4;){ if(T.stop) throw "stop"; await wait(400); calm = (quoteDue || ovOn || document.querySelector(".qup,.rankup")) ? 0 : calm+1; }
@@ -4764,7 +4764,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     it = itOf();
     if(it && tab!==stOf(it)){ switchTab(stOf(it)); await tutoPause(T, motion() ? 700 : 120); }
     const rowOf = () => document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"] .row`);
-    await tutoStep(T, {n:C+" · 4/4", el: it ? rowOf : null, title:"Bravo ! Dernier conseil", text:`${phone ? "Touche" : "Clique sur"} une chronique pour ouvrir sa fiche. ${phone ? "Un appui long" : "Un clic droit"} ouvre le menu rapide. Le reste se découvre en jouant ; ce tuto est à revoir dans ton profil.${DEMO ? " En mode essai, tout reste sur cet appareil." : ""}`, next:TT("En avant !","Bonne route !")});
+    await tutoStep(T, {n:C+" · 4/5", el: it ? rowOf : null, title:"Bravo ! Les gestes", text:`${phone ? "Touche" : "Clique sur"} une chronique pour ouvrir sa fiche. ${phone ? "Un appui long" : "Un clic droit"} ouvre le menu rapide.`, next:"Suivant"});
+    // 7. Où est le Profil (dernière étape)
+    window.scrollTo({top:0, behavior: motion() ? "smooth" : "auto"});
+    await tutoStep(T, {n:C+" · 5/5", el:"#rank", title:"Ton profil", text:`${phone ? "Touche" : "Clique sur"} ton rang pour ouvrir ton profil : thème, sons, barème, citations, installation, ce tuto à revoir… Le reste se découvre en jouant.${DEMO ? " En mode essai, tout reste sur cet appareil." : ""}`, next:TT("En avant !","Bonne route !")});
   }
 
   (function(){ const b=document.querySelector("#splash .flbook"), slot=document.querySelector("#login .flslot"); if(b&&slot) slot.outerHTML = b.outerHTML.replace(/(id="|#)fb/g,"$1lfb"); })();  // même journal de bord à la connexion (Mercenaire)
