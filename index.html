@@ -1242,7 +1242,7 @@ html[data-theme="fl"] #cxp .t{color:#35e0ff}
 html[data-theme="fl"] #cx .yn .y{background:#ff8a1e;color:#1b0d02}
 html[data-theme="fl"] #cxm .cxlift{border-radius:2px}
 /* Fiche ouverte au toucher : enregistrement en direct */
-#editForm.live #w_rw,#editForm.live #w_dif,#editForm.live .catsel,#editForm.live #e_more,#editForm.live #e_ok{display:none}
+#editForm.live #b_st,#editForm.live #pop_st,#editForm.live #w_rw,#editForm.live #w_dif,#editForm.live .catsel,#editForm.live #e_more,#editForm.live #e_ok{display:none}
 #editForm.live #sqSec .sqadd{display:none}
 #editForm.live #sqSec .sqadd.on{display:flex}
 #editForm.live #sq_ul .sqx{display:none}
@@ -3797,8 +3797,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     h += `<button type="button" class="it" data-cx="cat" aria-haspopup="true"><i><span class="dot" style="width:10px;height:10px;border-radius:50%;background:${c.c};display:inline-block"></span></i>Catégorie<span class="v">${esc(c.l)}</span>${ch}</button>`;
     if(open){
       h += `<button type="button" class="it" data-cx="ok"><i>${actIc("termine")||"✓"}</i>${esc(TT("Accomplir directement","Boucler directement"))}</button>`;
+      if(stOf(it)==="encours") h += `<button type="button" class="it" data-cx="bk"><i>${actIc("backlog")||"↺"}</i>${esc(TT("Remettre à l'affiche","Remettre sur le radar"))}</button>`;
       h += `<button type="button" class="it" data-cx="ab"><i>✗</i>${esc(TT("Abandonner","Larguer"))}</button>`;
     }
+    if(!open) h += `<button type="button" class="it" data-cx="bk"><i>${actIc("backlog")||"↺"}</i>${esc(TT("Remettre à l'affiche","Remettre sur le radar"))}</button>`;
     h += `<button type="button" class="it red" data-cx="del"><i>🗑</i>${esc(TT("Supprimer","Pulvériser"))}</button>`;
     return h;
   }
@@ -3848,6 +3850,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     // la ligne prend le bouton de l'étape choisie (même dessin) pour jouer sa vraie animation
     const b = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"] .act`);
     if(b && b.dataset.move!==to && to==="termine") b.outerHTML = lpAct("termine", NEXT.encours.l, NEXT.encours.c);
+    if(b && b.dataset.move!==to && to==="backlog") b.outerHTML = lpAct("backlog", NEXT.termine.l, NEXT.termine.c);
     setTimeout(()=>move(id, to), 120);
   }
   cxm.addEventListener("click", e=>{
@@ -3864,6 +3867,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const k = b.dataset.cx;
     if(k==="rew" || k==="dif" || k==="cat") return cxPop(k, b, it);
     const p = cxm.querySelector("#cxp"); if(p){ p.remove(); cxm.querySelectorAll("#cx .sel").forEach(x=>x.classList.remove("sel")); }
+    if(k==="bk") return cxMove(it.id, "backlog");
     if(k==="ok") return cxConfirm(b, TT("Accomplir directement","Boucler directement"), ()=>cxMove(it.id, "termine"));
     if(k==="ab") return cxConfirm(b, TT("Abandonner","Larguer"), ()=>cxMove(it.id, "annule"));
     if(k==="del") return cxConfirm(b, TT("Supprimer","Pulvériser"), ()=>{ cxClose(); snd("supprimer"); remove(it.id); toast(`« ${it.titre} » supprimée`, it); });
