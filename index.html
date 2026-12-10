@@ -348,6 +348,10 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .row .rd>*{flex:none}
 .row .c-w{white-space:nowrap}
 .thead button[aria-sort]{color:var(--brass)}
+.delfx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+.rowwrap.goner{pointer-events:none}
+html[data-theme="fl"] .rowwrap.sasx .row{box-shadow:inset 0 0 0 3px rgba(255,40,30,.95),inset 0 0 16px rgba(255,40,30,.55);animation:sasA .3s steps(2) infinite}
+@keyframes sasA{50%{box-shadow:inset 0 0 0 3px rgba(255,40,30,.3),inset 0 0 6px rgba(255,40,30,.2)}}
 .rowwrap{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
 .rowwrap .hintL,.rowwrap .hintR{position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;font-weight:700;color:#fff;opacity:0}
 .rowwrap .hintR{background:#3d7a3a}
@@ -1627,10 +1631,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       "vide.encours":"Aucune chronique en route", "vide.encours.d":"Touche « Partir » sur une chronique à l'affiche pour te lancer.",
       "vide.termine":"Aucune chronique accomplie", "vide.termine.d":"Chaque chronique accomplie reçoit son sceau et remplit ta bourse.",
       "vide.annule":"Aucune chronique abandonnée", "vide.annule.d":"Les chroniques auxquelles tu renonces viendront se ranger ici.",
-      "tab.backlog":"À l'affiche", "tab.encours":"En route", "tab.termine":"Accomplies", "tab.annule":"Abandonnées", "cnt.backlog":"à l'affiche", "cnt.encours":"en route", "vide.backlog":"Rien à l'affiche", "unite":"pièce", "unites":"pièces", "rang.max":"rang suprême", "nouveau.rang":"Nouveau rang", "col.fini":"Accomplie le", "gain.fut":" une fois accomplie", "notes.ouvrir":"Dérouler le parchemin", "notes.fermer":"Refermer le parchemin", "notes.suite":"Dérouler le parchemin pour tout lire", "sq.nom":"Sous-quêtes", "sq.add":"Ajouter une sous-quête…", "sq.fin":"Toutes les sous-quêtes sont faites ! Accomplir la chronique ?", "login.d1":"Ton tableau de quêtes : maison, achats, démarches, lectures, films…", "splash":"Le carnet s'ouvre…", "bourse.titre":"Bourse : pièces gagnées en accomplissant des chroniques", "bareme":"Barème des pièces", "repliques":"Répliques de l'âne", "surgit":"L'âne surgit", "surprises":"Répliques surprises", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque chronique accomplie. Le texte reste une surprise.", "vide.carnet":"Le carnet est déjà vide.", "rangs":"Rangs", "repliques":"Répliques de l'âne", "surgit":"L'âne surgit", "surprises":"Répliques surprises", "wipe.t1":"Attention", "wipe.t2":"Vous êtes vraiment sûr ?", "wipe.ok2":"Oui, tout supprimer", "mt.cuivre":"Récompense de cuivre", "mt.argent":"Récompense d'argent", "mt.or":"Récompense d'or", "mt.platine":"Récompense de platine", "mv.encours":"est en route", "mv.backlog":"est de nouveau à l'affiche", "mv.annule":"abandonnée", "mv.termine":"accomplie"
+      "tab.backlog":"À l'affiche", "tab.encours":"En route", "tab.termine":"Accomplies", "tab.annule":"Abandonnées", "cnt.backlog":"à l'affiche", "cnt.encours":"en route", "vide.backlog":"Rien à l'affiche", "unite":"pièce", "unites":"pièces", "rang.max":"rang suprême", "nouveau.rang":"Nouveau rang", "col.fini":"Accomplie le", "gain.fut":" une fois accomplie", "notes.ouvrir":"Dérouler le parchemin", "notes.fermer":"Refermer le parchemin", "notes.suite":"Dérouler le parchemin pour tout lire", "sq.nom":"Sous-quêtes", "sq.add":"Ajouter une sous-quête…", "sq.fin":"Toutes les sous-quêtes sont faites ! Accomplir la chronique ?", "login.d1":"Ton tableau de quêtes : maison, achats, démarches, lectures, films…", "splash":"Le carnet s'ouvre…", "bourse.titre":"Bourse : pièces gagnées en accomplissant des chroniques", "bareme":"Barème des pièces", "repliques":"Répliques de l'âne", "surgit":"L'âne surgit", "surprises":"Répliques surprises", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque chronique accomplie. Le texte reste une surprise.", "vide.carnet":"Le carnet est déjà vide.", "rangs":"Rangs", "repliques":"Répliques de l'âne", "surgit":"L'âne surgit", "surprises":"Répliques surprises", "wipe.t1":"Attention", "wipe.t2":"Vous êtes vraiment sûr ?", "wipe.ok2":"Oui, tout supprimer", "mt.cuivre":"Récompense de cuivre", "mt.argent":"Récompense d'argent", "mt.or":"Récompense d'or", "mt.platine":"Récompense de platine", "mv.encours":"est en route", "mv.backlog":"est de nouveau à l'affiche", "mv.annule":"abandonnée", "mv.termine":"accomplie", "mv.suppr":"brûlée"
     }, sfx:{}},
     fl: {nom:"Mercenaire", t:{
-      "app.titre":"Chroniques", "rangs":"Grades", "repliques":"Répliques de Bloub", "surgit":"Bloub surgit", "chargement":"Allumage des réacteurs…", "stat.backlog":"Sur le radar", "stat.encours":"En orbite", "stat.termine":"Bouclée", "stat.annule":"Larguée", "tab.backlog":"Sur le radar", "tab.encours":"En orbite", "tab.termine":"Bouclées", "tab.annule":"Larguées", "cnt.backlog":"sur le radar", "cnt.encours":"en orbite", "btn.backlog":"Décoller ▶", "btn.encours":"Boucler ✓", "btn.termine":"Relancer ↺", "btn.annule":"Relancer ↺", "rew.cuivre":"Petite prime", "rew.argent":"Prime", "rew.or":"Grosse prime", "rew.platine":"Prime du siècle", "dif.facile":"Peinard", "dif.moyen":"Turbulences", "dif.difficile":"Zone rouge", "dif.combattant":"Trou noir", "rang.0":"Mousse de soute", "rang.1":"Porte-flingue", "rang.2":"Chasseur de primes", "rang.3":"Capitaine de fortune", "rang.4":"Baron du rafiot", "rang.5":"Légende galactique", "vide.backlog":"Rien sur le radar", "vide.encours":"Rien en orbite", "vide.encours.d":"Touche « Décoller » sur une chronique du radar pour te lancer.", "vide.termine":"Aucune mission bouclée", "vide.termine.d":"Chaque mission bouclée reçoit son autocollant et remplit ta réserve de crédits.", "vide.annule":"Rien de largué", "vide.annule.d":"Les chroniques larguées dérivent ici, quelque part dans le vide.", "unite":"crédit", "unites":"crédits", "rang.max":"grade suprême", "nouveau.rang":"Promotion", "col.fini":"Bouclée le", "gain.fut":" une fois bouclée", "notes.ouvrir":"Ouvrir le journal de bord", "notes.fermer":"Fermer le journal de bord", "notes.suite":"Ouvrir le journal de bord pour tout lire", "sq.nom":"Sous-objectifs", "sq.add":"Ajouter un sous-objectif…", "sq.fin":"Tous les sous-objectifs sont atteints ! Boucler la mission ?", "login.d1":"Ton tableau de bord : maison, achats, démarches, lectures, films…", "splash":"Le vaisseau démarre…", "bourse.titre":"Réserve de crédits : crédits gagnés en bouclant des chroniques", "bareme":"Barème des crédits", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque mission bouclée. Le texte reste une surprise.", "vide.carnet":"La soute est déjà vide.", "wipe.t1":"Autodestruction du carnet ?", "wipe.t2":"Vraiment, vraiment sûr ? Le compte à rebours est lancé.", "wipe.ok2":"Oui, tout pulvériser", "mt.cuivre":"Petite prime", "mt.argent":"Prime", "mt.or":"Grosse prime", "mt.platine":"Prime du siècle", "mv.encours":"est en orbite", "mv.backlog":"est de nouveau sur le radar", "mv.annule":"larguée", "mv.termine":"bouclée"
+      "app.titre":"Chroniques", "rangs":"Grades", "repliques":"Répliques de Bloub", "surgit":"Bloub surgit", "chargement":"Allumage des réacteurs…", "stat.backlog":"Sur le radar", "stat.encours":"En orbite", "stat.termine":"Bouclée", "stat.annule":"Larguée", "tab.backlog":"Sur le radar", "tab.encours":"En orbite", "tab.termine":"Bouclées", "tab.annule":"Larguées", "cnt.backlog":"sur le radar", "cnt.encours":"en orbite", "btn.backlog":"Décoller ▶", "btn.encours":"Boucler ✓", "btn.termine":"Relancer ↺", "btn.annule":"Relancer ↺", "rew.cuivre":"Petite prime", "rew.argent":"Prime", "rew.or":"Grosse prime", "rew.platine":"Prime du siècle", "dif.facile":"Peinard", "dif.moyen":"Turbulences", "dif.difficile":"Zone rouge", "dif.combattant":"Trou noir", "rang.0":"Mousse de soute", "rang.1":"Porte-flingue", "rang.2":"Chasseur de primes", "rang.3":"Capitaine de fortune", "rang.4":"Baron du rafiot", "rang.5":"Légende galactique", "vide.backlog":"Rien sur le radar", "vide.encours":"Rien en orbite", "vide.encours.d":"Touche « Décoller » sur une chronique du radar pour te lancer.", "vide.termine":"Aucune mission bouclée", "vide.termine.d":"Chaque mission bouclée reçoit son autocollant et remplit ta réserve de crédits.", "vide.annule":"Rien de largué", "vide.annule.d":"Les chroniques larguées dérivent ici, quelque part dans le vide.", "unite":"crédit", "unites":"crédits", "rang.max":"grade suprême", "nouveau.rang":"Promotion", "col.fini":"Bouclée le", "gain.fut":" une fois bouclée", "notes.ouvrir":"Ouvrir le journal de bord", "notes.fermer":"Fermer le journal de bord", "notes.suite":"Ouvrir le journal de bord pour tout lire", "sq.nom":"Sous-objectifs", "sq.add":"Ajouter un sous-objectif…", "sq.fin":"Tous les sous-objectifs sont atteints ! Boucler la mission ?", "login.d1":"Ton tableau de bord : maison, achats, démarches, lectures, films…", "splash":"Le vaisseau démarre…", "bourse.titre":"Réserve de crédits : crédits gagnés en bouclant des chroniques", "bareme":"Barème des crédits", "cit.aide":"Coche les types dans lesquels l'appli pioche une citation à chaque mission bouclée. Le texte reste une surprise.", "vide.carnet":"La soute est déjà vide.", "wipe.t1":"Autodestruction du carnet ?", "wipe.t2":"Vraiment, vraiment sûr ? Le compte à rebours est lancé.", "wipe.ok2":"Oui, tout pulvériser", "mt.cuivre":"Petite prime", "mt.argent":"Prime", "mt.or":"Grosse prime", "mt.platine":"Prime du siècle", "mv.encours":"est en orbite", "mv.backlog":"est de nouveau sur le radar", "mv.annule":"larguée", "mv.termine":"bouclée", "mv.suppr":"pulvérisée"
     }, sfx:{}}
   };
   const THKEY = DEMO ? "pq-essai-theme" : "pq-theme", TDOC = "_prefs";
@@ -2958,7 +2962,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#e_n").value = it.notes||""; $("#np").hidden = true; notesPrev();
     sqDraft = sqOf(it).map(e=>Object.assign({}, e)); sqFinNo = sqAllDone(sqDraft); $("#sq_new").value = ""; renderSq();
     $("#e_date").textContent = isNew ? "" : (it.cree ? "Créée le "+fmt(it.cree) : "") + (it.fini ? ` · ${stOf(it)==="termine"?"accomplie":"abandonnée"} le ${fmt(it.fini)}` : "");
-    const d = $("#e_del"); d.hidden = isNew; d.textContent = "Supprimer"; delete d.dataset.confirm;
+    const d = $("#e_del"); d.hidden = isNew; d.textContent = TT("Brûler","Pulvériser"); delete d.dataset.confirm;
     $("#e_ab").hidden = isNew || !isOpen(it); $("#e_more").hidden = isNew;
     syncNext();
     { const has = (CF[catOf(it.cat).id]||[]).some(n => draft[FL[n].k]); setFold(!has && matchMedia("(max-width:600px)").matches); }
@@ -3511,8 +3515,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   });
   $("#e_del").addEventListener("click", e=>{
     const d = e.currentTarget; if(!editing || editing.isNew) return;
-    if(d.dataset.confirm){ const it = editing.it; snd("supprimer"); remove(it.id); closeSheet(); toast(`« ${it.titre} » supprimée`, it); }
-    else { d.dataset.confirm = "1"; d.textContent = "Confirmer la suppression"; }
+    if(d.dataset.confirm){ const it = editing.it; closeSheet(); setTimeout(()=>delAnim(it.id, ()=>{ remove(it.id); toast(`« ${it.titre} » ${tr("mv.suppr")}`, it); }), motion() ? 280 : 0); }
+    else { d.dataset.confirm = "1"; d.textContent = TT("Confirmer : brûler","Confirmer : pulvériser"); }
   });
   $("#e_ab").addEventListener("click", ()=>{ if(!editing || editing.isNew) return; setPill("p_st","annule"); $("#editForm").requestSubmit(); });
   $("#e_close").addEventListener("click", ()=>{ if(editing && !editing.isNew) return liveUndo(); askClose(); });
@@ -3839,7 +3843,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
     if(!open) h += `<button type="button" class="it" data-cx="bk"><i>${actIc("backlog")||"↺"}</i>${esc(TT("Remettre à l'affiche","Remettre sur le radar"))}</button>`;
     h += `<button type="button" class="it" data-cx="dup"><i>⧉</i>Dupliquer</button>`;
-    h += `<button type="button" class="it red" data-cx="del"><i>🗑</i>${esc(TT("Supprimer","Pulvériser"))}</button>`;
+    h += `<button type="button" class="it red" data-cx="del"><i>🗑</i>${esc(TT("Brûler","Pulvériser"))}</button>`;
     return h;
   }
   function cxPlace(el, anchor, below){
@@ -3911,7 +3915,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       delete cp.gain; tab = stOf(cp); savePrefs(); justAdded = view==="list" ? cp.id : null; snd("enregistrer"); save(cp); return toast(`« ${it.titre} » dupliquée`); }
     if(k==="ok") return cxConfirm(b, TT("Accomplir directement","Boucler directement"), ()=>cxMove(it.id, "termine"));
     if(k==="ab") return cxConfirm(b, TT("Abandonner","Larguer"), ()=>cxMove(it.id, "annule"));
-    if(k==="del") return cxConfirm(b, TT("Supprimer","Pulvériser"), ()=>{ cxClose(); snd("supprimer"); remove(it.id); toast(`« ${it.titre} » supprimée`, it); });
+    if(k==="del") return cxConfirm(b, TT("Brûler","Pulvériser"), ()=>{ cxClose(); delAnim(it.id, ()=>{ remove(it.id); toast(`« ${it.titre} » ${tr("mv.suppr")}`, it); }); });
   });
   window.addEventListener("pointerup", ()=>{ if(!cxArm) setTimeout(()=>{ cxArm = true; }, 80); }, true);
   document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !cxm.hidden){ e.stopPropagation(); const p = cxm.querySelector("#cxp"); if(p){ p.remove(); return; } cxClose(); } }, true);
@@ -4074,7 +4078,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     }
     it = itOf();
     await tutoStep(T, {n:C+" · 6/6", el:"#purse", title:"Bravo !", text:`${it && stOf(it)==="termine" ? TT(`Les pièces de « ${it.titre} » sont tombées dans ta bourse, et la chronique rejoint les Accomplies.`, `Les crédits de « ${it.titre} » sont dans ta réserve, et la chronique rejoint les Bouclées.`) : "Tu as fait le tour du parcours d'une chronique."} Terminée trop tôt ? « ${tr("btn.termine")} » la remet ${TT("À l'affiche","sur le radar")}.`, next:"Garder ma chronique", alt: it ? "La supprimer" : ""})
-      .then(v => { if(v==="alt" && itOf()){ const x = itOf(); snd("supprimer"); remove(x.id); toast(`« ${x.titre} » supprimée`, x); } });
+      .then(v => { if(v==="alt" && itOf()){ const x = itOf(); delAnim(x.id, ()=>{ remove(x.id); toast(`« ${x.titre} » ${tr("mv.suppr")}`, x); }); } });
     await tutoStep(T, {n:"Le mot de la fin", el:"#rank", title:TT("Ton profil","Ton profil de bord"), text:`${TT("Chaque exploit","Chaque mission bouclée")} t'offre une citation : dans ton profil, « Citations », tu choisis les types (penseurs, films, proverbes…) et tu complètes la liste. C'est aussi là que tu changes de thème et que tu peux revoir ce tuto.${DEMO ? " En mode essai, tout reste sur cet appareil : « Quitter l'essai » est aussi dans ton profil." : ""}`, next:TT("En avant !","Bonne route !")});
   }
 
@@ -4165,7 +4169,80 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       [5.5,peel],[5.89,rip],[5.92,peel],[6.33,rip],
       [6.42,t=>[0,.08].forEach(dt=>drum(t+dt,{f:210,d:.08,v:.25,click:.25,clickF:1800,parts:[[1,1]]}))],
       [6.55,t=>{ stick(t,.2,{r0:500,r1:700,jit:.2,v:.06,body:[[2600,6,1]]}); [.17,.25,.33,.4].forEach(dt=>bell(t+dt,rr(4200,6200),{v:.02,d:.3,parts:[[1,1]]})); }] ];
-    return {AV, FL, play}; })();
+    const DELS={
+      burn:()=>play(t=>{ stick(t,.17,{r0:260,r1:520,jit:.7,v:.32,body:[[2600,2,1],[6000,2,.5]],click:.0003,color:true}); N(t+.15,{d:.22,v:.22,type:"highpass",f:2200,a:.004}); N(t+.16,{d:.4,v:.14,type:"lowpass",f:500,f2:1400,a:.05,color:"pink"});
+        N(t+.3,{d:.65,v:.42,type:"lowpass",f:220,f2:1300,a:.07,color:"pink"}); O(t+.3,{f:75,f2:42,d:.55,v:.21,a:.03});
+        const T=t+.35, d=1.6; grains(T,d,d*70|0,{v:.11,f0:700,f1:3800,q:1.4,len:.006}); for(let i=0;i<d*7;i++) drum(T+R()*d,{f:rr(320,700),d:.04,v:.15,click:.25,clickF:rr(1500,3200),parts:[[1,1]]}); N(T,{d,v:.1,type:"lowpass",f:520,color:"brown",a:.12,hold:true});
+        N(t+1.85,{d:.7,v:.13,f:900,f2:350,q:.6,a:.04,color:"pink"}); }),
+      sas:()=>play(t=>{ for(let i=0;i<4;i++){ const T=t+i*.27, f=i%2?640:880; O(T,{f,d:.26,v:.12,a:.01}); O(T,{f:f*1.5,d:.24,v:.04,a:.01}); }
+        [.55,.7,.82,.92].forEach((d,i)=>{ bell(t+d,2900+i*240,{v:.08,d:.6,parts:[[1,1],[2.76,.4],[5.4,.15]]}); N(t+d,{d:.03,v:.2,f:4000,a:.001}); });
+        N(t+.45,{d:1.3,v:.2,f:500,f2:1600,q:2.5,a:.5,color:"pink",pan:-.4,pan2:.8,hold:true}); N(t+.55,{d:1.1,v:.12,f:900,f2:2400,q:4,a:.4,color:"pink",pan:-.2,pan2:.9});
+        N(t+.5,{d:1.15,v:.16,type:"highpass",f:2500,f2:5000,a:.4,hold:true}); N(t+1.08,{d:.12,v:.35,type:"lowpass",f:1800,f2:300,a:.003});
+        whoosh(t+1.1,.55,{f0:300,f1:3200,v:.3,pan:-.3,pan2:.9}); bell(t+1.6,5200,{v:.04,d:.7,parts:[[1,1],[2,.3]]}); bell(t+1.68,6600,{v:.025,d:.5,parts:[[1,1]]}); }) };
+    return {AV, FL, play, DEL:DELS}; })();
+  // ---------- Supprimer avec une animation : Aventurier = la ligne brûle depuis le coin, Mercenaire = larguée par le sas dans un courant d'air ----------
+  const DEL = (()=>{ const R=Math.random, rr=(a,b)=>a+R()*(b-a), cl=(x,a,b)=>Math.max(a,Math.min(b,x)), ease=x=>1-Math.pow(1-cl(x,0,1),3), easeIn=x=>Math.pow(cl(x,0,1),2);
+    const hash=(x,y)=>{ let h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; };
+    const vn=(x,y)=>{ const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; };
+    const fbm=(x,y)=>vn(x,y)*.6+vn(x*2.1+7,y*2.1+3)*.3+vn(x*4.3+1,y*4.3+9)*.1;
+    // toile plein écran posée au-dessus de tout le temps de l'effet
+    function stage(){ const cv=document.createElement("canvas"), dpr=Math.min(2,window.devicePixelRatio||1); cv.className="delfx"; cv.setAttribute("aria-hidden","true");
+      const W=innerWidth, H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; document.body.appendChild(cv); const c=cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0); return {cv,c,W,H}; }
+    const P=o=>Object.assign({a:0,vx:0,vy:0,r:0,vr:0,s:R()*9},o);
+    function step(ps,dt){ for(let i=ps.length-1;i>=0;i--){ const p=ps[i]; p.a+=dt; if(p.a>=p.m){ ps.splice(i,1); continue; }
+      if(p.k==="flame"){ p.vy-=60*dt; p.vx+=rr(-30,30)*dt; } else if(p.k==="ember"){ p.vy-=10*dt; p.vx+=rr(-40,40)*dt; } else if(p.k==="smoke") p.vy-=8*dt;
+      else if(p.k==="ash"){ p.vy=Math.min(p.vy+40*dt,28); p.vx+=Math.sin(p.a*6+p.s)*20*dt; p.r+=p.vr*dt; } else if(p.k==="rivet"){ p.vy+=650*dt; p.r+=p.vr*dt; } else if(p.k==="spark") p.vy+=200*dt;
+      p.x+=p.vx*dt; p.y+=p.vy*dt; } }
+    function paint(c,ps){ for(const p of ps){ const k=p.a/p.m;
+      if(p.k==="flame"){ c.globalCompositeOperation="lighter"; const r=p.sz*(1+k*.8), g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r), h=50-48*k, l=70-30*k; g.addColorStop(0,`hsla(${h},100%,${l}%,${.75*(1-k)})`); g.addColorStop(1,`hsla(${h},100%,${l}%,0)`); c.fillStyle=g; c.beginPath(); c.arc(p.x,p.y,r,0,7); c.fill(); }
+      else if(p.k==="ember"){ c.globalCompositeOperation="lighter"; c.fillStyle=`rgba(255,${170-k*90|0},60,${1-k})`; c.fillRect(p.x,p.y,1.6,1.6); }
+      else if(p.k==="spark"){ c.globalCompositeOperation="lighter"; c.globalAlpha=1-k; c.strokeStyle="rgb(255,220,120)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.x-p.vx*.03,p.y-p.vy*.03); c.stroke(); c.globalAlpha=1; }
+      else if(p.k==="smoke"){ c.globalCompositeOperation="source-over"; c.fillStyle=`rgba(70,60,55,${.28*(1-k)})`; c.beginPath(); c.arc(p.x,p.y,p.sz*(1+k*1.6),0,7); c.fill(); }
+      else if(p.k==="ash"){ c.globalCompositeOperation="source-over"; c.save(); c.translate(p.x,p.y); c.rotate(p.r); c.fillStyle=`rgba(52,46,40,${1-k*k})`; c.fillRect(-p.sz/2,-p.sz/3,p.sz,p.sz*.66); c.restore(); }
+      else if(p.k==="rivet"){ c.globalCompositeOperation="source-over"; c.fillStyle="#5a5046"; c.beginPath(); c.arc(p.x,p.y,3,0,7); c.fill(); c.fillStyle="#e0d8c8"; c.beginPath(); c.arc(p.x-.6+Math.cos(p.r)*.6,p.y-.6,1.4,0,7); c.fill(); } }
+      c.globalCompositeOperation="source-over"; }
+    function run(fn, done){ let last=performance.now(); const t0=last; const loop=n=>{ const dt=cl((n-last)/1000,0,.05); last=n; if(fn((n-t0)/1000,dt)!==false) requestAnimationFrame(loop); else done(); }; requestAnimationFrame(loop); }
+    // Aventurier : allumette au coin bas gauche, le parchemin noircit, rougeoie et se consume (≈ 2,2 s)
+    function burn(w, done){ const r0=w.getBoundingClientRect(), Wd=r0.width, Hd=r0.height, CS=2, cw=Math.ceil(Wd/CS), ch=Math.ceil(Hd/CS), D=Math.hypot(Wd,Hd), T0=.28, SP=1.35, CH=.22, GL=.1;
+      const bt=new Float32Array(cw*ch); for(let y=0;y<ch;y++) for(let x=0;x<cw;x++){ const X=x*CS, Y=y*CS; bt[y*cw+x]=T0+Math.hypot(X,Hd-Y)/D*SP+fbm(X/14,Y/14)*.3; }
+      const mc=document.createElement("canvas"); mc.width=cw; mc.height=ch; const mx=mc.getContext("2d"), md=mx.createImageData(cw,ch), m=md.data; for(let i=3;i<m.length;i+=4) m[i]=255;
+      w.style.webkitMaskSize=w.style.maskSize="100% 100%"; w.style.webkitMaskRepeat=w.style.maskRepeat="no-repeat";
+      const S=stage(), ps=[], END=T0+SP+.3+GL;
+      run((t,dt)=>{ const r=w.getBoundingClientRect(), X0=r.left, Y0=r.top, c=S.c; c.clearRect(0,0,S.W,S.H);
+        if(t>=T0){ for(let i=0;i<cw*ch;i++){ const d=t-bt[i]; m[i*4+3]=d<.06?255:d<GL?255*(1-(d-.06)/(GL-.06)):0; } mx.putImageData(md,0,0); const u=`url(${mc.toDataURL()})`; w.style.webkitMaskImage=w.style.maskImage=u; }
+        for(let i=0;i<cw*ch;i++){ const d=t-bt[i]; if(d<-CH||d>=GL) continue; const x=X0+(i%cw)*CS, y=Y0+(i/cw|0)*CS;
+          if(d<0){ const k=(d+CH)/CH; c.fillStyle=`rgba(${42+(k>.85?(k-.85)*900:0)|0},${22+(k>.85?(k-.85)*260:0)|0},10,${k*k*.92})`; }
+          else { const g=d/GL; c.fillStyle=`rgba(255,${230-170*g|0},${140-130*g|0},${1-g*.7})`;
+            if(R()<.07) ps.push(P({k:"flame",x,y,vx:rr(-10,10),vy:rr(-50,-20),m:rr(.35,.7),sz:rr(4,9)})); if(R()<.012) ps.push(P({k:"ember",x,y,vx:rr(-20,20),vy:rr(-70,-30),m:rr(.6,1.2)})); if(R()<.005) ps.push(P({k:"smoke",x,y:y-6,vx:rr(-5,5),vy:rr(-25,-12),m:rr(.9,1.6),sz:rr(4,7)}));
+            if(d>GL*.6&&R()<.02) ps.push(P({k:"ash",x,y,vx:rr(-8,8),vy:rr(0,10),m:rr(.8,1.5),sz:rr(2,4.5),vr:rr(-6,6)})); }
+          c.fillRect(x,y,CS,CS); }
+        if(t>.05&&t<T0){ const k=(t-.05)/(T0-.05), x=X0+4, y=Y0+Hd-4, rad=4+k*14; c.globalCompositeOperation="lighter"; const g=c.createRadialGradient(x,y,0,x,y,rad); g.addColorStop(0,"rgba(255,245,200,1)"); g.addColorStop(1,"rgba(255,120,20,0)"); c.fillStyle=g; c.beginPath(); c.arc(x,y,rad,0,7); c.fill(); c.globalCompositeOperation="source-over"; if(R()<.6) ps.push(P({k:"spark",x,y,vx:rr(-60,80),vy:rr(-90,-10),m:rr(.15,.3)})); }
+        step(ps,dt); paint(c,ps);
+        if(t>END){ w.style.visibility="hidden"; if(t>END+.6||!ps.length){ S.cv.remove(); return false; } } }, done); }
+    // Mercenaire : alarme, rivets qui sautent, courant d'air vers le sas, la plaque est aspirée en tournoyant (≈ 2 s)
+    function sas(w, done){ const S=stage(), ps=[], TP=[.55,.7,.82,.92], pop=[0,0,0,0], L=1.1, FLY=.5, tx=S.W*.88, ty=Math.max(30,S.H*.08), winds=[];
+      const r0=w.getBoundingClientRect(); w.classList.add("sasx");
+      run((t,dt)=>{ const c=S.c; c.clearRect(0,0,S.W,S.H);
+        // courant d'air : traînées claires qui filent vers le sas, de plus en plus fortes
+        const pw=t<.45?0:t<L?(t-.45)/(L-.45):t<L+FLY+.2?1:Math.max(0,1-(t-L-FLY-.2)/.4);
+        for(let n=0;n<2;n++) if(R()<pw*1.3) winds.push({x:rr(-80,S.W*.5), y:r0.top+rr(-70,r0.height+70), l:rr(50,170), v:rr(700,1300)*(.6+pw*.6), a:0, m:rr(.35,.6), w:rr(1.2,2.6)});
+        for(let i=winds.length-1;i>=0;i--){ const s=winds[i]; s.a+=dt; if(s.a>=s.m){ winds.splice(i,1); continue; } s.x+=s.v*dt; s.y-=s.v*dt*.06; const k=s.a/s.m, al=Math.sin(k*Math.PI)*.6;
+          const g=c.createLinearGradient(s.x-s.l,s.y,s.x,s.y); g.addColorStop(0,"rgba(220,235,255,0)"); g.addColorStop(1,`rgba(220,235,255,${al})`); c.strokeStyle=g; c.lineWidth=s.w; c.beginPath(); c.moveTo(s.x-s.l,s.y+s.l*.05); c.quadraticCurveTo(s.x-s.l*.5,s.y+Math.sin(s.a*12)*3,s.x,s.y); c.stroke(); }
+        if(t<L){ const sh=t>.45?(t-.45)*7:0, sk=Math.sin(t*26)*pw*1.6; w.style.transform=`translate(${rr(-sh,sh)+pw*6}px,${rr(-sh,sh)}px) skewX(${-sk}deg)`;
+          const r=w.getBoundingClientRect(), RV=[[8.5,8.5],[r.width-8.5,8.5],[8.5,r.height-8.5],[r.width-8.5,r.height-8.5]];
+          RV.forEach(([x,y],i)=>{ if(t>TP[i]){ c.fillStyle="#1d1a16"; c.beginPath(); c.arc(r.left+x,r.top+y,3,0,7); c.fill(); if(!pop[i]){ pop[i]=1; ps.push(P({k:"rivet",x:r.left+x,y:r.top+y,vx:rr(40,160),vy:rr(-220,-120),m:1.1,vr:rr(-10,10)})); } } }); }
+        else { const p=easeIn((t-L)/FLY); if(p<1){ const cx=r0.left+r0.width/2, cy=r0.top+r0.height/2; w.style.transformOrigin="50% 50%"; w.style.transform=`translate(${(tx-cx)*p}px,${(ty-cy)*p}px) rotate(${p*140}deg) scale(${1-p*.97})`; w.style.opacity=1-Math.max(0,p-.8)*5; } else w.style.visibility="hidden";
+          if(t>L+FLY-.05&&t<L+FLY+.4){ const k=(t-L-FLY+.05)/.45, rad=3+Math.sin(k*Math.PI)*12; c.globalCompositeOperation="lighter"; c.fillStyle=`rgba(255,240,200,${1-k})`; c.beginPath(); c.moveTo(tx,ty-rad); c.lineTo(tx+2,ty-2); c.lineTo(tx+rad,ty); c.lineTo(tx+2,ty+2); c.lineTo(tx,ty+rad); c.lineTo(tx-2,ty+2); c.lineTo(tx-rad,ty); c.lineTo(tx-2,ty-2); c.fill(); c.globalCompositeOperation="source-over"; } }
+        step(ps,dt); paint(c,ps);
+        if(t>L+FLY+.65){ S.cv.remove(); return false; } }, done); }
+    return {burn, sas}; })();
+  // la ligne joue sa sortie puis se referme ; then() supprime vraiment (et montre « Annuler »)
+  function delAnim(id, then){ let ok=false; const fin=()=>{ if(ok) return; ok=true; then(); };
+    const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"]`);
+    if(!w || !motion() || !w.getClientRects().length || w.classList.contains("goner")){ snd("supprimer"); return fin(); }
+    w.classList.add("goner"); setTimeout(fin, 4500);
+    const close = ()=>{ const h = w.offsetHeight; w.style.visibility = "hidden"; const a = w.animate ? w.animate([{height:h+"px"},{height:"0px"}], {duration:220, easing:"ease-in", fill:"forwards"}) : null; if(a) a.onfinish = fin; else fin(); };
+    if(themeId==="fl"){ FOL.DEL.sas(); DEL.sas(w, close); } else { FOL.DEL.burn(); DEL.burn(w, close); } }
   // Chargement Aventurier « Atchoum ! » : l'âne ouvre le grimoire, nuage de poussière, éternuement, les pages volent et la moitié lui retombe dessus, « Hum. », puis la page « Chroniques » (logo Enluminure), projetée plus haut que les autres, reste en l’air un instant et tombe comme une pierre sur son dos, l’écrasant au sol
   const avSplash = (function(){ const sp=document.getElementById("splash"), H=document.documentElement;
     if(!sp || H.dataset.theme==="fl" || H.classList.contains("still") || (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) return 0;
