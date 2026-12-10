@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dkmin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1431,7 +1431,7 @@ html.still .empty .mas *,html.still .empty .mas{animation:none!important}
 /* B4 en Mercenaire : le « + » flottant reste au-dessus de la console */
 html[data-theme="fl"] .fab{bottom:calc(var(--dkh) + 10px);border-color:#ffb347;background:linear-gradient(#ffc06a,#e8902a);color:#1e1a16;border-radius:10px}
 html[data-theme="fl"] .bar.stuck{background:linear-gradient(rgba(14,10,8,.96),rgba(14,10,8,.88))}
-/* B3 : console Mercenaire repliée pendant le défilement (téléphone) */
+/* B3 : console Mercenaire repliée en permanence (téléphone), redéployée seulement pendant l'arrivée des capsules */
 @property --dkh{syntax:"<length>";inherits:true;initial-value:0px}
 @media (max-width:600px){
   html[data-theme="fl"]{transition:--dkh .35s ease}
@@ -2296,6 +2296,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const ovQ = []; let ovOn = false;
   function queueOv(fn){ ovQ.push(fn); if(!ovOn) nextOv(); }
   function nextOv(){ const f = ovQ.shift(); if(!f){ ovOn = false; return; } ovOn = true; f(nextOv); }
+  // Règle des écrans animés : un toucher amène directement à la fin de l'animation, le suivant ferme
+  const animLive = el => el.getAnimations({subtree:true}).filter(a=>{ if(a.playState==="finished" || a.playState==="idle") return false; const t = a.effect && a.effect.getComputedTiming(); return !!t && isFinite(t.endTime); });
+  function animSkip(el){ const l = animLive(el); l.forEach(a=>{ try { a.finish(); } catch(e){} }); return l.length>0; }
   function rankUp(lv, done){
     const rk = Math.max(1, Math.floor(lv/3)), nom = lvlName(lv);
     if(themeId==="fl") snd("rang"); else fanfare(rk);
@@ -2310,6 +2313,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     let gone = false;
     const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = end; else end(); };
     const go = b.querySelector(".rk-go"); go.addEventListener("click", bye); setTimeout(()=>go.focus({preventScroll:true}), 50);
+    let skipped = false;
+    b.addEventListener("click", e=>{ if(gone || e.target.closest(".rk-go")) return; skipped = true; if(!animSkip(b)) bye(); });
     if(!mo) return;
     const E = "cubic-bezier(.2,1.3,.4,1)";
     b.animate([{opacity:0},{opacity:1}], {duration:300});
@@ -2335,7 +2340,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     b.querySelector(".rk-ribbon").animate([{transform:"scaleX(0)",opacity:0},{transform:"scaleX(1.06)",opacity:1,offset:.7},{transform:"scaleX(1)"}], {duration:500, delay:650, easing:"ease-out", fill:"backwards"});
     go.animate([{opacity:0},{opacity:1}], {duration:400, delay:1600, fill:"backwards"});
     const cols = ["#ffe08a","#f0c35a","#b8392a","#fbe9bd","#8d4cb5","#3d7a3a"];
-    const burst = (at, n) => setTimeout(()=>{ if(gone) return; const cx = innerWidth/2, cy = innerHeight*.42;
+    const burst = (at, n) => setTimeout(()=>{ if(gone || skipped) return; const cx = innerWidth/2, cy = innerHeight*.42;
       for(let i=0;i<n;i++){ const sp = document.createElement("i"); if(i%2){ sp.className = "c"; sp.style.background = cols[i%cols.length]; } b.appendChild(sp);
         const a = Math.random()*Math.PI*2, r = 120+Math.random()*Math.min(innerWidth,560)*.45, rot = Math.round(Math.random()*720-360);
         sp.style.left = cx+"px"; sp.style.top = cy+"px";
@@ -2530,7 +2535,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     o.innerHTML = `<div class="bs-rays"></div><h2 class="bs-t">${fl ? "Choisis ta cargaison" : "Choisis ton booster"}<small>${esc(lvlName(l))} · nouveau niveau</small></h2><div class="bs-row">${offer.map((p,i)=>`<div class="bs" role="button" tabindex="0" aria-label="${esc(ncLab(p.c))}, ${p.n} citations" data-i="${i}" style="${fl ? "--g:"+BS_FL[i%3] : "--ink:"+BS_INK[i%3]}"><div class="bs-pc bs-body">${face(p)}</div><div class="bs-pc bs-rest">${face(p)}</div><div class="bs-pc bs-torn">${face(p)}</div><svg class="bs-edge" viewBox="0 0 150 250"></svg><div class="bs-pt"></div><div class="bs-guide"><i>👆</i></div></div>`).join("")}</div><div class="bs-res"><b></b><span></span><br><button type="button" class="btn bs-go">${fl ? "Continuer ▶" : "Continuer ⚔"}</button></div><p class="bs-hint">Touche un booster pour le prendre. Les deux autres reviendront plus tard.</p>`;
     document.body.appendChild(o);
     const bs = [...o.querySelectorAll(".bs")]; bs.forEach(b=>tearClip(b,0));
-    let state = "pick", sel = -1, p = 0, drag = null;
+    let state = "pick", sel = -1, p = 0, drag = null, resT = 0, resNow = null, downSt = "";
     const lay = () => { const w = innerWidth, h = innerHeight, sp = Math.min(170, w*.32);
       bs.forEach((b,i)=>{ if(state==="pick"){ b.style.opacity = 1; b.style.transform = `translateX(${(i-1)*sp}px) rotate(${(i-1)*7}deg) translateY(${Math.abs(i-1)*14}px) scale(${Math.min(1, w/540)})`; }
         else if(i===sel){ b.style.opacity = 1; b.style.transform = `scale(${Math.min(1.6, w/240, h/430)})`; }
@@ -2556,9 +2561,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         if(mo){ c.animate([{transform:`translateY(${r.top+30-cy+70}px) scale(.6)`,opacity:0},{transform:`translateY(${r.top-cy-60}px) scale(.9)`,opacity:1,offset:.45},{transform:fin,opacity:1}], {duration:900, delay:350+i*90, easing:"cubic-bezier(.2,1.1,.4,1)", fill:"forwards"}); setTimeout(()=>sRip(.01), 350+i*90); }
         else { c.style.opacity = 1; c.style.transform = fin; } }
       if(mo) b.animate([{opacity:1,transform:b.style.transform},{opacity:0,transform:b.style.transform+" translateY(220px)"}], {duration:600, delay:500+N*90, fill:"forwards"}); else b.style.opacity = 0;
-      setTimeout(()=>{ const rs = o.querySelector(".bs-res"); rs.querySelector("b").textContent = `+${pk.n} citation${pk.n>1?"s":""} · ${ncLab(pk.c)}`;
+      resT = setTimeout(showRes, mo ? 900+N*90 : 50);
+      function showRes(){ clearTimeout(resT); const rs = o.querySelector(".bs-res"); if(rs.classList.contains("on")) return; rs.querySelector("b").textContent = `+${pk.n} citation${pk.n>1?"s":""} · ${ncLab(pk.c)}`;
         rs.querySelector("span").textContent = `Elles rejoignent ${fl ? "l'holothèque" : "le recueil"} et se dévoileront au fil de tes ${fl ? "missions bouclées" : "chroniques accomplies"}.`;
-        rs.classList.add("on"); rs.querySelector("button").focus({preventScroll:true}); }, mo ? 900+N*90 : 50); }
+        rs.classList.add("on"); rs.querySelector("button").focus({preventScroll:true}); }
+      resNow = () => { animSkip(o); showRes(); animSkip(o); }; }
     const row = o.querySelector(".bs-row");
     row.addEventListener("pointerdown", e=>{ const b = e.target.closest(".bs"); if(!b) return; const i = +b.dataset.i;
       if(state==="pick"){ pick(i); return; }
@@ -2566,7 +2573,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     row.addEventListener("pointermove", e=>{ if(drag) setP((e.clientX-drag.x0)/drag.w); });
     const up = () => { drag = null; }; addEventListener("pointerup", up);
     row.addEventListener("keydown", e=>{ if(e.key!=="Enter" && e.key!==" ") return; e.preventDefault(); const b = e.target.closest(".bs"); if(!b) return; if(state==="pick") pick(+b.dataset.i); else if(state==="tear") setP(1); });
-    o.querySelector(".bs-go").addEventListener("click", ()=>{ removeEventListener("resize", onR); removeEventListener("pointerup", up);
+    // une fois ouvert : un toucher fait tomber toutes les cartes et affiche le résultat, le suivant ferme
+    // (pas le toucher qui a fini la déchirure)
+    o.addEventListener("pointerdown", ()=>{ downSt = state; }, true);
+    o.addEventListener("click", e=>{ if(state!=="open" || downSt!=="open" || e.target.closest(".bs-go")) return; const rs = o.querySelector(".bs-res");
+      if(!rs.classList.contains("on")){ if(resNow) resNow(); } else o.querySelector(".bs-go").click(); });
+    let gone = false;
+    o.querySelector(".bs-go").addEventListener("click", ()=>{ if(gone) return; gone = true; removeEventListener("resize", onR); removeEventListener("pointerup", up);
       const end = () => { o.remove(); render(); done && done(); }; if(mo) o.animate([{opacity:1},{opacity:0}], {duration:300, fill:"forwards"}).onfinish = end; else end(); });
   }
   function fanfareSoft(){ const a = sfxCtx(); if(!a) return; [392,523].forEach((fq,i)=>{ const o = a.createOscillator(), g = a.createGain(), T = a.currentTime+i*.12; o.type = "triangle"; o.frequency.value = fq; g.gain.setValueAtTime(0,T); g.gain.linearRampToValueAtTime(.05,T+.02); g.gain.exponentialRampToValueAtTime(.0001,T+.5); o.connect(g); g.connect(a.destination); o.start(T); o.stop(T+.55); }); }
@@ -2580,7 +2593,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     document.body.appendChild(o); NV.comp = 1; saveNV();
     if(themeId==="fl") snd("rang"); else fanfare(4); vib([30,60,30,60,80]);
     const go = o.querySelector(".ex-go"); setTimeout(()=>go.focus({preventScroll:true}), 50);
-    let gone = false;
+    let gone = false, skipped = false;
+    o.addEventListener("click", e=>{ if(gone || e.target.closest(".ex-go")) return; skipped = true; if(!animSkip(o)) go.click(); });
     go.addEventListener("click", ()=>{ if(gone) return; gone = true; peekLast = Date.now() - peekGap() + 20e3; peekPlan(); peekLabels(); const end = () => { o.remove(); done && done(); }; if(mo) o.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = end; else end(); });
     if(!mo) return;
     o.animate([{opacity:0},{opacity:1}], {duration:250});
@@ -2591,7 +2605,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     o.querySelector(".ex-txt").animate([{opacity:0,transform:"translateY(20px)"},{opacity:1,transform:"none"}], {duration:500, delay:900, fill:"backwards"});
     go.animate([{opacity:0},{opacity:1}], {duration:400, delay:1700, fill:"backwards"});
     const cols = fl ? ["#35e0ff","#f2b632","#ff4fa3","#9dff4f","#fff"] : ["#ffe08a","#f0c35a","#b8392a","#fbe9bd","#8d4cb5","#3d7a3a"];
-    const burst = (at, n) => setTimeout(()=>{ if(gone) return; const cx = innerWidth/2, cy = innerHeight*.4;
+    const burst = (at, n) => setTimeout(()=>{ if(gone || skipped) return; const cx = innerWidth/2, cy = innerHeight*.4;
       for(let i=0;i<n;i++){ const sp = document.createElement("i"); sp.style.background = cols[i%cols.length]; o.appendChild(sp);
         const a = Math.random()*Math.PI*2, r = 140+Math.random()*Math.min(innerWidth,620)*.5, rot = Math.round(Math.random()*720-360);
         sp.style.left = cx+"px"; sp.style.top = cy+"px";
@@ -2786,12 +2800,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const quotePend = new Set(), quoteCancel = new Set();
   function quoteAfter(ms, id){ quoteDue = true; if(id!=null) quotePend.add(id); setTimeout(()=>motion() ? whenCalm(()=>showQuote(id)) : showQuote(id), ms); }
   function showQuote(id){
-    if(id!=null){ quotePend.delete(id); if(quoteCancel.delete(id)) return flushRank(); }
-    const autre = themeId==="fl" ? "taverne" : "cantina", pool = qPool().filter(x => { const k = qType(x); return !qOff.includes(k) && k!==autre; }); if(!pool.length) return flushRank();
+    if(id!=null){ quotePend.delete(id); if(quoteCancel.delete(id)){ deckRest(); return flushRank(); } }
+    const autre = themeId==="fl" ? "taverne" : "cantina", pool = qPool().filter(x => { const k = qType(x); return !qOff.includes(k) && k!==autre; }); if(!pool.length){ deckRest(); return flushRank(); }
     const line = draw("cit", pool); nvDiscover(line);
     // Mercenaire : une capsule déjà à quai, la suivante la rejoint dans le tube
     if(themeId==="fl" && motion() && CAPS.join(qText(line), qAuthor(line), qSrc(line), id)) return flushRank();
-    queueOv(done => quoteScreen(qText(line), qAuthor(line), done, qSrc(line), id)); flushRank();
+    queueOv(done => quoteScreen(qText(line), qAuthor(line), ()=>{ deckRest(); if(done) done(); }, qSrc(line), id)); flushRank();
   }
   // ---------- Aventurier : cachet de cire en relief à briser avant la citation ----------
   const WAX = (()=>{
@@ -2825,7 +2839,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       b.innerHTML = `<div class="wx-rays"></div><div class="wx-stage" role="button" tabindex="0" aria-label="Briser le sceau"><div class="wx-whole"><div class="ly wx-sh"><svg viewBox="0 0 150 150"><path d="${blob}" fill="#000"/></svg></div>${layers()}</div><svg class="wx-cracks" viewBox="0 0 150 150"></svg></div><p class="wx-hint">Touche pour briser le sceau</p>`;
       document.body.appendChild(b);
       const stg = b.querySelector(".wx-stage"), wh = b.querySelector(".wx-whole");
-      let broken = false, closing = false, breath = null;
+      let broken = false, closing = false, breath = null, qf = null, qT = null, qMs = 0;
+      const tms = [], later = (f, ms) => tms.push(setTimeout(f, ms));
       b.animate([{opacity:0},{opacity:1}], {duration:260});
       stg.animate([{transform:"translateY(-240px) translateZ(160px) rotateX(50deg) rotateZ(-25deg)"},{transform:"translateY(6px) rotateX(-8deg) rotateZ(3deg)",offset:.72},{transform:"none"}], {duration:560, easing:"ease-in"});
       const tLand = setTimeout(()=>{ S.land(); buzz(12); }, 400);
@@ -2837,15 +2852,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       setTimeout(()=>stg.focus({preventScroll:true}), 50);
       function brk(){
         if(broken) return; broken = true; clearTimeout(auto); clearTimeout(tBreath); if(breath) breath.cancel(); b.querySelector(".wx-hint").style.visibility = "hidden";
+        b.tabIndex = -1; b.style.outline = "none"; b.focus({preventScroll:true});   // plus d'anneau de focus autour du sceau brisé (Échap reste actif)
         const sh = shatter(7, 11), cr = b.querySelector(".wx-cracks"), base = stg.style.transform||"";
         // fissures limitées au sceau (découpées par sa forme, sans dépasser du bord)
         cr.innerHTML = `<defs><clipPath id="wxC"><path d="${blob}" transform="translate(75 75) scale(.94) translate(-75 -75)"/></clipPath></defs><g clip-path="url(#wxC)">` + sh.rays.map((ry,i)=>{ const d = "M"+ry.pts.filter(p=>Math.hypot(p[0]-75,p[1]-75)<60).map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L"); return `<path d="${d}" fill="none" stroke="#3f0805" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" data-i="${i}"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1" transform="translate(1 1)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" data-i="${i}"/>`; }).join("") + `</g>`;
         const drawRays = sel => [...cr.querySelectorAll("path")].filter(p=>sel(+p.dataset.i)).forEach(p=>p.animate([{strokeDashoffset:1},{strokeDashoffset:0}], {duration:140, easing:"ease-out", fill:"forwards"}));
         S.press();
         stg.animate([{transform:base},{transform:base+" translateZ(-30px) scale(.88)"}], {duration:110, easing:"ease-out", fill:"forwards"});
-        setTimeout(()=>{ S.crack(false); buzz(30); drawRays(i=>i%2===0); stg.animate([{transform:base+" translateZ(-30px) scale(.88)"},{transform:base+" translateZ(-30px) scale(.88) rotate(2deg)"},{transform:base+" translateZ(-30px) scale(.88) rotate(-2deg)"},{transform:base+" translateZ(-30px) scale(.88)"}], {duration:160, fill:"forwards"}); }, 110);
-        setTimeout(()=>{ S.crack(true); buzz(30); drawRays(i=>i%2===1); }, 300);
-        setTimeout(()=>{ burst(sh); buzz([40,30,70]); }, 460);
+        later(()=>{ S.crack(false); buzz(30); drawRays(i=>i%2===0); stg.animate([{transform:base+" translateZ(-30px) scale(.88)"},{transform:base+" translateZ(-30px) scale(.88) rotate(2deg)"},{transform:base+" translateZ(-30px) scale(.88) rotate(-2deg)"},{transform:base+" translateZ(-30px) scale(.88)"}], {duration:160, fill:"forwards"}); }, 110);
+        later(()=>{ S.crack(true); buzz(30); drawRays(i=>i%2===1); }, 300);
+        later(()=>{ burst(sh); buzz([40,30,70]); }, 460);
       }
       function burst(sh){
         wh.remove(); const cr = b.querySelector(".wx-cracks"); cr.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"});
@@ -2859,11 +2875,19 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         S.crumble();
         b.querySelector(".wx-rays").animate([{opacity:0,transform:"scale(.3) rotate(0)"},{opacity:1,transform:"scale(1) rotate(20deg)",offset:.3},{opacity:0,transform:"scale(1.3) rotate(45deg)"}], {duration:1500, easing:"ease-out"});
         document.querySelector(".wrap").animate([{transform:"none"},{transform:"translate(-4px,3px)"},{transform:"translate(4px,-2px)"},{transform:"translate(-2px,1px)"},{transform:"none"}], {duration:260});
-        setTimeout(show, 420);
+        later(show, 420);
       }
+      // toucher pendant le bris ou l'apparition des mots : la citation s'affiche en entier tout de suite
+      function skip(){ tms.forEach(clearTimeout); tms.length = 0;
+        if(!qf){ ["wx-whole","wx-cracks"].forEach(c=>{ const x = b.querySelector("."+c); if(x) x.remove(); }); stg.querySelectorAll(".wx-pc,.wx-crumb").forEach(x=>x.remove());
+          stg.getAnimations().forEach(a=>a.cancel()); stg.style.transform = ""; b.querySelector(".wx-rays").getAnimations().forEach(a=>a.cancel()); show(); }
+        full(); }
+      function full(){ if(!qf || qf.dataset.full) return; qf.dataset.full = "1";
+        qf.querySelectorAll("blockquote span").forEach(x=>x.getAnimations().forEach(a=>a.finish())); [...qf.children].forEach(x=>x.getAnimations().forEach(a=>a.finish()));
+        clearTimeout(qT); qf.querySelector(".wx-tmr i").getAnimations().forEach(a=>a.cancel()); qf.querySelector(".wx-tmr i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:qMs, fill:"forwards"}); qT = setTimeout(close, qMs); }
       function show(){
         S.reveal();
-        const f = document.createElement("figure"); f.className = "q-box wx-q";
+        const f = qf = document.createElement("figure"); f.className = "q-box wx-q";
         f.innerHTML = `<blockquote></blockquote><figcaption>— ${esc(author)}${src ? `<small class="q-src">${esc(src)}</small>` : ""}</figcaption><span class="wx-tmr"><i></i></span><small class="wx-close">Touche pour fermer</small>`;
         b.appendChild(f);
         const bq = f.querySelector("blockquote"), ws = String(text).split(/(\s+)/);
@@ -2872,10 +2896,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         const d = ws.length*75+450, ms = Math.max(4000, Math.min(9000, 2500+50*String(text).length)) + d;
         [...f.children].slice(1).forEach(x=>x.animate([{opacity:0},{opacity:1}], {duration:400, delay:d, fill:"backwards"}));
         f.querySelector(".wx-tmr i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:ms, fill:"forwards"});
-        setTimeout(close, ms);
+        qMs = ms-d; qT = setTimeout(close, ms); tms.push(setTimeout(()=>{ f.dataset.full = "1"; }, d));
       }
-      function close(){ if(closing) return; closing = true; clearTimeout(tLand); b.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = () => { b.remove(); if(done) done(); }; }
-      b.addEventListener("click", e=>{ if(broken){ if(b.querySelector(".wx-q")) close(); } else if(e.target.closest(".wx-stage")) brk(); });
+      function close(){ if(closing) return; closing = true; clearTimeout(tLand); clearTimeout(qT); tms.forEach(clearTimeout); b.animate([{opacity:1},{opacity:0}], {duration:350, fill:"forwards"}).onfinish = () => { b.remove(); if(done) done(); }; }
+      b.addEventListener("click", e=>{ if(closing) return; if(!broken){ if(e.target.closest(".wx-stage")) brk(); return; } if(qf && qf.dataset.full) close(); else skip(); });
       stg.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); brk(); } });
       b.addEventListener("keydown", e=>{ if(e.key==="Escape" && broken && b.querySelector(".wx-q")) close(); });
     };
@@ -2911,7 +2935,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const b = document.createElement("div"); b.className = "qup cpx"; b.setAttribute("role","dialog"); b.setAttribute("aria-modal","true"); b.setAttribute("aria-label","Citation");
       document.body.appendChild(b);
       ses = {b, dock, dr, ty: trr.top+trr.height/2, X0: dr.left+4, W: innerWidth, q:[], park:[], cur:null, leaving:false, done, auto:null, blink:null, tip:null};
-      b.addEventListener("click", ()=>{ const k = ses && ses.cur; if(k && k.rib && k.rib.style.visibility!=="hidden") closeCur(); });
+      // 1er toucher : la capsule s'ouvre d'un coup et le message s'affiche en entier ; le suivant referme
+      b.addEventListener("click", ()=>{ const k = ses && ses.cur; if(!k || k.closing || !k.rib) return; if(k.full) closeCur(); else skipCur(k); });
       b.addEventListener("keydown", e=>{ if(e.key==="Escape" && ses && ses.cur && ses.cur.rib) closeCur(); });
       return true;
     }
@@ -2962,17 +2987,25 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       S.whoosh();
       c.animate([{transform:"none"},{transform:`translate(${dx*.45}px,${dy*.3-60}px) rotate(-200deg) scale(1.8)`,offset:.45},{transform:k.big}], {duration:620, easing:"cubic-bezier(.3,.8,.3,1)", fill:"forwards"});
       const cc = c.querySelector(".cp-cc");
-      setTimeout(()=>{ S.unscrew(); cc.animate([{transform:"none"},{transform:"translateX(-2px) scaleY(.94)"},{transform:"none"},{transform:"translateX(-2px) scaleY(.94)"},{transform:"none"}], {duration:420});
-        setTimeout(()=>{ S.psch(); buzz([20,30,20]); cc.animate([{transform:"none",opacity:1},{transform:"translate(-30px,-20px) rotate(-80deg)",opacity:0}], {duration:420, easing:"ease-out", fill:"forwards"});
+      k.tms = [setTimeout(()=>{ S.unscrew(); cc.animate([{transform:"none"},{transform:"translateX(-2px) scaleY(.94)"},{transform:"none"},{transform:"translateX(-2px) scaleY(.94)"},{transform:"none"}], {duration:420});
+        k.tms.push(setTimeout(()=>{ S.psch(); buzz([20,30,20]); cc.animate([{transform:"none",opacity:1},{transform:"translate(-30px,-20px) rotate(-80deg)",opacity:0}], {duration:420, easing:"ease-out", fill:"forwards"});
           const x0 = rl+rw/2-90, y0 = rt-70; for(let i=0;i<6;i++) puff(x0-i*4, y0-i*3, 40, {duration:700, delay:i*40}, [{opacity:.9,transform:"scale(.4)"},{opacity:0,transform:`translate(${-30-i*12}px,${-20+i*8}px) scale(2)`}]);
-          telex(k); }, 440); }, 640);
+          telex(k); }, 440)); }, 640)];
     }
-    function telex(k){
-      const rib = k.rib; rib.style.visibility = ""; rib.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:520, easing:"cubic-bezier(.3,1.1,.5,1)"}); S.whoosh();
-      const bq = rib.querySelector("blockquote"), T = k.text; let i = 0;
-      const typ = () => { if(k.closing) return; i++; bq.textContent = T.slice(0,i)+(i<T.length?"▌":""); if(T[i-1]!==" ") S.tick(); if(i<T.length) setTimeout(typ, 45+Math.random()*35); else fin(); };
-      setTimeout(typ, 450);
-      function fin(){ S.ding(); [...rib.querySelectorAll("figcaption,.cp-cl,.cp-tm")].forEach(x=>{ x.style.opacity = 1; x.animate([{opacity:0},{opacity:1}], {duration:300}); });
+    function skipCur(k){
+      (k.tms||[]).forEach(clearTimeout); k.tms = [];
+      k.c.getAnimations().forEach(a=>a.finish()); const cc = k.c.querySelector(".cp-cc");
+      cc.getAnimations().forEach(a=>a.cancel()); cc.animate([{transform:"translate(-30px,-20px) rotate(-80deg)",opacity:0},{transform:"translate(-30px,-20px) rotate(-80deg)",opacity:0}], {duration:1, fill:"forwards"});
+      if(k.fin){ k.rib.querySelector("blockquote").textContent = k.text; k.fin(); } else telex(k, true);
+    }
+    function telex(k, now){
+      const rib = k.rib; rib.style.visibility = ""; const bq = rib.querySelector("blockquote"), T = k.text; let i = 0;
+      k.fin = fin;
+      if(now){ bq.textContent = T; return fin(); }
+      rib.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:520, easing:"cubic-bezier(.3,1.1,.5,1)"}); S.whoosh();
+      const typ = () => { if(k.closing || k.full) return; i++; bq.textContent = T.slice(0,i)+(i<T.length?"▌":""); if(T[i-1]!==" ") S.tick(); if(i<T.length) setTimeout(typ, 45+Math.random()*35); else fin(); };
+      k.tms = [setTimeout(typ, 450)];
+      function fin(){ if(k.full) return; k.full = true; S.ding(); [...rib.querySelectorAll("figcaption,.cp-cl,.cp-tm")].forEach(x=>{ x.style.opacity = 1; x.animate([{opacity:0},{opacity:1}], {duration:300}); });
         const ms = Math.max(4000, Math.min(9000, 2500+50*T.length)); rib.querySelector(".cp-tm i").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}], {duration:ms, fill:"forwards"}); setTimeout(()=>{ if(ses && ses.cur===k) closeCur(); }, ms); }
     }
     // ruban refermé : la capsule se revisse et va attendre sur le côté de l'écran
@@ -2994,7 +3027,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     function leave(){
       const s = ses; if(!s || s.leaving) return; s.leaving = true; stopWait(); s.b.classList.remove("dim");
       const next = () => { const k = s.park.shift();
-        if(!k){ setTimeout(()=>s.b.animate([{opacity:1},{opacity:0}], {duration:200, fill:"forwards"}).onfinish = () => { s.b.remove(); if(ses===s) ses = null; if(s.done) s.done(); }, 380); return; }
+        if(!k){ setTimeout(()=>s.b.animate([{opacity:1},{opacity:0}], {duration:200, fill:"forwards"}).onfinish = () => { s.b.remove(); if(ses===s) ses = null; if(s.done) s.done(); deckRest(); }, 380); return; }
         S.whoosh(); k.c.getAnimations().forEach(a=>a.cancel());
         k.c.animate([{transform:k.pk||"none"},{transform:`translate(${s.X0-k.x}px,0)`}], {duration:460, easing:"cubic-bezier(.5,0,.5,1)", fill:"forwards"}).onfinish = () => { S.clunk();
           setTimeout(()=>{ S.fwoump(); k.c.getAnimations().forEach(a=>a.cancel()); k.c.style.transform = ""; k.c.style.left = s.X0+"px"; trail(k.c, 1, s.W);
@@ -3017,7 +3050,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     return {
       show(text, author, done, src, id){ if(!ses && !begin(done)) return false; add(text, author, src, id); return true; },
       join(text, author, src, id){ if(!ses || ses.leaving) return false; add(text, author, src, id); return true; },
-      cancel
+      cancel,
+      on(){ return !!ses; }
     };
   })();
   function quoteScreen(text, author, done, src, id){
@@ -3029,6 +3063,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const mo = motion(); let gone = false;
     const bye = () => { if(gone) return; gone = true; const end = () => { b.remove(); if(done) done(); }; if(mo) b.animate([{opacity:1},{opacity:0}], {duration:400, fill:"forwards"}).onfinish = end; else end(); };
     const go = b.querySelector(".rk-go"); go.addEventListener("click", bye); setTimeout(()=>go.focus({preventScroll:true}), 50);
+    b.addEventListener("click", e=>{ if(gone || e.target.closest(".rk-go")) return; if(!animSkip(b)) bye(); });
     if(!mo) return;
     b.animate([{opacity:0},{opacity:1}], {duration:600, easing:"ease-out"});
     [...b.querySelector(".q-box").children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}], {duration:500, delay:350+i*280, easing:"ease-out", fill:"backwards"}));
@@ -3120,6 +3155,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // B3 : redéploie la console Mercenaire repliée (now = sans transition, pour mesurer aussitôt)
   function deckOpen(now){ const H = document.documentElement; if(!H.classList.contains("dkmin")) return;
     if(now){ H.style.transition = "none"; H.classList.remove("dkmin"); void H.offsetHeight; requestAnimationFrame(()=>{ H.style.transition = ""; }); } else H.classList.remove("dkmin"); }
+  // repli de la console : dès qu'aucune capsule n'est à quai ni attendue
+  function deckRest(){ if(CAPS.on() || quotePend.size) return; document.documentElement.classList.add("dkmin"); }
   async function move(id, to){
     const it = items.find(x=>x.id===id); if(!it || stOf(it)===to || busy.has(id)) return;
     busy.add(id); lastAct = Date.now(); peekAction(); if(to==="annule") snd("abandonner");
@@ -4124,14 +4161,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   { const fab = $("#fab"), add = $("#addForm"), bar = document.querySelector(".bar");
     // en Mercenaire, seul l'écran .wrap défile (pas la page) : on écoute aussi son défilement
     const wr = document.querySelector(".wrap"), inWrap = () => themeId==="fl" && wr && getComputedStyle(wr).overflowY==="auto";
-    let lastY = 0;
     const onScroll = () => { const w = inWrap(), top = w ? wr.getBoundingClientRect().top + (parseFloat(getComputedStyle(wr).paddingTop)||0) : 0, y = w ? wr.scrollTop : window.scrollY;
       bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= top + 1 && y > 0);
-      // B3 : téléphone Mercenaire, la console se replie quand on descend dans la liste et revient en haut de liste
-      if(w && matchMedia("(max-width:600px)").matches){ const H = document.documentElement;
-        if(y < 40) H.classList.remove("dkmin"); else if(y > lastY + 6) H.classList.add("dkmin"); }
-      else document.documentElement.classList.remove("dkmin");
-      lastY = y; };
+      };
     // le « + » flottant n'apparaît que lorsque la barre de saisie est sortie de l'écran (page ou écran Mercenaire)
     if("IntersectionObserver" in window) new IntersectionObserver(es=>{ fab.hidden = es[es.length-1].isIntersecting; }).observe(add);
     else fab.hidden = true;
@@ -4514,11 +4546,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   render();
   // ---------- Bruitage des cinématiques de chargement (style « studio » : objets, voix humaine, petite pièce) ----------
   // Tout est synthétisé : bruit filtré, frottements en trains d'impulsions (bois qui grince, moteur, scotch, caoutchouc sur vitre), voix à formants, réverbération de pièce
-  const FOL = (()=>{ let ac=null, OUT=null, WET=null; const R=Math.random, rr=(a,b)=>a+R()*(b-a), BUF={}; let GLOT=null;
+  const FOL = (()=>{ let ac=null, OUT=null, WET=null, POST=null; const R=Math.random, rr=(a,b)=>a+R()*(b-a), BUF={}; let GLOT=null;
     function on(){ const a=sfxCtx(); if(!a || a.state!=="running") return null;   // contexte encore bloqué : on saute (sinon tout jouerait d'un coup au déblocage)
       if(a!==ac){ ac=a; for(const k in BUF) delete BUF[k]; GLOT=null; OUT=null; }
       if(!OUT){ const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.attack.value=.004; comp.release.value=.2;
-        const lim=ac.createDynamicsCompressor(); lim.threshold.value=-4; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=.001; lim.release.value=.1; const post=ac.createGain(); post.gain.value=.85;
+        const lim=ac.createDynamicsCompressor(); lim.threshold.value=-4; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=.001; lim.release.value=.1; const post=ac.createGain(); post.gain.value=.85; POST=post;
         const n=ac.sampleRate*.8|0, ir=ac.createBuffer(2,n,ac.sampleRate); for(let c=0;c<2;c++){ const d=ir.getChannelData(c); let lp=0; for(let i=0;i<n;i++){ const x=i/n; lp+=((R()*2-1)-lp)*(.35*(1-x*.85)); d[i]=lp*Math.pow(1-x,4)*(i<ac.sampleRate*.012?i/(ac.sampleRate*.012):1); } }
         const conv=ac.createConvolver(); conv.buffer=ir; const wet=ac.createGain(); wet.gain.value=.16; const send=ac.createGain(); const dry=ac.createGain();
         send.connect(conv); conv.connect(wet); wet.connect(comp); dry.connect(comp); comp.connect(lim); lim.connect(post); post.connect(ac.destination); OUT=dry; WET=send; }
@@ -4610,7 +4642,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const BQ=t=>{ stick(t,.5,{r0:30,r1:70,jit:.2,v:.38,body:ENG,click:.002,color:true,pan:-.7,pan2:-.3}); stick(t+.5,.7,{r0:70,r1:120,jit:.15,v:.2,body:ENG,click:.002,color:true,pan:-.3,pan2:0});
       N(t,{d:1.3,v:.12,type:"lowpass",f:900,f2:200,color:"brown",a:.05,pan:-.6,pan2:0}); whoosh(t+.35,.95,{f0:2600,f1:500,v:.2,pan:-.7,pan2:0});
       voice(t+.25,.55,{p:[[0,420],[.4,620],[1,380]],w:[[0,"e"],[.5,"a"]],v:.14,breath:.25,pan:-.5,pan2:0}); };
-    return {AV, FL, BQ, play, DEL:DELS}; })();
+    // un toucher saute l'animation : les bruitages déjà programmés se taisent (la chaîne suivante repart propre)
+    const hush=()=>{ if(!POST) return; const p=POST; POST=null; OUT=null; try{ p.gain.setTargetAtTime(0, ac.currentTime, .02); setTimeout(()=>p.disconnect(), 250); }catch(e){} };
+    return {AV, FL, BQ, play, hush, DEL:DELS}; })();
   // ---------- Supprimer avec une animation : Aventurier = la ligne brûle depuis le coin, Mercenaire = larguée par le sas dans un courant d'air ----------
   const DEL = (()=>{ const R=Math.random, rr=(a,b)=>a+R()*(b-a), cl=(x,a,b)=>Math.max(a,Math.min(b,x)), ease=x=>1-Math.pow(1-cl(x,0,1),3), easeIn=x=>Math.pow(cl(x,0,1),2);
     const hash=(x,y)=>{ let h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; };
@@ -4632,7 +4666,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       else if(p.k==="ash"){ c.globalCompositeOperation="source-over"; c.save(); c.translate(p.x,p.y); c.rotate(p.r); c.fillStyle=`rgba(52,46,40,${1-k*k})`; c.fillRect(-p.sz/2,-p.sz/3,p.sz,p.sz*.66); c.restore(); }
       else if(p.k==="rivet"){ c.globalCompositeOperation="source-over"; c.fillStyle="#5a5046"; c.beginPath(); c.arc(p.x,p.y,3,0,7); c.fill(); c.fillStyle="#e0d8c8"; c.beginPath(); c.arc(p.x-.6+Math.cos(p.r)*.6,p.y-.6,1.4,0,7); c.fill(); } }
       c.globalCompositeOperation="source-over"; }
-    function run(fn, done){ let last=performance.now(); const t0=last; const loop=n=>{ const dt=cl((n-last)/1000,0,.05); last=n; if(fn((n-t0)/1000,dt)!==false) requestAnimationFrame(loop); else done(); }; requestAnimationFrame(loop); }
+    let cut=false, live=0;
+    function run(fn, done){ let last=performance.now(); const t0=last; live++;
+      const end=()=>{ if(--live<=0){ live=0; cut=false; } done(); };
+      const loop=n=>{ if(cut){ document.querySelectorAll("canvas.delfx").forEach(x=>x.remove()); return end(); }
+        const dt=cl((n-last)/1000,0,.05); last=n; if(fn((n-t0)/1000,dt)!==false) requestAnimationFrame(loop); else end(); }; requestAnimationFrame(loop); }
+    const stop=()=>{ if(live) cut=true; };
     // Aventurier : allumette au coin bas gauche, le parchemin noircit, rougeoie et se consume (≈ 2,2 s)
     function burn(w, done){ const r0=w.getBoundingClientRect(), Wd=r0.width, Hd=r0.height, CS=2, cw=Math.ceil(Wd/CS), ch=Math.ceil(Hd/CS), D=Math.hypot(Wd,Hd), T0=.28, SP=1.35, CH=.22, GL=.1;
       const bt=new Float32Array(cw*ch); for(let y=0;y<ch;y++) for(let x=0;x<cw;x++){ const X=x*CS, Y=y*CS; bt[y*cw+x]=T0+Math.hypot(X,Hd-Y)/D*SP+fbm(X/14,Y/14)*.3; }
@@ -4666,15 +4705,22 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
           if(t>L+FLY-.05&&t<L+FLY+.4){ const k=(t-L-FLY+.05)/.45, rad=3+Math.sin(k*Math.PI)*12; c.globalCompositeOperation="lighter"; c.fillStyle=`rgba(255,240,200,${1-k})`; c.beginPath(); c.moveTo(tx,ty-rad); c.lineTo(tx+2,ty-2); c.lineTo(tx+rad,ty); c.lineTo(tx+2,ty+2); c.lineTo(tx,ty+rad); c.lineTo(tx-2,ty+2); c.lineTo(tx-rad,ty); c.lineTo(tx-2,ty-2); c.fill(); c.globalCompositeOperation="source-over"; } }
         step(ps,dt); paint(c,ps);
         if(t>L+FLY+.65){ S.cv.remove(); return false; } }, done); }
-    return {burn, sas}; })();
+    return {burn, sas, stop}; })();
   // la ligne joue sa sortie puis se referme ; then() supprime vraiment (et montre « Annuler »)
-  function delAnim(id, then){ let ok=false; const fin=()=>{ if(ok) return; ok=true; then(); };
+  function delAnim(id, then){ let ok=false, off=()=>{}; const fin=()=>{ if(ok) return; ok=true; off(); then(); };
     const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(id)}"]`);
     if(!w || !motion() || !w.getClientRects().length || w.classList.contains("goner")){ snd("supprimer"); return fin(); }
     w.classList.add("goner"); setTimeout(fin, 4500);
+    // un toucher pendant l'effet le termine aussitôt (ce toucher-là ne fait rien d'autre)
+    const skip=e=>{ if(ok) return off(); off(); e.stopPropagation(); const eat=ev=>{ ev.stopPropagation(); if(ev.type==="click") ev.preventDefault(); };
+      ["pointerup","click"].forEach(t=>window.addEventListener(t, eat, {capture:true, once:true})); setTimeout(()=>["pointerup","click"].forEach(t=>window.removeEventListener(t, eat, true)), 700);
+      FOL.hush(); DEL.stop(); };
+    off=()=>window.removeEventListener("pointerdown", skip, true);
+    setTimeout(()=>{ if(!ok) window.addEventListener("pointerdown", skip, true); }, 0);
     const close = ()=>{ const h = w.offsetHeight; w.style.visibility = "hidden"; const a = w.animate ? w.animate([{height:h+"px"},{height:"0px"}], {duration:220, easing:"ease-in", fill:"forwards"}) : null; if(a) a.onfinish = fin; else fin(); };
     if(themeId==="fl"){ FOL.DEL.sas(); DEL.sas(w, close); } else { FOL.DEL.burn(); DEL.burn(w, close); } }
   // Chargement Aventurier « Atchoum ! » : l'âne ouvre le grimoire, nuage de poussière, éternuement, les pages volent et la moitié lui retombe dessus, « Hum. », puis la page « Chroniques » (logo Enluminure), projetée plus haut que les autres, reste en l’air un instant et tombe comme une pierre sur son dos, l’écrasant au sol
+  let avCut = null;   // saut à la scène de fin du chargement Aventurier
   const avSplash = (function(){ const sp=document.getElementById("splash"), H=document.documentElement;
     if(!sp || H.dataset.theme==="fl" || H.classList.contains("still") || (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) return 0;
     const D="#1d140c", NS="http://www.w3.org/2000/svg", ANE=HORSE.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"").replace(/<g class="fly">.*?<\/g>/,"");   // sans la mouche (immobile ici, elle faisait deux points blancs)
@@ -4742,7 +4788,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         for(const id in G){ const v=G[id].f(t), g=G[id].g; g.setAttribute("transform",`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) rotate(${v.r.toFixed(1)}) scale(${(v.s*v.sx).toFixed(3)} ${(v.s*v.sy).toFixed(3)})`); g.setAttribute("opacity",Math.max(0,Math.min(1,v.o)).toFixed(2)); }
         if(t<2) requestAnimationFrame(run); };
       requestAnimationFrame(run); return 1500; }
-    let ei=0; const t0=performance.now();
+    let ei=0, t0=performance.now();
+    avCut=()=>{ if(!svg.isConnected) return false; set("bk",openB); set("cd",candle(false)); set("ov",nest(meh)); hum.classList.add("on"); ei=EV.length;
+      const fresh=(performance.now()-t0)/1000>=7.6; t0=performance.now()-7.2e3; if(fresh) requestAnimationFrame(run); return true; };
     const run=now=>{ if(!svg.isConnected) return; const rt=(now-t0)/1000, t=warp(rt);
       while(ei<EV.length && EV[ei][0]<=t){ try{ EV[ei][1](); }catch(e){} ei++; }
       for(const id in G){ const v=G[id].f(t), g=G[id].g; g.setAttribute("transform",`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) rotate(${v.r.toFixed(1)}) scale(${(v.s*v.sx).toFixed(3)} ${(v.s*v.sy).toFixed(3)})`); g.setAttribute("opacity",Math.max(0,Math.min(1,v.o)).toFixed(2)); }
@@ -4756,8 +4804,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     // la version de l'appli change (nouveau service worker) : la prochaine ouverture rejoue le chargement complet
     try { caches.keys().then(ks=>{ const v=ks.filter(k=>/^chroniques-v\d+$/.test(k)).sort((a,b)=>parseInt(a.slice(12))-parseInt(b.slice(12))).pop(); if(!v) return; if(localStorage.getItem("pq-splv")!==v){ if(localStorage.getItem("pq-splv")) localStorage.removeItem("pq-splday"); localStorage.setItem("pq-splv",v); } }).catch(()=>{}); } catch(e){}   // Mercenaire : Bloub va jusqu'au scotch final et aux étincelles (7 s) ; un toucher passe
     const hide=()=>{ if(done) return; done=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),700); };
-    sp.addEventListener("pointerdown", ()=>{ if(ready||needLogin){ clearInterval(iv); hide(); } });
-    const iv=setInterval(()=>{ if((ready||needLogin) && Date.now()-t0>minT){ clearInterval(iv); hide(); } },100);
+    // 1er toucher : la cinématique saute à sa scène de fin (sans les bruitages restants) ; le suivant ouvre l'appli
+    let cut=false, endAt=t0+minT;
+    const jump=()=>{ if(cut || minT<=1800) return false; cut=true;
+      if(H.dataset.theme==="fl"){ if(!sp.getAnimations) return false; let n=0; sp.getAnimations({subtree:true}).forEach(a=>{ const d=a.effect&&a.effect.getTiming().duration; if(d===7200){ try{ a.currentTime=7080; a.pause(); n++; }catch(e){} } }); if(!n) return false; }
+      else if(!(avCut && avCut())) return false;
+      try{ FOL.hush(); }catch(e){}
+      endAt=Math.min(endAt, Date.now()+2500); const k=sp.querySelector(".skip"); if(k) k.textContent="Toucher pour entrer ›"; return true; };
+    sp.addEventListener("pointerdown", ()=>{ if(jump()) return; if(ready||needLogin){ clearInterval(iv); hide(); } });
+    const iv=setInterval(()=>{ if((ready||needLogin) && Date.now()>endAt){ clearInterval(iv); hide(); } },100);
     setTimeout(()=>{ clearInterval(iv); hide(); },minT+4200);
     // le navigateur bloque le son avant le premier toucher : bouton pour l'activer (les deux thèmes)
     if(minT>1800 && soundOn){ const ac=sfxCtx(); setTimeout(()=>{ if(done||!ac||ac.state==="running") return; const b=document.createElement("button"); b.type="button"; b.className="bzSnd"; b.textContent="🔊 Toucher pour le son"; sp.appendChild(b);
@@ -4766,7 +4821,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(quick && H.dataset.theme==="fl" && window.pqBq){ const ms=window.pqBq-performance.now(); if(ms>-250) setTimeout(()=>{ if(!done) FOL.play(FOL.BQ); }, Math.max(0,ms)); }
     // Mercenaire : bruitage calé sur le cycle CSS de 7,2 s (si l'animation a déjà commencé, les sons passés sont sautés)
     if(minT>1800 && H.dataset.theme==="fl"){ const tx=sp.querySelector(".bzTx"), an=tx&&tx.getAnimations&&tx.getAnimations()[0], ct=an?an.currentTime||0:0;
-      FOL.FL.forEach(([x,fn])=>{ const ms=x*1000-ct; if(ms>-80) setTimeout(()=>{ if(!done) FOL.play(fn); }, Math.max(0,ms)); }); }
+      FOL.FL.forEach(([x,fn])=>{ const ms=x*1000-ct; if(ms>-80) setTimeout(()=>{ if(!done && !cut) FOL.play(fn); }, Math.max(0,ms)); }); }
   })();
   init();
 }
