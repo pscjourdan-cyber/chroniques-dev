@@ -717,7 +717,8 @@ html[data-theme="fl"] .sqfin{background:rgba(232,185,35,.16);border-color:rgba(1
 .rankup i.c{width:8px;height:13px;border-radius:2px;box-shadow:none}
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,#3a1636 0%,#1d0a22 70%);transition:opacity .6s ease,visibility .6s}
 #splash.out{opacity:0;visibility:hidden}
-#splash.avOn .sc{display:none}#splash .avs{width:min(88vw,400px);aspect-ratio:300/230;overflow:visible}
+#splash.avOn .sc{display:none}#splash .avHum{position:absolute;right:22px;top:36%;padding:6px 16px;background:#f4e7c8;border:2.5px solid #1d140c;border-radius:14px;font:italic 700 1.15rem Alegreya,Georgia,serif;color:#3a2012;transform:translateX(calc(100% + 40px));transition:transform .2s ease-out;pointer-events:none}#splash .avHum.on{transform:none}#splash .avHum::before,#splash .avHum::after{content:"";position:absolute;top:50%;border-style:solid;border-color:transparent;transform:translateY(-50%)}#splash .avHum::before{right:-23px;border-width:9px 0 9px 22px;border-left-color:#1d140c}#splash .avHum::after{right:-17px;border-width:6px 0 6px 17px;border-left-color:#f4e7c8}
+#splash .avs{width:min(88vw,400px);aspect-ratio:300/230;overflow:visible}
 #splash .sc{position:relative;width:min(62vw,300px);aspect-ratio:1}
 #splash .sc .limg,#splash .sc .fl{position:absolute;inset:0;width:100%;height:100%;border-radius:22%}
 #splash .sc .limg.base{animation:sBob 3.2s ease-in-out infinite}
@@ -3565,13 +3566,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       ...P.map(([x,y,ly,r,s],i)=>{ const t1=3.35+(i%5)*.06, t2=4.1+i*.09, w=i%2?7:-7;
         return {id:"pg"+i,c:page,k:[[0,{x:212,y:124,s:.3,o:0}],[2.89,{o:0,e:"st"}],[2.9,{o:1,e:"st"}],[t1,{x,y,r:(i%2?1:-1)*(300+i*40),s:1,e:"out"}],[(t1+t2)/2,{x:x+w,y:(y+ly)/2,r:(i%2?-1:1)*20}],[t2,{x,y:ly,r,s,e:"in"}],...(i<5?[[4.75,{y:ly}],[4.83,{y:192-(192-ly)*.42,e:"out"}]]:[])]}; }),
       // la page du logo jaillit du grimoire avec les autres, monte bien plus haut en ralentissant, puis retombe en accélérant (gravité) et s'écrase sur le dos de l'âne, qu'elle aplatit ; ensuite « Hum. »
-      {id:"lab",c:label,k:[[0,{x:212,y:124,s:.25,o:0,r:-360}],[2.91,{o:0,e:"st"}],[2.92,{o:1,e:"st"}],[3.8,{x:140,y:-110,r:-4,s:1,e:"out"}],[4.75,{x:120,y:120,r:0,e:"in"}],[4.83,{y:156,e:"out"}],[4.94,{y:150}],[5.02,{y:155}]]},
+      {id:"lab",c:label,k:[[0,{x:212,y:124,s:.25,o:0,r:-360}],[2.91,{o:0,e:"st"}],[2.92,{o:1,e:"st"}],[3.8,{x:140,y:-110,r:-4,s:1,e:"out"}],[4.75,{x:120,y:120,r:0,e:"in3"}],[4.83,{y:156,e:"out"}],[4.94,{y:150}],[5.02,{y:155}]]},
       {id:"aaa",c:bub("A… a… aaa…",90),k:[[0,{x:150,y:56,o:0,s:.6}],[1.8,{o:0,e:"st"}],[1.81,{o:1,e:"st"}],[2.8,{s:1.15}],[2.9,{o:0,e:"st"}]]},
-      {id:"atc",c:word("ATCHOUM !",30),k:[[0,{x:140,y:40,r:-8,o:0,s:.2}],[2.9,{o:0,e:"st"}],[2.91,{o:1,e:"st"}],[3.03,{s:1.3}],[3.16,{s:1}],[3.8,{o:1}],[4.1,{o:0}]]},
-      {id:"hum",c:bub("Hum.",44),k:[[0,{x:226,y:150,o:0,s:.2}],[6.0,{o:0,e:"st"}],[6.01,{o:1,e:"st"}],[6.12,{s:1.1}],[6.25,{s:1}],[7.0,{o:1}],[7.3,{o:0}]]} ];
+      {id:"atc",c:word("ATCHOUM !",30),k:[[0,{x:140,y:40,r:-8,o:0,s:.2}],[2.9,{o:0,e:"st"}],[2.91,{o:1,e:"st"}],[3.03,{s:1.3}],[3.16,{s:1}],[3.8,{o:1}],[4.1,{o:0}]]} ];
     const svg=document.createElementNS(NS,"svg"); svg.setAttribute("class","avs"); svg.setAttribute("viewBox","0 0 300 230"); svg.setAttribute("aria-hidden","true");
     svg.innerHTML=decor+`<g class="avAct"></g>`; const root=svg.lastChild, G={};
-    const DEF={x:0,y:0,r:0,s:1,sx:1,sy:1,o:1}, EZ={io:t=>t<.5?2*t*t:1-(-2*t+2)**2/2,in:t=>t*t,out:t=>1-(1-t)**2,st:t=>t<1?0:1};
+    const DEF={x:0,y:0,r:0,s:1,sx:1,sy:1,o:1}, EZ={io:t=>t<.5?2*t*t:1-(-2*t+2)**2/2,in:t=>t*t,in3:t=>t*t*t,out:t=>1-(1-t)**2,st:t=>t<1?0:1};
     A.forEach(a=>{ let p={...DEF}; const K=a.k.map(([t,v])=>{ p={...p,...v}; const o={...p}; delete o.e; return {t,v:o,e:v.e||"io"}; });
       const g=document.createElementNS(NS,"g"); g.innerHTML=`<g>${a.c}</g>`; (a.p?G[a.p].g:root).appendChild(g); G[a.id]={g,K,c:g.firstChild}; });
     const val=K=>t=>{ if(t<=K[0].t) return K[0].v; for(let i=1;i<K.length;i++) if(t<K[i].t){ const a=K[i-1],b=K[i],u=EZ[b.e]((t-a.t)/(b.t-a.t)),o={}; for(const q in DEF) o[q]=a.v[q]+(b.v[q]-a.v[q])*u; return o; } return K[K.length-1].v; };
@@ -3599,8 +3599,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       slap:(ac,t,o)=>{ nz(ac,o,t,{dur:.07,vol:.6,f:1300}); nz(ac,o,t,{dur:.03,vol:.3,type:"highpass",f:4000}); } };
     const EV=[[.75,()=>S(SND.creak)],[.9,()=>set("bk",openB)],[1.06,()=>S(SND.pouf)],[1.8,()=>{ set("ov",nest(squint)); S(SND.inhale); }],
       [2.9,()=>{ set("ov",""); set("cd",candle(false)); S(SND.atchoum); }],[2.95,()=>S(SND.rustle)],...P.map((_,i)=>[4.1+i*.09,()=>S(SND.tap)]),
-      [5.3,()=>set("ov",nest(meh))],[6.0,()=>S(SND.hum)],[3.8,()=>S(SND.whistle)],[4.75,()=>S(SND.thud)]].sort((a,b)=>a[0]-b[0]);
+      [5.3,()=>set("ov",nest(meh))],[6.0,()=>{ hum.classList.add("on"); S(SND.hum); }],[7.2,()=>hum.classList.remove("on")],[3.8,()=>S(SND.whistle)],[4.75,()=>S(SND.thud)]].sort((a,b)=>a[0]-b[0]);
     sp.insertBefore(svg, sp.firstChild); sp.classList.add("avOn");
+    // « Hum. » d'un personnage hors champ : la bulle glisse depuis le bord droit de l'écran, sa pointe sort du cadre
+    const hum=document.createElement("div"); hum.className="avHum"; hum.textContent="Hum."; sp.appendChild(hum);
     let ei=0; const t0=performance.now();
     const run=now=>{ if(!svg.isConnected) return; const t=(now-t0)/1000;
       while(ei<EV.length && EV[ei][0]<=t){ try{ EV[ei][1](); }catch(e){} ei++; }
