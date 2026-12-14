@@ -269,7 +269,7 @@ button{-webkit-tap-highlight-color:transparent}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;border-bottom:2px solid var(--brass);padding-bottom:8px}
 h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size:clamp(24px,5vw,32px);color:var(--brass);text-shadow:0 2px 0 #000;line-height:1.05}
 .count{margin:4px 0 0;color:#d9c79d;font-style:italic;font-size:15px}
-.count .late{color:#ff9f8a;font-weight:700;font-style:normal}
+.count .late{color:#ff9f8a;font-weight:700;font-style:normal;white-space:nowrap}
 .hero{display:flex;align-items:center;gap:12px;margin-left:auto}
 .rank{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .rank b{font-family:var(--fd);font-size:14px;color:var(--brass);display:inline-block}
@@ -346,6 +346,12 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 .row .ti .seal{margin-right:9px}
 .row .rd{display:inline-flex;align-items:center;gap:8px;margin-left:9px;white-space:nowrap}
 .row .rd>*{flex:none}
+.row .gn{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
+.row .gn.got{opacity:.6;font-weight:600}
+.count .cnt-day{white-space:nowrap}
+.count .cnt-day::before{content:" · "}
+@media(max-width:600px){.count .cnt-day{margin-right:12px}.count .cnt-day::before{content:none}}
+.count .cnt-day:empty{display:none}
 .row .c-w{white-space:nowrap}
 .thead button[aria-sort]{color:var(--brass)}
 .delfx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
@@ -2186,9 +2192,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(hold) return;
     const nb = s => items.filter(i=>stOf(i)===s).length, late = items.filter(isLate).length;
     // la ligne garde sa hauteur : « N en retard » s'efface en fondu au lieu de retirer sa place (pas de saut de la page)
-    { const ce = $("#count"); if(!ce.querySelector(".late")) ce.innerHTML = `<span class="cnt-st"></span><span class="cnt-sep cnt-st"> · </span><span class="late"></span>`;
+    { const ce = $("#count"); if(!ce.querySelector(".late")) ce.innerHTML = `<span class="cnt-st"></span><span class="cnt-day"></span><span class="cnt-sep cnt-st"> · </span><span class="late"></span>`;
       ce.firstChild.textContent = ready ? `${nb("backlog")} ${tr("cnt.backlog")} · ${nb("encours")} ${tr("cnt.encours")}` : "";
-      const lt = ce.querySelector(".late"); if(late) lt.textContent = `${late} en retard`; lt.classList.toggle("off", !late); ce.querySelector(".cnt-sep").classList.toggle("off", !late); }
+      const lt = ce.querySelector(".late"); if(late) lt.textContent = `${late} en retard`; lt.classList.toggle("off", !late); ce.querySelector(".cnt-sep").classList.toggle("off", !late);
+      // Compteur du jour : chroniques accomplies aujourd'hui (rien tant qu'il n'y en a pas)
+      const dn = ready ? items.filter(i => stOf(i)==="termine" && i.fini===today()).length : 0, dy = ce.querySelector(".cnt-day");
+      dy.textContent = dn ? `✓ ${dn} aujourd'hui` : ""; dy.title = dn ? `${dn} ${tr("stat.termine").toLowerCase()}${dn>1?"s":""} aujourd'hui` : ""; bump(dy, "day", dn); }
     document.querySelectorAll(".tab").forEach(b=>{ b.setAttribute("aria-selected", b.dataset.tab===tab); const n=b.querySelector(".n"); if(!ready){ n.textContent = ""; return; } n.textContent = nb(b.dataset.tab); bump(n, "t"+b.dataset.tab, n.textContent); });
     const tot = purseTotal(), xi = xpInfo(), rk = lvlIdx(xi.tot), cur = [LVL[rk], lvlName(rk)], nxt = rk+1<LVL.length ? [LVL[rk+1], lvlName(rk+1)] : null;
     if(purseFly) prev.purse = tot; else { $("#purseN").textContent = tot; bump($("#purseN"), "purse", tot); }
@@ -2275,11 +2284,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     else t = fmtShort(i.echeance);
     return `<span class="due ${c}" title="${esc(fmt(i.echeance))}">${esc(t)}</span>`;
   }
+  // Gain en pièces sur la ligne : à venir (pièce + montant au barème actuel) ou obtenu (+N)
+  const gainH = (i, st) => st==="termine" ? `<span class="gn got" title="${esc(cap(tr("unites")))} gagnées">+${gainOf(i)}</span>` : st==="annule" || !RW[i.recompense] ? "" : `<span class="gn">${coinH(i.recompense)}<b>${calcGain(i)}</b></span>`;
   function row(i){
     const st = stOf(i), c = catOf(i.cat), n = NEXT[st];
     return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR"></div><div class="hintL"></div>
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
-      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${st==="termine"?"":coinH(i.recompense)}${cransH(i.difficulte)}</span>${subLine(i)}</span>
+      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${gainH(i, st)}${cransH(i.difficulte)}</span>${subLine(i)}</span>
       <span class="c-w">${dateCell(i)}</span>
       <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${actIc(n.to) ? actIc(n.to)+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div>${sqOpen.has(i.id) && (sqOf(i).length || sqForce.has(i.id)) ? sqDrop(i) : ""}</div>`;
   }
@@ -2695,14 +2706,15 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const qType = x => { if(x && typeof x==="object" && x.k) return x.k; if(isPer(x)) return "perusse"; const a = (x&&x.a)||""; if(a==="Proverbe de taverne") return "taverne"; if(a==="Proverbe de cantina") return "cantina"; if(/\(\d{4}\)\s*$/.test(a)) return "films"; return "penseurs"; };
   const qTypeOf = lab => { const f = fold(String(lab||"").trim()); const t = QTYPES.find(([k,l]) => fold(l)===f || k===f); return t ? t[0] : ""; };
   // ---------- Niveaux (18 = 6 rangs × 3 échelons) et boosters de citations à débloquer ----------
-  // Expérience = gains au barème d'origine, plafonnée à 100 par semaine (lundi-dimanche), le surplus ne compte pas
+  // Expérience = gains au barème d'origine arrondis au multiple de 5 (5 au moins), plafonnée à 300 par semaine (lundi-dimanche), le surplus ne compte pas
   const LVL = [0,42,98,161,231,315,406,504,616,728,847,973,1113,1260,1414,1575,1750,1932];
   const PKB = [5,6,7,8,9,10,11,12,12,13,14,15,16,17,18,19,20];   // taille de base du booster gagné au niveau l (PKB[l-1]), ± 30 % au tirage
-  const XPW = 100, ROM = ["I","II","III"], COMP_AT = 3;
+  const XPW = 300, ROM = ["I","II","III"], COMP_AT = 3;
   const lvlIdx = t => { let k = 0; LVL.forEach((s,j)=>{ if(t>=s) k = j; }); return k; };
   const lvlName = l => RANKS[Math.floor(l/3)][1]+" "+ROM[l%3];
+  const xpOf = i => Math.max(5, Math.round(calcGain(i, REWV0, DIFM0)/5)*5);
   function xpInfo(){
-    const byW = {}; items.forEach(i=>{ if(stOf(i)!=="termine" || !i.fini) return; const d = parse(i.fini); if(!d) return; const k = ymd(monday(d)); byW[k] = (byW[k]||0) + calcGain(i, REWV0, DIFM0); });
+    const byW = {}; items.forEach(i=>{ if(stOf(i)!=="termine" || !i.fini) return; const d = parse(i.fini); if(!d) return; const k = ymd(monday(d)); byW[k] = (byW[k]||0) + xpOf(i); });
     let tot = 0; Object.values(byW).forEach(v => tot += Math.min(XPW, v));
     const wk = byW[ymd(monday(new Date()))] || 0;
     return {tot, week:Math.min(XPW, wk), full:wk>=XPW};
