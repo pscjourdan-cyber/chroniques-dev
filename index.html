@@ -87,7 +87,7 @@ html[data-theme="fl"] .stbtn[data-v="backlog"]{background:#3d4fd6}
 html[data-theme="fl"] .stbtn[data-v="encours"]{background:#8a3df0}
 html[data-theme="fl"] .stbtn[data-v="termine"]{background:#1f9d68}
 html[data-theme="fl"] .stbtn[data-v="annule"]{background:#6b7090}
-html[data-theme="fl"] .np textarea{background:repeating-linear-gradient(transparent 0 27px,rgba(53,140,224,.25) 27px 28px)}
+html[data-theme="fl"] .np textarea{background:rgba(255,255,255,.55)}
 html[data-theme="fl"] .decor{background-position:50% 45%,62% 50%}
 /* Lot E : Bloub, givre des larguées, icônes */
 html[data-theme="fl"] .horse{width:150px;height:112px}
@@ -191,7 +191,7 @@ html[data-theme="fl"] .stbtn[data-v="backlog"]{background:#6a5e52}
 html[data-theme="fl"] .stbtn[data-v="encours"]{background:#c4561d}
 html[data-theme="fl"] .stbtn[data-v="termine"]{background:#5f7d4f}
 html[data-theme="fl"] .stbtn[data-v="annule"]{background:#3a332b}
-html[data-theme="fl"] .np textarea{background:repeating-linear-gradient(transparent 0 27px,rgba(90,80,70,.3) 27px 28px)}
+html[data-theme="fl"] .np textarea{background:#f3f0e8;box-shadow:inset 0 1px 4px rgba(0,0,0,.25)}
 /* Boutons d'étape : plaque à bandes de danger */
 html[data-theme="fl"] .act .alab{font-family:"Barlow Condensed",var(--fb);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#1e1a16;background:repeating-linear-gradient(135deg,var(--hazard) 0 6px,#2a241e 6px 12px);padding:0 5px;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000;border:1px solid #1e1a16}
 html[data-theme="fl"] .act.go .alab,html[data-theme="fl"] .act.ok .alab{color:#fff}
@@ -353,9 +353,41 @@ h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size
 html[data-theme="fl"] .rowwrap.sasx .row{box-shadow:inset 0 0 0 3px rgba(255,40,30,.95),inset 0 0 16px rgba(255,40,30,.55);animation:sasA .3s steps(2) infinite}
 @keyframes sasA{50%{box-shadow:inset 0 0 0 3px rgba(255,40,30,.3),inset 0 0 6px rgba(255,40,30,.2)}}
 .rowwrap{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
-.rowwrap .hintL,.rowwrap .hintR{position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;font-weight:700;color:#fff;opacity:0}
-.rowwrap .hintR{background:#3d7a3a}
-.rowwrap .hintL{justify-content:flex-end;background:#6f665c}
+/* Tiroirs d'actions révélés en glissant une ligne (largeur suivie au doigt par le JS, --p = ouverture 0→1) */
+.rowwrap .hintL,.rowwrap .hintR{position:absolute;top:0;width:0;display:none;align-items:stretch;opacity:0;overflow:hidden;--p:0;background:#2a1d12}
+.rowwrap .hintL.on,.rowwrap .hintR.on{display:flex}
+.rowwrap .hintR{left:0;border-radius:6px 0 0 6px}
+.rowwrap .hintL{right:0;border-radius:0 6px 6px 0}
+.swb{flex:1 1 0;min-width:0;position:relative;cursor:pointer;border:none;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff8e6;font:700 11.5px/1.05 var(--fb);text-align:center;overflow:hidden;transition:flex-grow .2s cubic-bezier(.3,1.3,.5,1),background-color .2s;-webkit-tap-highlight-color:transparent;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.14),transparent 45%,rgba(0,0,0,.22));box-shadow:inset -1px 0 0 rgba(0,0,0,.28),inset 1px 0 0 rgba(255,255,255,.08)}
+.swb .swi{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 32%,#fff7df,#ecd7a5 62%,#caa868);box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 -2px 3px rgba(120,80,30,.35);
+  transform:scale(calc(.45 + .55*var(--p))) rotate(calc((1 - var(--p))*-35deg));opacity:calc(var(--p)*1.6)}
+.swb .swi svg{width:30px;height:26px}
+.swb .swi b{font:900 18px/1 system-ui;color:#3a2a1a}
+.swb .swi b.dots3{font-size:13px;letter-spacing:1px}
+.swb .swl{max-width:100%;padding:0 2px;white-space:normal;overflow-wrap:normal;hyphens:none;opacity:calc(var(--p)*1.5 - .4);text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.swb:active .swi{transform:scale(.88)}
+.swb.go{background-color:#2f6aa3}.swb.ok,.swb.ok2{background-color:#3d7a3a}.swb.re,.swb.bk{background-color:#8a6a3a}
+.swb.plus{background-color:#4e3d2c}.swb.ab{background-color:#6f665c}.swb.del{background-color:#9b2c1f}
+.rowwrap .swb,.rowwrap .swb:hover,.rowwrap .swb:focus{color:#fff8e6;text-decoration:none;outline:none}
+.swb.sure{flex-grow:1.9}.swb.sure .swl{font-size:13px}
+.swb.sure.del{background-color:#c0321f}.swb.sure .swi{animation:swWobble .5s ease-in-out}
+@keyframes swWobble{25%{transform:rotate(-12deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
+.hintL.full .swb:not(.main),.hintR.full .swb:not(.main){flex-grow:.0001;padding:0}
+.hintL.full .swb:not(.main)>*,.hintR.full .swb:not(.main)>*{opacity:0}
+.hintL.full .main,.hintR.full .main{flex-grow:1}
+.hintR.full .main{align-items:flex-end;padding-right:18px}.hintL.full .main{align-items:flex-start;padding-left:18px}
+.hintL.full .main .swi,.hintR.full .main .swi{transform:scale(1.12)}
+.rowwrap.swiping .row,.rowwrap.swopen .row{box-shadow:0 0 12px rgba(0,0,0,.55)}
+html[data-theme="fl"] .rowwrap .hintL,html[data-theme="fl"] .rowwrap .hintR{border-radius:2px;background:#15120f}
+html[data-theme="fl"] .swb{font:700 11.5px/1.05 "Barlow Condensed",var(--fb);text-transform:uppercase;letter-spacing:.03em;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.3))}
+html[data-theme="fl"] .swb .swi{border-radius:4px;background:#1e1a16;border:2px solid #e8b923;box-shadow:0 0 8px rgba(232,185,35,.35),inset 0 1px 4px rgba(0,0,0,.7);transform:scale(calc(.45 + .55*var(--p)))}
+html[data-theme="fl"] .swb .swi b{color:#e8b923}
+html[data-theme="fl"] .swb.go{background-color:#3d4fd6}html[data-theme="fl"] .swb.ok,html[data-theme="fl"] .swb.ok2{background-color:#c0157a}html[data-theme="fl"] .swb.re,html[data-theme="fl"] .swb.bk{background-color:#5a5f8a}
+html[data-theme="fl"] .swb.plus{background-color:#2a241e}html[data-theme="fl"] .swb.ab{background-color:#5a5046}
+html[data-theme="fl"] .swb.del{background-color:#2a241e;background-image:repeating-linear-gradient(135deg,rgba(232,185,35,.9) 0 8px,rgba(30,26,22,.9) 8px 16px)}
+html[data-theme="fl"] .swb.del .swl{background:#c4561d;padding:1px 4px;border-radius:2px}
+html[data-theme="fl"] .swb.sure.del{background-image:repeating-linear-gradient(135deg,#ff4a2a 0 8px,#1e1a16 8px 16px)}
 .row{position:relative;display:grid;gap:8px;align-items:center;padding:10px 14px;min-height:56px;cursor:pointer;background:linear-gradient(170deg,var(--parch),var(--parch-2));color:var(--ink);border-left:6px solid var(--cc,var(--c-autre));border-radius:6px;touch-action:pan-y;transition:transform .18s}
 .row.drag{transition:none}
 @media(hover:hover){.row:hover{background:linear-gradient(170deg,#f7edd3,#ebdab2)}}
@@ -608,7 +640,7 @@ textarea.fi{min-height:84px;resize:vertical}
 .scroll-btn.has{align-items:flex-start;padding-top:8px;padding-bottom:8px;flex-basis:100%}
 .scroll-btn.has .scroll-ic{margin-top:3px}
 .scroll-btn #e_nprev{display:flex;flex-direction:column;min-width:0;white-space:normal}
-.scroll-btn.has .np-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;line-height:22px;overflow-wrap:anywhere}
+.scroll-btn.has .np-t{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;font-size:16px;line-height:1.45;color:#2a1d12;overflow-wrap:anywhere}
 .scroll-btn .np-more{font:italic 13px var(--fb);color:var(--soft);margin-top:3px}
 .scroll-btn .np-more[hidden]{display:none}
 .sq{display:flex;flex-direction:column;gap:4px}
@@ -618,6 +650,15 @@ textarea.fi{min-height:84px;resize:vertical}
 .sqbar{flex:1;height:8px;border-radius:5px;background:rgba(106,86,64,.18);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
 .sqbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a04a,#f5d27a);transition:width .3s}
 .squl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+/* poignée pour reclasser (glisser-déposer) */
+.sqgrip{flex:none;align-self:stretch;width:22px;margin:0 -4px 0 -6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:grab;touch-action:none;opacity:.5;-webkit-user-select:none;user-select:none}
+.sqgrip i{display:block;width:12px;height:2px;border-radius:1px;background:currentColor}
+.sqgrip:hover{opacity:.9}
+.sqli{position:relative;background:transparent}
+.sqli.sqlift{z-index:5;cursor:grabbing;border-radius:6px;background:linear-gradient(170deg,#fffaf0,#f3e3bd);box-shadow:0 8px 18px rgba(0,0,0,.35);border-bottom-color:transparent}
+.sqli.sqlift .sqgrip{opacity:1;cursor:grabbing}
+.squl.sqdragging{-webkit-user-select:none;user-select:none}
+html[data-theme="fl"] .sqli.sqlift{background:linear-gradient(170deg,#f1eee6,#d8d2c4);border-radius:2px;box-shadow:0 0 0 2px #e8b923,0 8px 18px rgba(0,0,0,.45)}
 .sqli{display:flex;align-items:center;gap:8px;min-height:40px;border-bottom:1px dotted rgba(106,86,64,.35)}
 .sqck{flex:none;cursor:pointer;width:26px;height:26px;padding:0;border:2px solid #6a5640;border-radius:4px;background:rgba(255,250,235,.7);display:grid;place-items:center;transform:rotate(-2deg);color:transparent;font:700 14px/1 var(--fb)}
 .sqli.ok .sqck{border:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c84a3a,#9b2c1f 60%,#6e1c12);box-shadow:0 1px 2px rgba(0,0,0,.4);color:#fbe9d0;transform:none}
@@ -639,7 +680,7 @@ span.sqtx{overflow-wrap:anywhere}
 .row .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-weight:400}
 .sqpill{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:700 12.5px var(--fb);color:var(--ink);background:rgba(106,86,64,.14);border:1px solid rgba(106,86,64,.25);border-radius:10px;padding:2px 8px 2px 7px;min-height:26px}
 .sqpill .mb{width:28px;height:5px;border-radius:3px;background:rgba(106,86,64,.25);overflow:hidden}.sqpill .mb i{display:block;height:100%;background:#c9a04a}
-.nex{display:block;max-width:100%;font:italic 400 13.5px/1.35 var(--fb);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nex{display:block;max-width:100%;font:italic 400 14px/1.35 var(--fb);color:var(--ink);opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nic{display:inline-block;vertical-align:-1px;margin:0 6px 0 2px;width:14px;height:10px;position:relative;border-radius:1px;background:linear-gradient(#f6ead0,#e2c98f);border:1px solid #8a6a3a}
 .nic::before,.nic::after{content:"";position:absolute;left:-2px;right:-2px;height:3px;border-radius:2px;background:#8a5a2b}.nic::before{top:-2px}.nic::after{bottom:-2px}
 .sqdrop{position:relative;z-index:1;background:linear-gradient(170deg,rgba(251,244,225,.96),rgba(241,228,195,.96));color:var(--ink);padding:2px 14px 6px 22px;border-top:1px dashed rgba(106,86,64,.45)}
@@ -685,7 +726,15 @@ html[data-theme="fl"] .sqfin{background:rgba(232,185,35,.16);border-color:rgba(1
 .np-paper{background:radial-gradient(ellipse at 30% 20%,#fbf1d6,#ecd9a8 70%,#dcc28a);color:var(--ink);padding:10px 16px 12px;margin:-4px 0;box-shadow:inset 0 0 18px rgba(120,80,30,.35);display:flex;flex-direction:column;gap:8px}
 .np-head{display:flex;align-items:center}
 .np-head h3{flex:1;margin:0;font-family:var(--fd);font-size:18px}
-.np textarea{width:100%;min-height:200px;max-height:50vh;resize:vertical;background:repeating-linear-gradient(transparent 0 27px,rgba(106,86,64,.25) 27px 28px);border:none;border-radius:4px;padding:2px 4px;font:17px/28px var(--fb);color:var(--ink);outline:none}
+/* Notes : plus de lignes de cahier (elles glissaient sous le texte au défilement) ; texte plus grand et aéré, sur un papier clair */
+.np textarea{width:100%;box-sizing:border-box;min-height:200px;max-height:50vh;resize:vertical;background:rgba(255,251,238,.72);border:none;border-radius:6px;padding:10px 12px;font:17.5px/1.6 var(--fb);color:#2a1d12;outline:none;box-shadow:inset 0 1px 4px rgba(90,60,20,.22);overflow-wrap:anywhere;tab-size:4;scroll-padding:12px}
+.np textarea::placeholder{color:rgba(106,86,64,.6);font-style:italic}
+.np-foot{align-items:center;gap:8px}
+.np-tools{display:flex;gap:6px;margin-right:auto}
+.np-tools button{cursor:pointer;min-width:40px;min-height:38px;padding:4px 10px;border:1px solid rgba(106,86,64,.45);border-radius:8px;background:rgba(255,251,238,.6);color:var(--ink);font:700 15px var(--fb)}
+.np-tools button:active{transform:scale(.94)}
+.np-cnt{font:12.5px var(--fb);color:var(--soft);white-space:nowrap}
+html[data-theme="fl"] .np-tools button{border-radius:3px;border-color:#5a5046;background:#e6e1d6;font-family:"Barlow Condensed",var(--fb)}
 .np textarea:focus-visible{box-shadow:0 0 0 2px rgba(124,33,23,.35)}
 .np-foot{display:flex;justify-content:flex-end}
 
@@ -1642,7 +1691,7 @@ html[data-theme="fl"] :is(body,.decor,.decor>*,.wrap,.fab),html[data-theme="fl"]
         <div class="np-paper">
           <div class="np-head"><h3 id="np_t">Notes</h3><button type="button" class="x" id="np_x" aria-label="Fermer les notes">×</button></div>
           <textarea id="e_n" aria-labelledby="np_t" placeholder="Idées, auteur, réalisateur, matériel à prévoir…"></textarea>
-          <div class="np-foot"><button class="btn" type="button" id="np_ok" data-t="notes.fermer">Refermer le parchemin</button></div>
+          <div class="np-foot"><span class="np-tools"><button type="button" id="np_li" title="Liste à puces (Entrée continue la liste)" aria-label="Liste à puces">• Liste</button></span><button class="btn" type="button" id="np_ok" data-t="notes.fermer">Refermer le parchemin</button></div>
         </div>
         <div class="np-rod" aria-hidden="true"></div>
       </div>
@@ -2209,7 +2258,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       }).join("");
     } else body = list.map(row).join("");
     el.innerHTML = th + body;
-    const pw = el.querySelector(".rowwrap.pin"); if(pw) setTimeout(()=>{ const w = el.querySelector(`.rowwrap[data-id="${CSS.escape(pw.dataset.id)}"]`); if(w) hammerNail(w); }, 1000);
+    const pw = el.querySelector(".rowwrap.pin"); if(pw) requestAnimationFrame(()=>pw.scrollIntoView({block:"nearest", behavior:"smooth"})); // l'écran va à la nouvelle ligne pendant qu'elle se déroule
+    if(pw) setTimeout(()=>{ const w = el.querySelector(`.rowwrap[data-id="${CSS.escape(pw.dataset.id)}"]`); if(w) hammerNail(w); }, 1000);
     justAdded = null;
   }
   function dateCell(i){
@@ -2227,8 +2277,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   function row(i){
     const st = stOf(i), c = catOf(i.cat), n = NEXT[st];
-    const left = isOpen(i) ? "Abandonner" : "";
-    return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR">${esc(n.l)}</div><div class="hintL">${left}</div>
+    return `<div class="rowwrap${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR"></div><div class="hintL"></div>
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
       <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${st==="termine"?"":coinH(i.recompense)}${cransH(i.difficulte)}</span>${subLine(i)}</span>
       <span class="c-w">${dateCell(i)}</span>
@@ -2247,11 +2296,58 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const ex = nt ? `<span class="nex"><i class="nic" aria-hidden="true"></i>${esc(nt)}</span>` : "";
     return `<span class="sub">${pill}${ex}</span>`;
   }
-  const sqItemH = (e, list) => `<li class="sqli${e.ok?" ok":""}" data-e="${esc(e.id)}"><button type="button" class="sqck" ${list?"data-sqck":"data-ck"} role="checkbox" aria-checked="${!!e.ok}" aria-label="${esc(e.t)}">✓</button>${list ? `<span class="sqtx">${esc(e.t)}</span>` : `<input class="sqtx" value="${esc(e.t)}" maxlength="140" aria-label="${esc(tr("sq.nom"))}">`}<button type="button" class="sqx" ${list?"data-sqdel":"data-del"} aria-label="Retirer « ${esc(e.t)} »">×</button></li>`;
+  const sqItemH = (e, list) => `<li class="sqli${e.ok?" ok":""}" data-e="${esc(e.id)}"><span class="sqgrip" title="Glisser pour reclasser" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" class="sqck" ${list?"data-sqck":"data-ck"} role="checkbox" aria-checked="${!!e.ok}" aria-label="${esc(e.t)}">✓</button>${list ? `<span class="sqtx">${esc(e.t)}</span>` : `<input class="sqtx" value="${esc(e.t)}" maxlength="140" aria-label="${esc(tr("sq.nom"))}">`}<button type="button" class="sqx" ${list?"data-sqdel":"data-del"} aria-label="Retirer « ${esc(e.t)} »">×</button></li>`;
   function sqDrop(i){
     const l = sqOf(i), fin = sqAllDone(l) && isOpen(i) && !sqLater.has(i.id);
     return `<div class="sqdrop" data-id="${esc(i.id)}"><ul class="squl">${l.map(e=>sqItemH(e, true)).join("")}</ul><div class="sqadd"><span class="sqplus" aria-hidden="true">+</span><input data-sqnew placeholder="${esc(tr("sq.add"))}" maxlength="140" enterkeyhint="done" aria-label="${esc(tr("sq.add"))}"></div>${fin ? `<div class="sqfin"><span>${esc(tr("sq.fin"))}</span><button type="button" class="btn" data-sqfin="ok">${esc(NEXT.encours.l)}</button><button type="button" class="ghost" data-sqfin="no">Plus tard</button></div>` : ""}</div>`;
   }
+  // ---------- Reclasser les sous-quêtes : glisser la poignée ⠿ (doigt ou souris) ----------
+  // l'élément saisi se soulève et suit le doigt, les autres s'écartent ; au lâcher il se pose à sa place
+  function sqDragInit(root, done){
+    root.addEventListener("pointerdown", e=>{
+      const g = e.target.closest(".sqgrip"); if(!g || e.button>0) return;
+      const li = g.closest(".sqli"), ul = li && li.parentElement; if(!ul) return;
+      e.preventDefault(); e.stopPropagation();
+      const lis = [...ul.children], from = lis.indexOf(li), u0 = ul.getBoundingClientRect().top;
+      const tops = lis.map(x => x.getBoundingClientRect().top - u0), hs = lis.map(x => x.offsetHeight), h = hs[from];
+      const sp = (()=>{ for(let p = ul.parentElement; p; p = p.parentElement){ const o = getComputedStyle(p).overflowY; if((o==="auto"||o==="scroll") && p.scrollHeight > p.clientHeight) return p; } return document.scrollingElement; })();
+      let y0 = e.clientY - u0, to = from, py = e.clientY, raf = 0, moved = false;
+      try { g.setPointerCapture(e.pointerId); } catch(_){}
+      li.classList.add("sqlift"); ul.classList.add("sqdragging"); vib(10);
+      lis.forEach(x => { if(x!==li) x.style.transition = "transform .18s cubic-bezier(.3,.9,.4,1)"; });
+      const paint = () => {
+        const uy = py - ul.getBoundingClientRect().top, dy = uy - y0; if(Math.abs(dy) > 3) moved = true;
+        li.style.transform = `translateY(${dy}px) scale(1.02)`;
+        const c = tops[from] + dy + h/2; let n = 0;
+        for(let i=0;i<lis.length;i++){ if(i===from) continue; if(c > tops[i] + hs[i]/2) n++; }
+        if(n!==to){ to = n; vib(5); }
+        lis.forEach((x,i) => { if(i===from) return; let s = 0; if(from<to && i>from && i<=to) s = -h; if(from>to && i<from && i>=to) s = h; x.style.transform = s ? `translateY(${s}px)` : ""; });
+      };
+      const auto = () => { raf = 0; const r = sp===document.scrollingElement ? {top:0, bottom:innerHeight} : sp.getBoundingClientRect();
+        const v = py < r.top+48 ? -Math.ceil((r.top+48-py)/6) : py > r.bottom-48 ? Math.ceil((py-r.bottom+48)/6) : 0;
+        if(v){ sp.scrollTop += v; paint(); raf = requestAnimationFrame(auto); } };
+      const mv = ev => { py = ev.clientY; paint(); if(!raf) raf = requestAnimationFrame(auto); };
+      const up = () => {
+        g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); cancelAnimationFrame(raf);
+        // l'élément glisse jusqu'à sa nouvelle place, puis la liste est réécrite dans le nouvel ordre
+        let fy = 0; if(to>from) for(let i=from+1;i<=to;i++) fy += hs[i]; else for(let i=to;i<from;i++) fy -= hs[i];
+        li.style.transition = "transform .16s ease-out"; li.style.transform = `translateY(${fy}px)`;
+        setTimeout(()=>{ lis.forEach(x => { x.style.transition = ""; x.style.transform = ""; }); li.classList.remove("sqlift"); ul.classList.remove("sqdragging");
+          if(to!==from && moved){ const ids = lis.map(x=>x.dataset.e); ids.splice(to, 0, ids.splice(from, 1)[0]); if(soundOn && themeId!=="fl") pencil(); done(ids, ul); } }, 170);
+      };
+      g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+    });
+    // clavier : Alt + ↑ / ↓ déplace la sous-quête qui a le focus
+    root.addEventListener("keydown", e=>{
+      if(!e.altKey || (e.key!=="ArrowUp" && e.key!=="ArrowDown")) return;
+      const li = e.target.closest(".sqli"); if(!li) return; e.preventDefault();
+      const lis = [...li.parentElement.children], i = lis.indexOf(li), j = i + (e.key==="ArrowUp" ? -1 : 1); if(j<0 || j>=lis.length) return;
+      const ids = lis.map(x=>x.dataset.e); ids.splice(j, 0, ids.splice(i, 1)[0]); done(ids, li.parentElement, li.dataset.e);
+    });
+  }
+  const sqReorder = (l, ids) => ids.map(id => l.find(x=>x.id===id)).filter(Boolean).concat(l.filter(x=>!ids.includes(x.id)));
+  sqDragInit($("#list"), (ids, ul, keep) => { const id = ul.closest(".sqdrop").dataset.id; sqListChange(id, l => sqReorder(l, ids));
+    if(keep) setTimeout(()=>{ const b = document.querySelector(`.sqdrop[data-id="${CSS.escape(id)}"] .sqli[data-e="${CSS.escape(keep)}"] .sqck`); if(b) b.focus(); }, 30); });
   // Cocher, ajouter ou retirer depuis la liste : enregistré tout de suite
   function sqListChange(id, fn, focusNew){
     const it = items.find(x=>x.id===id); if(!it) return;
@@ -3517,6 +3613,34 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function openNotes(){ $("#np").hidden = false; npClosing = false; scroll(true); setTimeout(()=>{ const t=$("#e_n"); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length,t.value.length); }, 60); }
   async function closeNotes(){ if(!npOpen() || npClosing) return; npClosing = true; notesPrev(); await scroll(false); npClosing = false; $("#np").hidden = true; $("#e_nb").focus(); }
   $("#e_nb").addEventListener("click", openNotes);
+  // Saisie des notes : Entrée continue une liste (« • », « - », « 1. », « ☐ ») ; Entrée sur une puce vide la retire
+  const NLI = /^(\s*)([•\-*–]|\d+[.)]|☐|☑)\s/;
+  function npSet(t, v, a, b){ t.focus(); t.setSelectionRange(0, t.value.length); if(!document.execCommand || !document.execCommand("insertText", false, v)) t.value = v; t.setSelectionRange(a, b===undefined ? a : b); t.dispatchEvent(new Event("input", {bubbles:true})); }
+  $("#e_n").addEventListener("keydown", e=>{
+    if(e.key!=="Enter" || e.shiftKey || e.isComposing) return;
+    const t = e.target, p = t.selectionStart; if(p!==t.selectionEnd) return;
+    const v = t.value, ls = v.lastIndexOf("\n", p-1)+1, line = v.slice(ls, p), m = line.match(NLI); if(!m) return;
+    e.preventDefault();
+    if(line.trim()===m[0].trim()){ npSet(t, v.slice(0, ls)+v.slice(p), ls); return; } // puce vide : fin de la liste
+    let mk = m[2]; if(/^\d/.test(mk)) mk = (parseInt(mk)+1)+mk.replace(/^\d+/,""); if(mk==="☑") mk = "☐";
+    const ins = "\n"+m[1]+mk+" "; npSet(t, v.slice(0,p)+ins+v.slice(p), p+ins.length);
+  });
+  // bouton « • Liste » : ajoute ou retire la puce des lignes sélectionnées
+  $("#np_li").addEventListener("pointerdown", e=>e.preventDefault()); // garde le clavier ouvert
+  $("#np_li").addEventListener("click", ()=>{
+    const t = $("#e_n"), v = t.value, a = t.selectionStart, b = t.selectionEnd;
+    const ls = v.lastIndexOf("\n", a-1)+1, le0 = v.indexOf("\n", b), le = le0<0 ? v.length : le0;
+    const lines = v.slice(ls, le).split("\n"), all = lines.every(l => /^\s*•\s/.test(l) || !l.trim());
+    const out = lines.map(l => all ? l.replace(/^(\s*)•\s/, "$1") : (/^\s*•\s/.test(l) ? l : l.replace(/^(\s*)/, "$1• "))).join("\n");
+    const end = ls+out.length; npSet(t, v.slice(0, ls)+out+v.slice(le), a===b ? end : ls, end);
+  });
+  // Téléphone : quand le clavier s'ouvre, le parchemin se raccourcit pour que le texte reste visible
+  function npFit(){ const sc = document.querySelector(".np-scroll"); if(!sc) return; sc.style.height = "";
+    if(!npOpen() || !window.visualViewport) return;
+    const vv = visualViewport, r = $("#np").getBoundingClientRect(), avail = vv.height + vv.offsetTop - r.top - 10;
+    if(avail < r.height*.9) sc.style.height = Math.max(150, avail)+"px"; }
+  if(window.visualViewport){ visualViewport.addEventListener("resize", npFit); visualViewport.addEventListener("scroll", npFit); }
+  $("#e_n").addEventListener("focus", ()=>setTimeout(npFit, 350));
   $("#np_x").addEventListener("click", closeNotes);
   $("#np_ok").addEventListener("click", closeNotes);
   $("#np").addEventListener("click", e=>{ if(e.target.id==="np") closeNotes(); });
@@ -3944,17 +4068,33 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const f = pinF; if(!f) return;
     const wrap = document.querySelector(`.rowwrap[data-id="${CSS.escape(f.id)}"]`);
     if(!wrap){ pinF = null; render(); return; }
-    wrap.scrollIntoView({block:"nearest"});
-    const to = wrap.getBoundingClientRect(), a = f.from;
+    // l'écran défile en même temps que la page vole : la caméra suit la fiche jusqu'à sa place (plus de saut avant l'animation)
+    const wr = document.querySelector(".wrap"), sc = themeId==="fl" && wr && getComputedStyle(wr).overflowY==="auto" ? wr : document.scrollingElement;
+    const vr = sc===document.scrollingElement ? {top:0, bottom:innerHeight} : sc.getBoundingClientRect();
+    const bar = document.querySelector(".bar"), head = vr.top + (bar && getComputedStyle(bar).position==="sticky" ? bar.offsetHeight : 0); // la barre des onglets reste collée en haut
+    const r0 = wrap.getBoundingClientRect(), m = 16;
+    let d = 0; if(r0.top < head + m) d = r0.top - head - m; else if(r0.bottom > vr.bottom - m) d = r0.bottom - vr.bottom + m;
+    const s0 = sc.scrollTop, maxS = sc.scrollHeight - sc.clientHeight; d = Math.max(-s0, Math.min(maxS - s0, d));
+    const a = f.from;
     const g = document.createElement("div"); g.className = "foldpage"; g.innerHTML = `<span>${esc(f.title)}</span>`;
     Object.assign(g.style, {left:a.left+"px", top:a.top+"px", width:a.width+"px", height:a.height+"px"});
     document.body.appendChild(g);
-    const mid = {left:(a.left+(to.left-a.left)*.25)+"px", top:(a.top+a.height/2-to.height/2+(to.top-(a.top+a.height/2-to.height/2))*.25)+"px", width:(a.width+(to.width-a.width)*.3)+"px", height:to.height+"px", borderRadius:"6px", offset:.45};
-    g.animate([{left:a.left+"px", top:a.top+"px", width:a.width+"px", height:a.height+"px", borderRadius:"10px"}, mid,
-      {left:to.left+"px", top:to.top+"px", width:to.width+"px", height:to.height+"px", borderRadius:"6px"}], {duration:600, easing:"cubic-bezier(.45,0,.25,1)", fill:"forwards"})
-      .onfinish = () => { f.land = true; const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(f.id)}"]`); if(w){ w.classList.add("land"); hammerNail(w); }
-        g.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"}).onfinish = () => g.remove();
-        setTimeout(()=>{ if(pinF===f) pinF = null; }, 1300); };
+    const D = 640 + Math.min(260, Math.abs(d)*.35), t0 = performance.now();
+    const ez = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2, 3)/2;               // page : douce au départ, posée à l'arrivée
+    const es = t => t<.08 ? 0 : 1-Math.pow(1-Math.min(1,(t-.08)/.82), 3);    // écran : démarre juste après la page, freine avant elle
+    const L = (x, y, k) => x+(y-x)*k;
+    const step = now => {
+      const t = Math.min(1, (now-t0)/D), k = ez(t);
+      if(d) sc.scrollTop = s0 + d*es(t);
+      const to = wrap.isConnected ? wrap.getBoundingClientRect() : r0;        // la cible bouge avec le défilement : on la relit à chaque image
+      const h = L(a.height, to.height, Math.min(1, k/.45)), arc = Math.sin(Math.PI*k)*-18;
+      Object.assign(g.style, {left:L(a.left, to.left, k)+"px", top:(L(a.top + a.height/2, to.top + to.height/2, k) - h/2 + arc)+"px", width:L(a.width, to.width, Math.min(1, k*1.3))+"px", height:h+"px", borderRadius:L(10, 6, k)+"px"});
+      if(t < 1) return requestAnimationFrame(step);
+      f.land = true; const w = document.querySelector(`.rowwrap[data-id="${CSS.escape(f.id)}"]`); if(w){ w.classList.add("land"); hammerNail(w); }
+      g.animate([{opacity:1},{opacity:0}], {duration:120, fill:"forwards"}).onfinish = () => g.remove();
+      setTimeout(()=>{ if(pinF===f) pinF = null; }, 1300);
+    };
+    requestAnimationFrame(step);
   }
   // Après « Rouvrir » : on passe sur l'onglet À l'affiche et on ouvre la fiche de la chronique rouverte
   // Une animation lancée va jusqu'au bout avant la suite : on attend que plus rien ne bouge
@@ -4017,6 +4157,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       renderSq();
     }
   });
+  sqDragInit($("#sq_ul"), (ids, ul, keep) => { sqDraft = sqReorder(sqDraft, ids); renderSq(); liveSave(true);
+    if(keep){ const b = $("#sq_ul").querySelector(`.sqli[data-e="${CSS.escape(keep)}"] .sqck`); if(b) b.focus(); } });
   $("#sq_finok").addEventListener("click", ()=>{ if(editing && !editing.isNew) return liveMove("termine"); setPill("p_st","termine"); $("#editForm").requestSubmit(); });
   $("#sq_finno").addEventListener("click", ()=>{ sqFinNo = true; renderSq(); });
   function askClose(){
@@ -4482,37 +4624,114 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const r=e.target.closest(".row"); if(r && e.target===r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openById(r.dataset.id); }
     if(r && e.target===r && (e.key==="ContextMenu" || (e.shiftKey && e.key==="F10"))){ e.preventDefault(); cxOpen(r.dataset.id, r, true); } });
 
-  // Glisser du doigt : à droite = étape suivante, à gauche = abandonner
-  let sw = null;
+  // ---------- Glisser une ligne : tiroirs d'actions rapides (style Mail) ----------
+  // À droite : tiroir d'étape (Partir / Accomplir / Rouvrir + Accomplir directement ou Remettre à l'affiche).
+  // À gauche : ⋯ (petite liste de l'appui long), Brûler, Abandonner. Glisser loin = action du bout du tiroir.
+  // Relâché à mi-course, le tiroir reste ouvert : un toucher sur un bouton agit, ailleurs il se referme.
+  const SWB = 84;
+  let sw = null, swOpen = null;
+  const swShort = s => s.replace(/\s*[▶✓↺]$/,"");
+  function swBtns(it, side){
+    const st = stOf(it), n = NEXT[st], open = isOpen(it);
+    const b = (k, ic, l, cls) => `<button type="button" class="swb ${cls}" data-swa="${k}" aria-label="${esc(l)}" tabindex="-1"><span class="swi" aria-hidden="true">${ic}</span><span class="swl">${esc(l)}</span></button>`;
+    if(side==="R"){ let h = b("next", actIc(n.to)||"▶", swShort(n.l), "main "+(n.c||"re"));
+      if(st==="backlog") h += b("ok", actIc("termine")||"✓", TT("Accomplir direct","Boucler direct"), "ok2 swcf");
+      else if(st==="encours") h += b("bk", actIc("backlog")||"↺", TT("À l'affiche","Sur le radar"), "bk");
+      return h; }
+    let h = b("more", `<b class="dots3">•••</b>`, "Plus", "plus");
+    h += b("del", delIc(), TT("Brûler","Pulvériser"), "del swcf");
+    if(open) h += b("ab", `<b class="abx">✗</b>`, TT("Abandonner","Larguer"), "ab main");
+    return h;
+  }
+  function swSetup(w, it){
+    const row = w.querySelector(".row"), hR = w.querySelector(".hintR"), hL = w.querySelector(".hintL");
+    hR.innerHTML = swBtns(it, "R"); hL.innerHTML = swBtns(it, "L");
+    const hh = row.offsetHeight + "px"; hR.style.height = hL.style.height = hh;
+    hR.classList.add("on"); hL.classList.add("on");
+    return {R: hR.children.length*SWB, L: hL.children.length*SWB, fullL: !!hL.querySelector(".main")};
+  }
+  function swPaint(s, x, anim){
+    const {w, r} = s, hR = w.querySelector(".hintR"), hL = w.querySelector(".hintL");
+    [r, hR, hL].forEach(el => el.style.transition = anim ? `transform ${anim}ms cubic-bezier(.22,1.2,.36,1), width ${anim}ms cubic-bezier(.22,1.2,.36,1), opacity ${anim}ms` : "none");
+    r.style.transform = x ? `translateX(${x}px)` : "";
+    hR.style.width = Math.max(0, x)+"px"; hL.style.width = Math.max(0, -x)+"px";
+    hR.style.opacity = x>0 ? 1 : 0; hL.style.opacity = x<0 ? 1 : 0;
+    const pR = Math.min(1, Math.max(0, x)/s.tw.R), pL = Math.min(1, Math.max(0, -x)/s.tw.L);
+    hR.style.setProperty("--p", pR.toFixed(3)); hL.style.setProperty("--p", pL.toFixed(3));
+  }
+  function swFull(s, x){
+    const W = s.w.offsetWidth, full = x>0 ? x > Math.max(s.tw.R+60, W*.55) : (s.tw.fullL && -x > Math.max(s.tw.L+60, W*.6));
+    const h = s.w.querySelector(x>0 ? ".hintR" : ".hintL"), o = s.w.querySelector(x>0 ? ".hintL" : ".hintR");
+    h.classList.toggle("full", full); o.classList.remove("full");
+    if(full!==!!s.full){ vib(full ? 12 : 6); if(full) h.querySelector(".main").animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}], {duration:220, easing:"ease-out"}); }
+    s.full = full; return full;
+  }
+  function swClose(anim){
+    const s = swOpen; swOpen = null; if(!s || !s.w.isConnected) return;
+    s.w.classList.remove("swopen"); swPaint(s, 0, anim===0 ? 0 : 260);
+    const w = s.w; setTimeout(()=>{ if(swOpen && swOpen.w===w) return; w.querySelectorAll(".hintL,.hintR").forEach(h=>{ h.classList.remove("on","full"); h.innerHTML = ""; h.style.transition = ""; }); s.r.style.transition = ""; }, anim===0 ? 0 : 280);
+  }
   $("#list").addEventListener("pointerdown", e=>{
-    if(e.pointerType!=="touch" || e.target.closest(".act,.sqpill")) return;
+    if(e.pointerType!=="touch" || e.target.closest(".act,.sqpill,.sqdrop,.swb")) return;
     const r = e.target.closest(".row"); if(!r) return;
-    sw = {r, x:e.clientX, y:e.clientY, dx:0, on:false};
+    const w = r.parentElement;
+    if(swOpen && swOpen.w!==w) swClose();
+    sw = {r, w, x:e.clientX, y:e.clientY, dx:0, on:false, base: swOpen && swOpen.w===w ? swOpen.x : 0, t:performance.now(), vx:0, lx:e.clientX, lt:performance.now()};
   });
   $("#list").addEventListener("pointermove", e=>{
     if(!sw) return;
     const dx = e.clientX-sw.x, dy = e.clientY-sw.y;
-    if(!sw.on){ if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ sw = null; return; } if(Math.abs(dx)<12) return; sw.on = true; sw.r.classList.add("drag"); }
-    const w = sw.r.parentElement, canL = !!w.querySelector(".hintL").textContent;
-    const x = dx<0 && !canL ? dx/4 : dx;
-    sw.dx = dx; sw.r.style.transform = `translateX(${x}px)`;
-    const past = dx>90 || (dx<-90 && canL); if(past && !sw.past) vib(10); sw.past = past;   // petit clic au seuil du glisser
-    w.querySelector(".hintR").style.opacity = dx>0 ? Math.min(1,dx/90) : 0;
-    w.querySelector(".hintL").style.opacity = dx<0 && canL ? Math.min(1,-dx/90) : 0;
+    if(!sw.on){ if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ sw = null; return; } if(Math.abs(dx)<12) return;
+      const it = items.find(x=>x.id===sw.r.dataset.id); if(!it || busy.has(it.id)){ sw = null; return; }
+      sw.on = true; sw.r.classList.add("drag"); sw.w.classList.add("swiping"); if(!(swOpen && swOpen.w===sw.w)) sw.tw = swSetup(sw.w, it); else sw.tw = swOpen.tw; swOpen = null; }
+    const now = performance.now(); if(now-sw.lt>0){ sw.vx = (e.clientX-sw.lx)/(now-sw.lt); sw.lx = e.clientX; sw.lt = now; }
+    let x = sw.base + dx; const lim = sw.w.offsetWidth - 24;
+    if(Math.abs(x) > lim) x = Math.sign(x)*(lim + (Math.abs(x)-lim)/5);   // élastique au bout
+    sw.dx = x; swPaint(sw, x); swFull(sw, x);
   });
-  function endSwipe(){
+  function endSwipe(e){
     if(!sw) return;
-    const {r, dx, on} = sw; sw = null;
-    r.classList.remove("drag"); r.style.transform = "";
-    r.parentElement.querySelectorAll(".hintL,.hintR").forEach(x=>x.style.opacity = 0);
-    if(!on) return;
-    r.dataset.swiped = "1"; setTimeout(()=>{ delete r.dataset.swiped; }, 60);
-    const it = items.find(x=>x.id===r.dataset.id); if(!it) return;
-    if(dx>90) move(it.id, NEXT[stOf(it)].to);
-    else if(dx<-90 && isOpen(it)) move(it.id, "annule");
+    const s = sw; sw = null;
+    s.r.classList.remove("drag"); s.w.classList.remove("swiping");
+    if(!s.on) return;
+    s.r.dataset.swiped = "1"; setTimeout(()=>{ delete s.r.dataset.swiped; }, 80);
+    const it = items.find(x=>x.id===s.r.dataset.id), x = s.dx, cancel = e && e.type==="pointercancel";
+    if(!it || cancel){ swOpen = s; return swClose(); }
+    if(s.full){ const h = s.w.querySelector(x>0 ? ".hintR" : ".hintL"); swOpen = s; swPaint(s, x>0 ? s.w.offsetWidth : -s.w.offsetWidth, 200);
+      setTimeout(()=>{ swClose(0); swAct(it, x>0 ? "next" : "ab", true); }, 190); return; }
+    // relâché : le tiroir s'ouvre s'il est sorti d'au moins un tiers (ou lancé d'un coup sec), sinon il se referme
+    const side = x>0 ? "R" : "L", tw = s.tw[side], fling = Math.abs(s.vx) > .45 && Math.sign(s.vx)===Math.sign(x);
+    if(Math.abs(x) > tw/3 || (fling && Math.abs(x) > 24)){ const to = x>0 ? tw : -tw; s.x = to; swOpen = s; s.w.classList.add("swopen"); swPaint(s, to, 340); if(soundOn) (themeId==="fl" ? snd("clic") : pencil()); }
+    else { swOpen = s; swClose(); }
   }
   $("#list").addEventListener("pointerup", endSwipe);
   $("#list").addEventListener("pointercancel", endSwipe);
+  // toucher un bouton du tiroir
+  $("#list").addEventListener("click", e=>{
+    const b = e.target.closest(".swb"); if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const w = b.closest(".rowwrap"), it = w && items.find(x=>x.id===w.dataset.id); if(!it) return swClose();
+    const k = b.dataset.swa;
+    if(b.classList.contains("swcf") && !b.classList.contains("sure")){ // confirmation : le bouton s'élargit et demande « Sûr ? »
+      b.closest(".hintL,.hintR").querySelectorAll(".sure").forEach(x=>{ x.classList.remove("sure"); });
+      b.classList.add("sure"); b.dataset.l = b.querySelector(".swl").textContent; b.querySelector(".swl").textContent = "Sûr ?"; vib(8); return; }
+    swAct(it, k, false);
+  }, true);
+  function swAct(it, k, swiped){
+    const row = document.querySelector(`.rowwrap[data-id="${CSS.escape(it.id)}"] .row`);
+    if(!swiped) swClose();
+    const go = fn => setTimeout(fn, swiped ? 0 : 290);
+    if(k==="next") return go(()=>move(it.id, NEXT[stOf(it)].to));
+    if(k==="ok") return go(()=>cxMove(it.id, "termine"));
+    if(k==="bk") return go(()=>cxMove(it.id, "backlog"));
+    if(k==="ab") return isOpen(it) && go(()=>move(it.id, "annule"));
+    if(k==="del") return go(()=>delAnim(it.id, ()=>{ remove(it.id); toast(`« ${it.titre} » ${tr("mv.suppr")}`, it); }));
+    if(k==="more") return go(()=>{ if(row) cxOpen(it.id, row, true); });
+  }
+  // un toucher ailleurs, un défilement ou un changement d'onglet referme le tiroir ouvert
+  window.addEventListener("pointerdown", e=>{ if(swOpen && !e.target.closest(".swb") && !(e.target.closest(".rowwrap")===swOpen.w && e.pointerType==="touch")) swClose(); }, true);
+  $("#list").addEventListener("click", e=>{ if(swOpen && e.target.closest(".row") && e.target.closest(".rowwrap")===swOpen.w && !sw){ e.stopPropagation(); e.preventDefault(); swClose(); } }, true);
+  window.addEventListener("scroll", ()=>{ if(swOpen && !sw) swClose(); }, {capture:true, passive:true});
 
   // ---------- Appui long / clic droit sur une ligne : petite liste d'actions ----------
   let lpT = null, cxAt = 0, cxId = null, cxArm = true; // cxArm : le doigt qui a ouvert la liste est relevé
