@@ -583,6 +583,10 @@ html[data-theme="fl"] .row:not(.drag):active,html[data-theme="fl"] .ev:active{fi
 .sheet.rw-platine .sh-foot{background:rgba(214,225,236,.95)}
 .sh-head{display:flex;align-items:center;gap:8px;padding:12px 10px 4px 18px}
 .sh-head h2{flex:1;margin:0;font-family:var(--fd);font-size:20px}
+#editForm.is-new #mt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#editForm.is-new .sh-head>.dd{flex:1;min-width:0}
+#editForm.is-new .sh-head>.dd .pop{left:0;right:auto}
+.sh-tools #e_ok{min-height:40px;padding:6px 14px;font-size:15px;white-space:nowrap}
 .x{cursor:pointer;width:42px;height:42px;border-radius:8px;border:none;background:transparent;color:var(--soft);font-size:28px;line-height:1}
 .sh-body{overflow:auto;padding:4px 18px 14px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
 .sh-foot{display:flex;gap:8px;align-items:center;padding:10px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(226,207,160,.95);border-radius:0 0 10px 10px}
@@ -3715,6 +3719,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#mt").textContent = isNew ? "Nouvelle chronique" : "Fiche de chronique";
     $("#e_ok").textContent = isNew ? "Ajouter une chronique" : "Enregistrer";
     $("#editForm").classList.toggle("is-new", !!isNew); $("#leave").hidden = true;
+    // nouvelle chronique : le statut prend la place du titre de la fiche, le bouton de création celle du statut (demande de Pascal)
+    { const hd = $("#editForm .sh-head"), tl = $("#editForm .sh-tools"), dd = $("#b_st").parentElement, ok = $("#e_ok");
+      if(isNew){ hd.insertBefore(dd, $("#mt")); tl.prepend(ok); } else if(dd.parentElement!==tl){ tl.prepend(dd); $("#e_close").after(ok); } }
     $("#editForm").classList.toggle("live", !isNew); $("#sqSec .sqadd").classList.remove("on"); liveSync();
     $("#e_t").value = it.titre||"";
     rwTiles(); $("#p_dif").innerHTML = pillsH(DIF.filter(o=>o.id),"dif"); setPill("p_rw", it.recompense||"cuivre"); setPill("p_dif", it.difficulte||"facile"); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id); catFold(true);
