@@ -2334,12 +2334,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         if(n!==to){ to = n; vib(5); }
         lis.forEach((x,i) => { if(i===from) return; let s = 0; if(from<to && i>from && i<=to) s = -h; if(from>to && i<from && i>=to) s = h; x.style.transform = s ? `translateY(${s}px)` : ""; });
       };
-      const auto = () => { raf = 0; const r = sp===document.scrollingElement ? {top:0, bottom:innerHeight} : sp.getBoundingClientRect();
-        const v = py < r.top+48 ? -Math.ceil((r.top+48-py)/6) : py > r.bottom-48 ? Math.ceil((py-r.bottom+48)/6) : 0;
-        if(v){ sp.scrollTop += v; paint(); raf = requestAnimationFrame(auto); } };
-      const mv = ev => { py = ev.clientY; paint(); if(!raf) raf = requestAnimationFrame(auto); };
+      // pendant le déplacement, plus rien ne défile (fiche, liste, page) : seul l'élément saisi bouge (demande de Pascal)
+      const stopT = ev => { if(ev.cancelable) ev.preventDefault(); };
+      document.addEventListener("touchmove", stopT, {passive:false, capture:true});
+      const frz = sp && sp!==document.scrollingElement ? sp : null, ov = frz && frz.style.overflowY; if(frz) frz.style.overflowY = "hidden";
+      const mv = ev => { py = ev.clientY; paint(); };
       const up = () => {
         g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); cancelAnimationFrame(raf);
+        document.removeEventListener("touchmove", stopT, {capture:true}); if(frz) frz.style.overflowY = ov || "";
         // l'élément glisse jusqu'à sa nouvelle place, puis la liste est réécrite dans le nouvel ordre
         let fy = 0; if(to>from) for(let i=from+1;i<=to;i++) fy += hs[i]; else for(let i=to;i<from;i++) fy -= hs[i];
         li.style.transition = "transform .16s ease-out"; li.style.transform = `translateY(${fy}px)`;
