@@ -2725,7 +2725,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const qTypeOf = lab => { const f = fold(String(lab||"").trim()); const t = QTYPES.find(([k,l]) => fold(l)===f || k===f); return t ? t[0] : ""; };
   // ---------- Niveaux (18 = 6 rangs × 3 échelons) et boosters de citations à débloquer ----------
   // Expérience = gains au barème d'origine arrondis au multiple de 5 (5 au moins), plafonnée à 300 par semaine (lundi-dimanche), le surplus ne compte pas
-  const LVL = [0,42,98,161,231,315,406,504,616,728,847,973,1113,1260,1414,1575,1750,1932];
+  const LVL = [0,84,196,322,462,630,812,1008,1232,1456,1694,1946,2226,2520,2828,3150,3500,3864];   // seuils ×2 (choix de Pascal, plafond 300/semaine)
   const PKB = [5,6,7,8,9,10,11,12,12,13,14,15,16,17,18,19,20];   // taille de base du booster gagné au niveau l (PKB[l-1]), ± 30 % au tirage
   const XPW = 300, ROM = ["I","II","III"], COMP_AT = 3;
   const lvlIdx = t => { let k = 0; LVL.forEach((s,j)=>{ if(t>=s) k = j; }); return k; };
