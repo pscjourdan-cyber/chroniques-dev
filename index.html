@@ -646,7 +646,18 @@ textarea.fi{min-height:84px;resize:vertical}
 .scroll-btn.has{align-items:flex-start;padding-top:8px;padding-bottom:8px;flex-basis:100%}
 .scroll-btn.has .scroll-ic{margin-top:3px}
 .scroll-btn #e_nprev{display:flex;flex-direction:column;min-width:0;white-space:normal}
-.scroll-btn.has .np-t{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;font-size:16px;line-height:1.45;color:#2a1d12;overflow-wrap:anywhere}
+.scroll-btn.has #e_nprev{flex:1 1 auto}
+.scroll-btn.has .np-t{max-height:5.8em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;font-size:16px;line-height:1.45;color:#2a1d12;overflow-wrap:anywhere}
+.np-t .nck{display:inline-block;vertical-align:-3px;width:18px;height:18px;margin:0 7px 0 0;border:2px solid #6a5640;border-radius:3px;background:rgba(255,250,235,.85);cursor:pointer;position:relative}
+.np-t .nck::after{content:"";position:absolute;inset:-9px -6px}
+.scroll-btn .np-t span{white-space:inherit;overflow:visible;text-overflow:clip}
+.scroll-btn .np-t .nln{display:flex;align-items:center;gap:8px;-webkit-line-clamp:unset;overflow:visible}.scroll-btn .np-t .nln .nck{flex:none;margin:0}
+.np-t .nln.ok{color:var(--soft);text-decoration:line-through;text-decoration-color:rgba(155,44,31,.7)}
+.np-t .nln.ok .nck{border-color:#9b2c1f;background:#9b2c1f}
+.np-t .nln.ok .nck::before{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fbe9d0;font:700 12px/1 system-ui}
+html[data-theme="fl"] .np-t .nck{border-color:#5a5046;background:#2a251f}
+html[data-theme="fl"] .np-t .nln.ok .nck{border-color:#c4561d;background:#e8b923}
+html[data-theme="fl"] .np-t .nln.ok .nck::before{color:#1e1a16}
 .scroll-btn .np-more{font:italic 13px var(--fb);color:var(--soft);margin-top:3px}
 .scroll-btn .np-more[hidden]{display:none}
 .sq{display:flex;flex-direction:column;gap:4px}
@@ -736,8 +747,9 @@ html[data-theme="fl"] .sqfin{background:rgba(232,185,35,.16);border-color:rgba(1
 .np textarea{width:100%;box-sizing:border-box;min-height:200px;max-height:50vh;resize:vertical;background:rgba(255,251,238,.72);border:none;border-radius:6px;padding:10px 12px;font:17.5px/1.6 var(--fb);color:#2a1d12;outline:none;box-shadow:inset 0 1px 4px rgba(90,60,20,.22);overflow-wrap:anywhere;tab-size:4;scroll-padding:12px}
 .np textarea::placeholder{color:rgba(106,86,64,.6);font-style:italic}
 .np-foot{align-items:center;gap:8px}
-.np-tools{display:flex;gap:6px;margin-right:auto}
-.np-tools button{cursor:pointer;min-width:40px;min-height:38px;padding:4px 10px;border:1px solid rgba(106,86,64,.45);border-radius:8px;background:rgba(255,251,238,.6);color:var(--ink);font:700 15px var(--fb)}
+.np-tools{display:flex;gap:6px;margin-right:auto;flex:none}
+.np-foot .btn{min-width:0;flex:0 1 auto}
+.np-tools button{white-space:nowrap;cursor:pointer;min-width:40px;min-height:38px;padding:4px 10px;border:1px solid rgba(106,86,64,.45);border-radius:8px;background:rgba(255,251,238,.6);color:var(--ink);font:700 15px var(--fb)}
 .np-tools button:active{transform:scale(.94)}
 .np-cnt{font:12.5px var(--fb);color:var(--soft);white-space:nowrap}
 html[data-theme="fl"] .np-tools button{border-radius:3px;border-color:#5a5046;background:#e6e1d6;font-family:"Barlow Condensed",var(--fb)}
@@ -1697,7 +1709,7 @@ html[data-theme="fl"] :is(body,.decor,.decor>*,.wrap,.fab),html[data-theme="fl"]
         <div class="np-paper">
           <div class="np-head"><h3 id="np_t">Notes</h3><button type="button" class="x" id="np_x" aria-label="Fermer les notes">×</button></div>
           <textarea id="e_n" aria-labelledby="np_t" placeholder="Idées, auteur, réalisateur, matériel à prévoir…"></textarea>
-          <div class="np-foot"><span class="np-tools"><button type="button" id="np_li" title="Met des puces (•) au début des lignes ; Entrée continue la liste" aria-label="Liste à puces">• Liste à puces</button></span><button class="btn" type="button" id="np_ok" data-t="notes.fermer">Refermer le parchemin</button></div>
+          <div class="np-foot"><span class="np-tools"><button type="button" id="np_li" title="Met une case à cocher (☐) au début des lignes ; Entrée ajoute la case suivante ; touche une case pour la cocher" aria-label="Liste à cocher">☐ Cases à cocher</button></span><button class="btn" type="button" id="np_ok" data-t="notes.fermer">Refermer le parchemin</button></div>
         </div>
         <div class="np-rod" aria-hidden="true"></div>
       </div>
@@ -3605,7 +3617,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Parchemin des notes
   function notesPrev(){
     const v = $("#e_n").value.trim(), b = $("#e_nb"), t = b.querySelector(".np-t"), m = b.querySelector(".np-more");
-    b.classList.toggle("has", !!v); t.textContent = v ? v.replace(/[ \t]+/g," ").replace(/\n{2,}/g,"\n") : tr("notes.ouvrir");
+    b.classList.toggle("has", !!v);
+    if(!v) t.textContent = tr("notes.ouvrir");
+    else t.innerHTML = $("#e_n").value.split("\n").map((l, i) => { if(!l.trim()) return null; l = l.replace(/[ \t]+/g," ").trim();
+      const m = l.match(/^([☐☑])\s?(.*)$/); if(!m) return `<span class="nln">${esc(l)}</span>`;
+      return `<span class="nln${m[1]==="☑"?" ok":""}"><span class="nck" data-ln="${i}" role="checkbox" aria-checked="${m[1]==="☑"}" aria-label="${esc(m[2])}"></span>${esc(m[2])}</span>`; }).filter(x=>x!==null).join("");
     m.textContent = tr("notes.suite"); m.hidden = true;
     if(v) requestAnimationFrame(()=>{ m.hidden = t.scrollHeight <= t.clientHeight + 2; });
   }
@@ -3626,7 +3642,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   let npClosing = false;
   function openNotes(){ $("#np").hidden = false; npClosing = false; scroll(true); setTimeout(()=>{ const t=$("#e_n"); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length,t.value.length); }, 60); }
   async function closeNotes(){ if(!npOpen() || npClosing) return; npClosing = true; notesPrev(); await scroll(false); npClosing = false; $("#np").hidden = true; $("#e_nb").focus(); }
-  $("#e_nb").addEventListener("click", openNotes);
+  $("#e_nb").addEventListener("click", e=>{
+    const c = e.target.closest(".nck");
+    if(c){ e.preventDefault(); const t = $("#e_n"); t.value = npTick(t.value, +c.dataset.ln); notesPrev(); vib(8); if(soundOn && themeId!=="fl") pencil();
+      t.dispatchEvent(new Event("input", {bubbles:true})); if(editing && !editing.isNew) liveSave(true); return; }
+    openNotes(); });
   // Saisie des notes : Entrée continue une liste (« • », « - », « 1. », « ☐ ») ; Entrée sur une puce vide la retire
   const NLI = /^(\s*)([•\-*–]|\d+[.)]|☐|☑)\s/;
   function npSet(t, v, a, b){ t.focus(); t.setSelectionRange(0, t.value.length); if(!document.execCommand || !document.execCommand("insertText", false, v)) t.value = v; t.setSelectionRange(a, b===undefined ? a : b); t.dispatchEvent(new Event("input", {bubbles:true})); }
@@ -3639,14 +3659,25 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     let mk = m[2]; if(/^\d/.test(mk)) mk = (parseInt(mk)+1)+mk.replace(/^\d+/,""); if(mk==="☑") mk = "☐";
     const ins = "\n"+m[1]+mk+" "; npSet(t, v.slice(0,p)+ins+v.slice(p), p+ins.length);
   });
-  // bouton « • Liste » : ajoute ou retire la puce des lignes sélectionnées
+  // bouton « ☐ Liste à cocher » : ajoute ou retire la case des lignes sélectionnées (une puce « • » existante devient une case)
+  const NCK = /^(\s*)[☐☑•]\s?/;
   $("#np_li").addEventListener("pointerdown", e=>e.preventDefault()); // garde le clavier ouvert
   $("#np_li").addEventListener("click", ()=>{
     const t = $("#e_n"), v = t.value, a = t.selectionStart, b = t.selectionEnd;
     const ls = v.lastIndexOf("\n", a-1)+1, le0 = v.indexOf("\n", b), le = le0<0 ? v.length : le0;
-    const lines = v.slice(ls, le).split("\n"), all = lines.every(l => /^\s*•\s/.test(l) || !l.trim());
-    const out = lines.map(l => all ? l.replace(/^(\s*)•\s/, "$1") : (/^\s*•\s/.test(l) ? l : l.replace(/^(\s*)/, "$1• "))).join("\n");
+    const lines = v.slice(ls, le).split("\n"), all = lines.some(l => l.trim()) && lines.every(l => /^\s*[☐☑]\s?/.test(l) || !l.trim());
+    const out = lines.map(l => all ? l.replace(/^(\s*)[☐☑]\s?/, "$1") : (/^\s*[☐☑]/.test(l) ? l : l.replace(NCK, "$1").replace(/^(\s*)/, "$1☐ "))).join("\n");
     const end = ls+out.length; npSet(t, v.slice(0, ls)+out+v.slice(le), a===b ? end : ls, end);
+  });
+  // cocher / décocher la ligne n (dans le texte des notes)
+  function npTick(v, n){ const L = v.split("\n"); if(L[n]==null) return v; L[n] = L[n].replace(/^(\s*)([☐☑])/, (m, sp, c) => sp+(c==="☐" ? "☑" : "☐")); return L.join("\n"); }
+  // dans le journal ouvert : un toucher sur la case (début de ligne) la coche
+  $("#e_n").addEventListener("click", e=>{
+    const t = e.target, p = t.selectionStart; if(p!==t.selectionEnd) return;
+    const v = t.value, ls = v.lastIndexOf("\n", p-1)+1, m = v.slice(ls).match(/^(\s*)[☐☑]/); if(!m) return;
+    const at = ls + m[1].length; if(p < at || p > at+1) return;
+    const n = v.slice(0, ls).split("\n").length - 1, le0 = v.indexOf("\n", ls), le = le0<0 ? v.length : le0;
+    npSet(t, npTick(v, n), le); vib(8); if(soundOn && themeId!=="fl") pencil();
   });
   // Téléphone : quand le clavier s'ouvre, le parchemin se raccourcit pour que le texte reste visible
   function npFit(){ const sc = document.querySelector(".np-scroll"); if(!sc) return; sc.style.height = "";
