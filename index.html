@@ -1508,9 +1508,11 @@ svg.ic-sas .hatch{transform-origin:16px 14px}
 @keyframes cxIn{from{opacity:0;transform:scale(.96)}}
 /* ---------- Sélection multiple (appui long puis toucher d'autres lignes) ---------- */
 .mck{display:none;position:absolute;left:13px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;z-index:3;place-items:center;font-weight:900;font-size:15px;line-height:1;box-sizing:border-box;color:transparent;border:2.5px solid #6b4320;background:rgba(255,248,230,.85);pointer-events:none}
-body.msel #list .mck,body.mpre #list .mck,#cxm .cxlift.mon .mck{display:grid}
-body.msel #list .row,body.mpre #list .row,#cxm .cxlift.mon .row{padding-left:50px}
-body.msel #list .nail,body.mpre #list .nail,#cxm .cxlift.mon .nail{display:none}
+body.msel #list .mck,#list .rowwrap.mon .mck{display:grid}
+body.msel #list .row,#list .rowwrap.mon .row{padding-left:50px}
+body.msel #list .nail,#list .rowwrap.mon .nail{display:none}
+#cxm.cxfree{pointer-events:none}
+#cxm.cxfree #cx,#cxm.cxfree #cxp{pointer-events:auto}
 body.msel #list .c-a{opacity:.3;filter:grayscale(1);pointer-events:none}
 body.msel #list{padding-bottom:96px}
 body.msel .fab{display:none}
@@ -1523,13 +1525,6 @@ html[data-theme="fl"] .mck{border:2px solid #4a5258;background:#1a1e21}
 html[data-theme="fl"] .rowwrap.mon .mck{background:#ff8a1e;border-color:#ffb56b;color:#1b0d02;box-shadow:0 0 10px rgba(255,138,30,.8)}
 html[data-theme="fl"] .rowwrap.mon .row{background:linear-gradient(170deg,#e8d6bf,#cdb89c);box-shadow:inset 0 0 0 2px #ff8a1e}
 html[data-theme="fl"] .rowwrap.mon{box-shadow:0 0 0 2px #ff8a1e,0 0 14px rgba(255,138,30,.45)}
-/* menu de l'appui long dans la liste : voile léger et sans flou, cases des autres lignes bien visibles pour la sélection multiple */
-body.mpre #cxm .cxbg{background:rgba(12,6,2,.22);-webkit-backdrop-filter:none;backdrop-filter:none}
-body.mpre #list .rowwrap .mck{border:3px solid #fff8e6;background:rgba(43,26,12,.55);box-shadow:0 0 0 2px #8a1c14,0 0 10px rgba(255,240,200,.8);animation:mckPulse 1.2s ease-in-out infinite alternate}
-html[data-theme="fl"] body.mpre #list .rowwrap .mck{border-color:#ffb56b;background:rgba(255,138,30,.18);box-shadow:0 0 0 2px #1b0d02,0 0 12px rgba(255,138,30,.9)}
-@keyframes mckPulse{from{transform:scale(1)}to{transform:scale(1.12)}}
-@media (prefers-reduced-motion:reduce){body.mpre #list .rowwrap .mck{animation:none}}
-#cx .mhint{font-size:12.5px;opacity:.75;padding:4px 10px 8px;font-weight:400;font-style:italic;line-height:1.25}
 #mtop{position:fixed;left:0;right:0;top:0;z-index:18;display:flex;align-items:center;gap:6px;padding:0 10px;font-weight:700;animation:mtIn .2s ease-out;box-sizing:border-box}
 #mtop button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}
 #mtop .x{width:44px;height:44px;border-radius:50%;font-size:24px;display:grid;place-items:center}
@@ -2192,7 +2187,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 
   // ---------- État ----------
   let items = [], tab = "backlog", view = "list", anchor = new Date(), editing = null;
-  const msel = new Set(); let mselOn = false; // sélection multiple (voir plus bas)
+  const msel = new Set(); let mselOn = false, mpreId = null; // sélection multiple (voir plus bas)
   let sort = {k:"date", d:1}, q = "", fcat = "", lateOnly = false;
   let col = null, local = false, ready = false, synced = false, hold = 0, justAdded = null, pinF = null;
   // Mode essai : lien ?essai (ou bouton de l'écran de connexion), sans compte, données gardées sur l'appareil.
@@ -2576,7 +2571,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const gainH = (i, st) => st==="termine" ? `<span class="gn got" title="${esc(cap(tr("unites")))} gagnées"><span class="coin or" aria-hidden="true"></span>+${gainOf(i)}</span>` : st==="annule" || !RW[i.recompense] ? "" : `<span class="gn" title="Valeur : ${calcGain(i)} ${esc(tr("unites"))} (${esc(lbl(REW,i.recompense))}, ${esc(lbl(DIF,i.difficulte))})"><span class="coin or" aria-hidden="true"></span><b>${calcGain(i)}</b></span>`;
   function row(i){
     const st = stOf(i), c = catOf(i.cat), n = NEXT[st];
-    return `<div class="rowwrap${waitHid(i) ? " wt" : ""}${mselOn && msel.has(i.id) ? " mon" : ""}${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR"></div><div class="hintL"></div>
+    return `<div class="rowwrap${waitHid(i) ? " wt" : ""}${(mselOn && msel.has(i.id)) || mpreId===i.id ? " mon" : ""}${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR"></div><div class="hintL"></div>
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
       <i class="nail" aria-hidden="true"></i><span class="mck" aria-hidden="true">✓</span><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span>${subLine(i)}${waitChip(i)}</span><span class="rd">${gainH(i, st)}</span>
       <span class="c-w">${dateCell(i)}</span>
@@ -5120,20 +5115,25 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const it = items.find(x=>x.id===id); if(!it || busy.has(id) || hold) return;
     cxClose(); cxId = id; cxAt = Date.now(); cxArm = !!armed;
     vib(15);
-    cxm.innerHTML = `<div class="cxbg" data-cxx></div>`;
     const w = anchorEl && (anchorEl.closest(".rowwrap") || anchorEl), r = w && w.getBoundingClientRect();
-    if(w && w.classList.contains("rowwrap")){ const cl = w.cloneNode(true);
+    // liste : pas de voile ni de ligne soulevée, la ligne est juste cochée, la page défile toujours et toucher une autre ligne lance la sélection multiple
+    const free = view==="list" && w && w.classList.contains("rowwrap") && !!w.closest("#list");
+    cxm.classList.toggle("cxfree", free);
+    cxm.innerHTML = free ? "" : `<div class="cxbg" data-cxx></div>`;
+    if(free){ mpreSet(id); }
+    else if(w && w.classList.contains("rowwrap")){ const cl = w.cloneNode(true);
       cl.classList.add("cxlift"); cl.classList.remove("pin","pinfold","land"); cl.removeAttribute("data-id"); cl.querySelectorAll("[data-id]").forEach(x=>x.removeAttribute("data-id")); cl.querySelectorAll(".sqdrop").forEach(x=>x.remove());
       cl.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`; cl.setAttribute("aria-hidden","true"); cxm.appendChild(cl); }
     const m = document.createElement("div"); m.id = "cx"; m.setAttribute("role","menu"); m.setAttribute("aria-label", `Actions pour « ${it.titre} »`);
     m.innerHTML = cxItems(it); cxm.appendChild(m);
-    // la ligne soulevée est déjà cochée : toucher une autre ligne derrière le voile lance la sélection multiple
-    const lift = cxm.querySelector(".cxlift"); if(lift && view==="list"){ lift.classList.add("mon"); document.body.classList.add("mpre"); m.insertAdjacentHTML("afterbegin", `<div class="mhint">Touche d'autres lignes pour les sélectionner aussi</div>`); }
-    cxm.hidden = false; document.body.classList.add("lock");
+    cxm.hidden = false; if(!free) document.body.classList.add("lock");
     cxPlace(m, w || anchorEl, true);
     const f = m.querySelector(".it"); if(f) f.focus({preventScroll:true});
   }
-  function cxClose(){ document.body.classList.remove("mpre"); if(cxm.hidden) return; cxm.hidden = true; cxm.innerHTML = ""; cxId = null; if($("#m").hidden) document.body.classList.remove("lock"); }
+  // ligne cochée par l'appui long, en attente d'une 2e ligne (le menu peut s'être refermé au défilement)
+  function mpreSet(id){ mpreClear(); mpreId = id; const w = document.querySelector(`#list .rowwrap[data-id="${CSS.escape(id)}"]`); if(w) w.classList.add("mon"); }
+  function mpreClear(){ if(!mpreId) return; const w = document.querySelector(`#list .rowwrap[data-id="${CSS.escape(mpreId)}"]`); if(w && !mselOn) w.classList.remove("mon"); mpreId = null; }
+  function cxClose(keep){ if(!keep) mpreClear(); if(cxm.hidden) return; cxm.hidden = true; cxm.innerHTML = ""; cxId = null; if($("#m").hidden) document.body.classList.remove("lock"); }
   function cxPop(kind, btn, it){
     const old = cxm.querySelector("#cxp"); if(old){ const same = old.dataset.k===kind; old.remove(); cxm.querySelectorAll("#cx .sel").forEach(x=>x.classList.remove("sel")); if(same) return; }
     btn.classList.add("sel");
@@ -5163,10 +5163,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   cxm.addEventListener("click", e=>{
     if(!cxArm || Date.now()-cxAt < 300){ e.preventDefault(); e.stopPropagation(); return; } // pas de clic fantôme quand on relève le doigt
-    if(e.target.closest("[data-cxx]")){
-      const id0 = cxId, w2 = view==="list" && document.elementsFromPoint(e.clientX, e.clientY).map(x=>x.closest && x.closest("#list .rowwrap[data-id]")).find(Boolean);
-      if(w2 && id0 && w2.dataset.id!==id0 && !busy.has(w2.dataset.id)){ cxClose(); return mselStart([id0, w2.dataset.id]); }
-      return cxClose(); }
+    if(e.target.closest("[data-cxx]")) return cxClose();
     const it = items.find(x=>x.id===cxId); if(!it) return cxClose();
     const v = e.target.closest("[data-cxv]");
     if(v){ const k = cxm.querySelector("#cxp").dataset.k, val = v.dataset.cxv;
@@ -5416,8 +5413,18 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(Date.now() - mselEat < 450) return;  // fin d'un glisser : pas de clic en plus
     mselToggle(w.dataset.id);
   }, true);
+  // ligne cochée par l'appui long : toucher une autre ligne = sélection multiple ; la même ligne ou ailleurs = on annule
+  window.addEventListener("click", e=>{
+    if(mselOn || !mpreId || (e.target.closest && e.target.closest("#cx,#cxp"))) return;
+    if(!cxm.hidden && (!cxArm || Date.now()-cxAt < 300)){ e.preventDefault(); e.stopPropagation(); return; } // clic fantôme du doigt qui se relève
+    const w = e.target.closest && e.target.closest("#list .rowwrap[data-id]"), id0 = mpreId;
+    if(w){ e.preventDefault(); e.stopPropagation(); cxClose(); if(w.dataset.id!==id0 && !busy.has(w.dataset.id) && items.some(x=>x.id===id0)) mselStart([id0, w.dataset.id]); return; }
+    cxClose();
+  }, true);
+  // défiler pour chercher une 2e ligne : le menu se range, la ligne reste cochée
+  window.addEventListener("scroll", ()=>{ if(mpreId && !cxm.hidden && Date.now()-cxAt > 250) cxClose(true); }, {capture:true, passive:true});
   window.addEventListener("contextmenu", e=>{ if(mselOn && e.target.closest && e.target.closest("#list")){ e.preventDefault(); e.stopPropagation(); } }, true);
-  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && mselOn){ e.stopPropagation(); const p = $("#mplus"); if(p){ p.remove(); const v = $("#mveil"); if(v) v.remove(); return; } mselExit(); } }, true);
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !mselOn && mpreId && cxm.hidden){ mpreClear(); return; } if(e.key==="Escape" && mselOn){ e.stopPropagation(); const p = $("#mplus"); if(p){ p.remove(); const v = $("#mveil"); if(v) v.remove(); return; } mselExit(); } }, true);
 
   // ---------- Tuto de première connexion (relançable depuis le profil) ----------
   // ---------- Accueil des amis : question générique, essai repris, exemples, invitation, installation, confidentialité, suppression du compte ----------
