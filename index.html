@@ -1669,6 +1669,39 @@ html[data-theme="fl"] .lcard{background:#d8d2c4;color:#1e1a16;border-color:#5a4a
 html[data-theme="fl"] .lul li,html[data-theme="fl"] .ladd{border-top-color:#9a9284}
 html[data-theme="fl"] .lul .lck{border-color:rgba(30,26,22,.6)}
 html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
+/* Lignes plus denses (choix de Pascal, maquette A) : titre sur toute la largeur, en dessous valeur en pièces, date et bouton compact */
+.board .row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ti ti ti" "rd w a";row-gap:0;column-gap:12px;padding:5px 8px 2px 14px;min-height:0}
+.board .row .ti{grid-area:ti;line-height:1.25}
+.board .row>.rd{grid-area:rd;display:inline-flex;align-items:center;gap:5px;margin:0;white-space:nowrap}
+.board .row .gn{gap:4px;font-size:13px;opacity:.9}
+.board .row .gn .coin.or{width:18px;height:18px;flex:none}
+.board .row .c-w{grid-area:w;text-align:left;font-size:13.5px}
+.board .row .c-w>*{padding-top:0;padding-bottom:0}
+.board .row .c-a{grid-area:a}
+.board .row .act:has(.aic){flex-direction:row;gap:4px;min-height:26px;padding:0 4px}
+.board .row .act .aic{width:26px;height:22px}
+.board .row .act .ic-livre{width:30px;height:26px;margin:-2px -2px}
+.board .row .act .alab{font-size:12.5px}
+.board{gap:6px}
+@media(min-width:601px){.thead{display:flex;gap:14px;padding:0 14px 0 20px}.thead>span:last-child{display:none}}
+.board .row .nail{top:3px;left:3px}
+/* En-tête resserré (maquette C) : « + Liste » rejoint la barre d'outils, onglets, saisie et vues moins hauts */
+.tools .lchip{padding:4px 12px;min-height:34px;font-size:14.5px}
+.lists:empty{display:none}
+.tab{min-height:32px}
+.views button{min-height:32px}
+.add{padding:5px}
+.add input{min-height:38px;padding:5px 10px}
+@media(max-width:600px){
+  .tab{min-height:32px;padding:2px 6px}
+  .views button{min-height:32px;padding:2px 9px}
+  .tools{gap:6px}
+  .tools .icon,.tools .sortw{width:36px;height:34px}
+  .add{padding:4px}
+  .add input{min-height:38px}
+  .add button{min-height:38px;height:38px;width:38px;min-width:38px}
+  .bar{gap:5px}
+}
 </style>
 </head>
 <body>
@@ -1742,6 +1775,7 @@ html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
       <option value="rew:1">Récompense +</option><option value="rew:-1">Récompense −</option>
       <option value="dif:1">Difficulté +</option><option value="dif:-1">Difficulté −</option>
     </select></label>
+    <button type="button" class="lchip add" id="lsAddB" data-ladd aria-expanded="false" hidden>＋ Liste</button>
     <div class="views" role="group" aria-label="Affichage">
       <button type="button" data-view="list">Liste</button>
       <button type="button" data-view="week">Semaine</button>
@@ -2296,12 +2330,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const lsCur = () => lists.find(l=>l.id===lsOpen);
   function renderLists(force){
     const box = $("#lists"); if(!box) return;
-    const show = ready && view==="list"; box.hidden = !show; if(!show) return;
+    const show = ready && view==="list", ab = $("#lsAddB");
+    if(ab){ ab.hidden = !show; ab.classList.toggle("on", lsAdd); ab.setAttribute("aria-expanded", lsAdd); }
+    box.hidden = !show || (!lists.length && !lsAdd); if(!show) return;
     const sg = JSON.stringify([lists, lsOpen, lsAdd, lsConf, themeId]); if(!force && sg===lsSig) return; lsSig = sg;
     const L = lsCur(); if(lsOpen && !L) lsOpen = "";
-    let h = `<div class="lchips" role="toolbar" aria-label="Petites listes">` + lists.map(l=>{ const el = l.el||[], n = el.filter(x=>x.ok).length;
+    let h = !lists.length ? "" : `<div class="lchips" role="toolbar" aria-label="Petites listes">` + lists.map(l=>{ const el = l.el||[], n = el.filter(x=>x.ok).length;
       return `<button type="button" class="lchip${l.id===lsOpen?" on":""}" data-lch="${esc(l.id)}" aria-expanded="${l.id===lsOpen}"><span class="lic">${esc(l.ic||"📝")}</span>${esc(l.nom||"Liste")}${el.length ? `<small>${n}/${el.length}</small>` : ""}</button>`; }).join("")
-      + `<button type="button" class="lchip add${lsAdd?" on":""}" data-ladd aria-expanded="${lsAdd}">＋ Liste</button></div>`;
+      + `</div>`;
     if(lsAdd) h += `<div class="lpre">${LPRE.map(([ic,nom],k)=>`<button type="button" class="lchip" data-lpre="${k}"><span class="lic">${ic}</span>${nom ? esc(nom) : "Autre…"}</button>`).join("")}</div>`;
     if(L){ const el = L.el||[], nok = el.filter(x=>x.ok).length;
       h += `<div class="lcard"><div class="lhd"><span class="lic">${esc(L.ic||"📝")}</span><input class="lnom" data-lnom value="${esc(L.nom||"")}" maxlength="40" aria-label="Nom de la liste"><span class="lsp">${esc(TT("sans pièce","sans crédit"))}</span></div>
@@ -2326,6 +2362,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(t.closest("[data-ldel]")){ lsConf = true; return renderLists(); }
     if((b = t.closest("[data-lrm]"))){ lsConf = false; if(b.dataset.lrm==="1"){ lists = lists.filter(l=>l!==L); lsOpen = ""; snd("supprimer"); saveLists(); } return renderLists(); }
   });
+  $("#lsAddB").addEventListener("click", ()=>{ lsAdd = !lsAdd; lsConf = false; renderLists(); });
   $("#lists").addEventListener("keydown", e=>{
     const L = lsCur(); if(!L || e.key!=="Enter") return;
     if(e.target.matches("[data-lnew]")){ e.preventDefault(); const v = e.target.value.trim(); if(!v) return; e.target.value = ""; (L.el = L.el||[]).push({id:uid(), t:v, ok:false}); saveLists(); renderLists(); const f = $("#lists [data-lnew]"); if(f) f.focus(); }
@@ -2400,7 +2437,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   // C3 : lignes fantômes à la forme des vraies lignes (thème compris) tant que les données n'ont pas répondu
   function skelH(){
-    return [70,46,84,58,64].map((p,k)=>`<div class="rowwrap sk" style="--k:${k}" aria-hidden="true"><div class="row sk"><i class="nail"></i><span class="ti"><span class="skb" style="width:${p}%"></span><span class="rd"><span class="skb sc"></span><span class="skb sd"></span></span></span><span class="c-w"><span class="skb sw"></span></span><span class="c-a"><span class="skb sa"></span></span></div></div>`).join("") + `<p class="skcap">${esc(tr("chargement"))}</p>`;
+    return [70,46,84,58,64].map((p,k)=>`<div class="rowwrap sk" style="--k:${k}" aria-hidden="true"><div class="row sk"><i class="nail"></i><span class="ti"><span class="skb" style="width:${p}%"></span></span><span class="rd"><span class="skb sc"></span></span><span class="c-w"><span class="skb sw"></span></span><span class="c-a"><span class="skb sa"></span></span></div></div>`).join("") + `<p class="skcap">${esc(tr("chargement"))}</p>`;
   }
   // B5 : petite pose de la mascotte sur un onglet vide (âne qui broute / Bloub qui flotte, qui dort sur En route…)
   function emptyArt(t){
@@ -2458,12 +2495,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     return `<span class="due ${c}" title="${esc(fmt(i.echeance))}">${esc(t)}</span>`;
   }
   // Gain en pièces sur la ligne : à venir (pièce + montant au barème actuel) ou obtenu (+N)
-  const gainH = (i, st) => st==="termine" ? `<span class="gn got" title="${esc(cap(tr("unites")))} gagnées">+${gainOf(i)}</span>` : st==="annule" || !RW[i.recompense] ? "" : `<span class="gn">${coinH(i.recompense)}<b>${calcGain(i)}</b></span>`;
+  const gainH = (i, st) => st==="termine" ? `<span class="gn got" title="${esc(cap(tr("unites")))} gagnées"><span class="coin or" aria-hidden="true"></span>+${gainOf(i)}</span>` : st==="annule" || !RW[i.recompense] ? "" : `<span class="gn" title="Valeur : ${calcGain(i)} ${esc(tr("unites"))} (${esc(lbl(REW,i.recompense))}, ${esc(lbl(DIF,i.difficulte))})"><span class="coin or" aria-hidden="true"></span><b>${calcGain(i)}</b></span>`;
   function row(i){
     const st = stOf(i), c = catOf(i.cat), n = NEXT[st];
     return `<div class="rowwrap${waitHid(i) ? " wt" : ""}${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR"></div><div class="hintL"></div>
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
-      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span><span class="rd">${gainH(i, st)}${cransH(i.difficulte)}</span>${subLine(i)}${waitChip(i)}</span>
+      <i class="nail" aria-hidden="true"></i><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span>${subLine(i)}${waitChip(i)}</span><span class="rd">${gainH(i, st)}</span>
       <span class="c-w">${dateCell(i)}</span>
       <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${actIc(n.to) ? actIc(n.to)+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div>${sqOpen.has(i.id) && (sqOf(i).length || sqForce.has(i.id)) ? sqDrop(i) : ""}</div>`;
   }
