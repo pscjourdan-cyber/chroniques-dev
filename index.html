@@ -1697,7 +1697,7 @@ html[data-theme="fl"] :is(body,.decor,.decor>*,.wrap,.fab),html[data-theme="fl"]
         <div class="np-paper">
           <div class="np-head"><h3 id="np_t">Notes</h3><button type="button" class="x" id="np_x" aria-label="Fermer les notes">×</button></div>
           <textarea id="e_n" aria-labelledby="np_t" placeholder="Idées, auteur, réalisateur, matériel à prévoir…"></textarea>
-          <div class="np-foot"><span class="np-tools"><button type="button" id="np_li" title="Liste à puces (Entrée continue la liste)" aria-label="Liste à puces">• Liste</button></span><button class="btn" type="button" id="np_ok" data-t="notes.fermer">Refermer le parchemin</button></div>
+          <div class="np-foot"><span class="np-tools"><button type="button" id="np_li" title="Met des puces (•) au début des lignes ; Entrée continue la liste" aria-label="Liste à puces">• Liste à puces</button></span><button class="btn" type="button" id="np_ok" data-t="notes.fermer">Refermer le parchemin</button></div>
         </div>
         <div class="np-rod" aria-hidden="true"></div>
       </div>
@@ -3764,13 +3764,14 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     p.animate([{transform:"translate(0,0) scale(.3)",opacity:0},{transform:`translate(${dx*.3}px,${dy*.3}px) scale(.9)`,opacity:.95,offset:.25},{transform:`translate(${dx}px,${dy}px) scale(${o.s||1.8})`,opacity:0}], {duration:o.d||700, delay:o.delay||0, easing:"ease-out", fill:"forwards"}).onfinish = () => p.remove(); }
   let drN = 0;
   function armNail(wrap){ const s = drillStage(wrap), k = "de"+(++drN); snd("perceuse");
+    const hy = Math.max(420, Math.round(s.y) + 300); // le câble monte toujours au-delà du haut de l'écran, même pour une ligne tout en bas
     const rv = s.add(`<div style="position:absolute;left:-6.5px;top:-6.5px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f2e6d2,#b9875a 45%,#5a3418);border:1.5px solid #120d09;box-shadow:0 1px 2px #000;transform:scale(0)"></div>`).firstChild;
     const dn = s.add(`<svg width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible"><defs>
       <radialGradient id="${k}b" cx=".38" cy=".3"><stop offset="0" stop-color="#f29150"/><stop offset=".55" stop-color="#c4561d"/><stop offset="1" stop-color="#5e2309"/></radialGradient>
       <linearGradient id="${k}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a280b"/><stop offset=".35" stop-color="#f29150"/><stop offset=".55" stop-color="#c4561d"/><stop offset="1" stop-color="#5e2309"/></linearGradient>
       <linearGradient id="${k}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3e3832"/><stop offset=".4" stop-color="#f2eee6"/><stop offset="1" stop-color="#5a534a"/></linearGradient></defs>
       <g stroke="#120d09" stroke-width="1.8" stroke-linejoin="round">
-      <path class="hose" d="M2 -60 C 2 -110, 60 -120, 50 -190 S 90 -300, 70 -420" fill="none" stroke="#120d09" stroke-width="8" stroke-linecap="round"/><path d="M2 -60 C 2 -110, 60 -120, 50 -190 S 90 -300, 70 -420" fill="none" stroke="#3a332b" stroke-width="4.6"/><path d="M1 -61 C 1 -111, 59 -121, 49 -191 S 89 -301, 69 -421" fill="none" stroke="#8a8072" stroke-width="1" stroke-dasharray="3 9"/>
+      <path class="hose" d="M2 -60 C 2 -110, 60 -120, 50 -190 S 90 -300, 70 -420 L 72 -${hy}" fill="none" stroke="#120d09" stroke-width="8" stroke-linecap="round"/><path d="M2 -60 C 2 -110, 60 -120, 50 -190 S 90 -300, 70 -420 L 72 -${hy}" fill="none" stroke="#3a332b" stroke-width="4.6"/><path d="M1 -61 C 1 -111, 59 -121, 49 -191 S 89 -301, 69 -421 L 71 -${hy+1}" fill="none" stroke="#8a8072" stroke-width="1" stroke-dasharray="3 9"/>
       <rect x="-3.5" y="-13" width="7" height="13" fill="url(#${k}c)"/><rect x="-6" y="-17" width="12" height="4.5" rx="1" fill="#2a241e"/>
       <rect x="-10" y="-36" width="20" height="20" rx="4" fill="url(#${k}r)"/><path d="M-10 -26 h20" stroke="#4a1a06" stroke-width="2"/>
       <rect x="-15" y="-30" width="5" height="6" rx="1" fill="#2a241e"/>
