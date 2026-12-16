@@ -628,9 +628,9 @@ textarea.fi{min-height:84px;resize:vertical}
   .sh-body .fi{min-height:38px;padding:6px 9px}
   .sh-body .pills .pill{min-height:34px;padding:3px 10px;font-size:14px;gap:5px}
   .sec+.sec{padding-top:8px}
-  #p_cat,#p_dif,#p_date,#p_rw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px;margin-right:-14px}
-  #p_cat::-webkit-scrollbar,#p_dif::-webkit-scrollbar,#p_date::-webkit-scrollbar,#p_rw::-webkit-scrollbar{display:none}
-  #p_cat .pill,#p_dif .pill,#p_date .pill,#p_rw .pill{flex:none}
+  #p_cat,#p_dif,#p_date,#p_rw,#p_rec{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px;margin-right:-14px}
+  #p_cat::-webkit-scrollbar,#p_dif::-webkit-scrollbar,#p_date::-webkit-scrollbar,#p_rw::-webkit-scrollbar,#p_rec::-webkit-scrollbar{display:none}
+  #p_cat .pill,#p_dif .pill,#p_date .pill,#p_rw .pill,#p_rec .pill{flex:none}
   .dateline{display:flex;flex-direction:column;gap:6px}
   .scroll-btn{min-height:36px}
   .gain{font-size:14px;margin:-2px 0 0}
@@ -1238,7 +1238,7 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 .det[hidden]{display:none}
 .det::after{content:" ▾"}.det[aria-expanded="true"]::after{content:" ▴"}
 .sheet.fold #catFields,.sheet.fold #e_link{display:none}
-#p_cat.end,#p_dif.end,#p_date.end,#p_rw.end{-webkit-mask-image:none!important;mask-image:none!important}
+#p_cat.end,#p_dif.end,#p_date.end,#p_rw.end,#p_rec.end{-webkit-mask-image:none!important;mask-image:none!important}
 /* A6 : catégorie repliée (seule la choisie, ▾ pour changer), liste dépliée sur plusieurs lignes */
 #p_cat.cf .pill:not([aria-pressed="true"]){display:none}#p_cat.cf .pill[aria-pressed="true"]::after{content:"▾";margin-left:6px;opacity:.7}
 #p_cat:not(.cf){flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;margin-right:0!important;padding-right:0!important}
@@ -1696,6 +1696,46 @@ html[data-theme="fl"] .wsec{font-family:"Barlow Condensed",sans-serif;letter-spa
 html[data-theme="fl"] .wsec .wr{font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;color:#e8b923}
 html[data-theme="fl"] .wchip{background:#2a241e;color:#e8d9a8}
 html[data-theme="fl"] .wchip.hot{background:#e8b923;color:#1e1a16}
+/* ---------- Plus tard (sommeil) et chroniques qui reviennent ---------- */
+.wic.lune{color:#3b4a7a}
+.wsec .wic.lune{color:#b9c6ff}
+#cx .wic.lune{color:inherit;width:20px;height:20px}
+.wchip.slc{background:#dfe2f0;color:#2e3a66}
+.wchip.wkc{background:#f6e3a8;color:#6b4a00;animation:wkIn .6s ease-out}
+.wchip.wkc .wic.lune{color:#b07a12}
+@keyframes wkIn{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+html[data-theme="fl"] .wchip.slc{background:#1d2a33;color:#8fe9ff}
+html[data-theme="fl"] .wchip.slc .wic.lune,html[data-theme="fl"] .wsec .wic.lune{color:#35e0ff}
+html[data-theme="fl"] .wchip.wkc{background:#ff8a1e;color:#1b0d02}
+html[data-theme="fl"] .wchip.wkc .wic.lune{color:#1b0d02}
+.recb{display:inline-block;margin-left:5px;font-size:12.5px;font-weight:700;white-space:nowrap;border-radius:999px;padding:1px 7px;color:#5a3a1a;background:rgba(176,136,80,.22)}
+html[data-theme="fl"] .recb{color:#0b6a80;background:rgba(53,224,255,.18)}
+.recrow{margin-top:10px}
+.recrow > .fl,.recde > .fl{display:block}
+.recde{margin-top:8px}
+.recnx{margin:6px 2px 0;font-size:13px;opacity:.75}
+#cxp .g.lt .c{justify-content:space-between}
+#cxp .g.lt .c small{font-size:12px;margin-left:auto;opacity:.75}
+#cxp .g.lt .c.wk{grid-column:1/-1;justify-content:center}
+#cxp .g.lt [data-cxdate]{position:relative}
+#cxDate{position:absolute;inset:0;opacity:0;width:100%;height:100%;pointer-events:none;border:0;padding:0}
+/* Saisie magique */
+.add{position:relative}
+.mgbk{position:absolute;pointer-events:none;overflow:hidden;white-space:pre;color:transparent;z-index:2;box-sizing:border-box;border:1px solid transparent}
+.mgbk .mk{border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.mk.d{background:rgba(70,130,220,.28)}.mk.r{background:rgba(230,180,30,.38)}.mk.f{background:rgba(200,50,40,.26)}.mk.c{background:rgba(60,160,70,.28)}
+#mg{position:fixed;z-index:1200;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:linear-gradient(170deg,#f6ead0,#e4cc98);border:2px solid #6b4320;color:#2a1d12;box-shadow:0 8px 24px rgba(0,0,0,.55);animation:cxIn .14s ease-out}
+#mg .mgt{font-size:13px;opacity:.75;margin:0 2px 7px}
+#mg .mgc{display:flex;flex-wrap:wrap;gap:7px}
+#mg .mgp{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:16px;background:#fff6e0;border:1.5px solid #b08850;font:inherit;font-weight:700;font-size:14.5px;color:#3a2614;cursor:pointer}
+#mg .mgp .coin{width:20px;height:20px}
+#mg .mgp .dot{width:10px;height:10px;border-radius:50%}
+#mg .mgp .x{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;opacity:.55;background:rgba(0,0,0,.08)}
+#mg .mgh{margin:9px 2px 0;font-size:12.5px;opacity:.7}
+html[data-theme="fl"] #mg{background:linear-gradient(170deg,#30363b,#22272b);border:2px solid #4a5258;border-radius:6px;color:#e9edf0}
+html[data-theme="fl"] #mg .mgp{background:#1a1e21;border-color:#4a5258;color:#e9edf0;border-radius:4px}
+html[data-theme="fl"] #mg .mgp .x{background:rgba(255,255,255,.1)}
+html[data-theme="fl"] .mk.d{background:rgba(53,224,255,.3)}html[data-theme="fl"] .mk.r{background:rgba(255,200,40,.38)}html[data-theme="fl"] .mk.f{background:rgba(255,90,60,.34)}html[data-theme="fl"] .mk.c{background:rgba(120,230,130,.3)}
 html[data-theme="fl"] .waitbtn{border-color:#8a7a5a}
 html[data-theme="fl"] .waitbtn[aria-pressed="true"]{background:#e8b923;border-color:#e8b923;box-shadow:0 0 0 3px rgba(232,185,35,.35)}
 html[data-theme="fl"] .waitbtn.flip .wic{animation:wPing .6s ease-out}
@@ -1884,6 +1924,8 @@ html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
       <section class="sec sq" id="sqSec"><div class="sqh"><span class="fl" id="sq_l">Sous-quêtes</span><span class="sqn" id="sq_n"></span><span class="sqbar" aria-hidden="true"><i id="sq_bar"></i></span><button type="button" id="sq_add2" aria-label="Ajouter">+</button></div><ul class="squl" id="sq_ul"></ul><div class="sqadd"><button type="button" class="sqplus" id="sq_plus" aria-label="Ajouter">+</button><input id="sq_new" maxlength="140" enterkeyhint="done" autocomplete="off"></div><div class="sqfin" id="sq_fin" hidden><span id="sq_fint"></span><button type="button" class="btn" id="sq_finok"></button><button type="button" class="ghost" id="sq_finno">Plus tard</button></div></section>
       <section class="sec">
         <div><span class="fl">Date prévue</span><div class="pills sm" id="p_date"></div><input class="fi" type="date" id="e_d" aria-label="Date précise" hidden style="margin-top:6px"></div>
+        <div class="recrow"><span class="fl">↻ Revient</span><div class="pills sm" id="p_rec" role="group" aria-label="Revient"></div>
+          <div class="recde" id="recDe" hidden><span class="fl">Compter depuis</span><div class="pills sm" id="p_recde" role="group" aria-label="Compter depuis"></div></div><p class="recnx" id="recNx" hidden></p></div>
       </section>
       <section class="sec">
         <div class="catsel"><span class="fl">Catégorie</span><div class="pills" id="p_cat"></div></div>
@@ -2142,7 +2184,38 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const isWait = i => !!i.attente && isOpen(i);
   const waitDue = i => isWait(i) && !!i.relance && i.relance <= today();   // relance arrivée : elle remonte dans la liste
   const waitHid = i => isWait(i) && !waitDue(i);                          // rangée dans la section repliée
-  const isLate = i => i.echeance && isOpen(i) && !isWait(i) && i.echeance < today();
+  // Plus tard (champ dort = "AAAA-MM-JJTHH:MM", heure locale) : la chronique dort à part, puis revient en tête de liste (3 jours au plus)
+  const nowL = () => { const d = new Date(); return ymd(d)+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+  const isSleep = i => !!i.dort && isOpen(i) && i.dort > nowL();
+  const isWoke = i => !!i.dort && isOpen(i) && i.dort <= nowL() && i.dort.slice(0,10) >= ymd(addDays(new Date(), -3));
+  const isLate = i => i.echeance && isOpen(i) && !isWait(i) && !isSleep(i) && i.echeance < today();
+  // Chroniques qui reviennent (champ rec = "1j", "1s", "2s", "1m", "3m", "6m", "1a" ; recDe = "ech" date prévue / "fin" accomplissement)
+  const REC = [{id:"",l:"Non"},{id:"1j",l:"Chaque jour",c:"1 j"},{id:"1s",l:"Chaque semaine",c:"1 sem."},{id:"2s",l:"Toutes les 2 semaines",c:"2 sem."},{id:"1m",l:"Chaque mois",c:"1 mois"},{id:"3m",l:"Tous les 3 mois",c:"3 mois"},{id:"6m",l:"Tous les 6 mois",c:"6 mois"},{id:"1a",l:"Chaque année",c:"1 an"}];
+  const RECDE = [{id:"ech",l:"la date prévue"},{id:"fin",l:"l'accomplissement"}];
+  function recAdd(s, r){ const d = parse(s), n = parseInt(r,10)||1, u = r.slice(-1);
+    if(u==="j") return ymd(addDays(d, n)); if(u==="s") return ymd(addDays(d, 7*n));
+    const t = new Date(d.getFullYear(), d.getMonth()+(u==="a" ? 12*n : n), 1), last = new Date(t.getFullYear(), t.getMonth()+1, 0).getDate();
+    return ymd(new Date(t.getFullYear(), t.getMonth(), Math.min(d.getDate(), last))); }
+  function recNextDate(it){ const t = today(); if(it.recDe==="fin" || !it.echeance) return recAdd(t, it.rec);
+    let d = recAdd(it.echeance, it.rec); for(let k=0; d<=t && k<800; k++) d = recAdd(d, it.rec); return d; }
+  let recNote = null;
+  // À l'enregistrement : une chronique qui revient et vient d'être accomplie fait naître la suivante ; rouverte (ou Annuler), la suivante encore intacte disparaît
+  function recPre(it){
+    const p = items.find(x=>x.id===it.id), r = {add:[], del:[]};
+    if(it.dort && !isSleep(it)) delete it.dort;   // réveillée puis touchée : elle redevient normale
+    if(it.rec && stOf(it)==="termine" && (!p || stOf(p)!=="termine")){
+      if(!(it.recNext && items.some(x=>x.id===it.recNext))){
+        const c = Object.assign({}, it, {id:uid(), statut:"backlog", cree:today(), fini:"", echeance:recNextDate(it), attente:"", attQui:"", relance:"", etapes:sqOf(it).map(x=>({id:uid(), t:x.t, ok:false}))});
+        delete c.gain; delete c.recNext; delete c.dort; if(!it.attente){ delete c.attente; delete c.attQui; delete c.relance; }
+        it.recNext = c.id; r.add.push(c); recNote = {t:Date.now(), txt:` · ↻ revient le ${fmtShort(c.echeance)}`};
+      }
+    } else if(p && stOf(p)==="termine" && stOf(it)!=="termine"){
+      const nx = p.recNext || it.recNext, c = nx && items.find(x=>x.id===nx);
+      if(c && stOf(c)==="backlog" && !sqDone(sqOf(c))) r.del.push(nx);
+      delete it.recNext;
+    }
+    return r;
+  }
   const calcGain = (i, rv, dm) => Math.round(((rv||REWV)[i.recompense]||1) * ((dm||DIFM)[i.difficulte]||1));
   // Une chronique accomplie garde le gain obtenu ce jour-là (champ gain) ; les anciennes sans gain suivent le barème d'origine
   const gainOf = i => stOf(i)==="termine" ? (typeof i.gain==="number" ? i.gain : calcGain(i, REWV0, DIFM0)) : calcGain(i);
@@ -2378,6 +2451,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   async function save(it){
     delete it.horizon;
+    const rc = recPre(it); rc.del.forEach(id=>remove(id));
+    if(rc.add.length) setTimeout(()=>rc.add.forEach(c=>save(c)), 0);
     const i = items.findIndex(x=>x.id===it.id);
     if(i>=0) items[i]=it; else items.push(it);
     render();
@@ -2543,7 +2618,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         const name = +m ? cap(MOISL[+m-1])+" "+y : "Sans date";
         return `<div class="mhead"><span>${name}</span><small>${g.length} chronique${g.length>1?"s":""} · <span class="coin or"></span>${pts}</small></div>` + g.map(row).join("");
       }).join("");
-    } else { const main = list.filter(i=>!waitHid(i)), wl = list.filter(waitHid); body = main.map(row).join("") + (wl.length ? waitSec(wl) : ""); }
+    } else { const sl = list.filter(isSleep), main = list.filter(i=>!waitHid(i) && !isSleep(i)), wl = list.filter(i=>waitHid(i) && !isSleep(i));
+      body = main.filter(isWoke).concat(main.filter(i=>!isWoke(i))).map(row).join("") + (sl.length ? sleepSec(sl) : "") + (wl.length ? waitSec(wl) : ""); }
     el.innerHTML = th + body;
     const pw = el.querySelector(".rowwrap.pin"); if(pw) requestAnimationFrame(()=>pw.scrollIntoView({block:"nearest", behavior:"smooth"})); // l'écran va à la nouvelle ligne pendant qu'elle se déroule
     if(pw) setTimeout(()=>{ const w = el.querySelector(`.rowwrap[data-id="${CSS.escape(pw.dataset.id)}"]`); if(w) hammerNail(w); }, 1000);
@@ -2551,6 +2627,21 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   // Chroniques en attente : un bandeau repliable en bas de l'onglet (état mémorisé), lignes grisées dessous
   let waitOpen = (()=>{ try { return localStorage.getItem("pq-wopen")==="1"; } catch(e){ return false; } })();
+  let sleepOpen = pref("pq-sopen", false);
+  const sleepL = () => TT("En sommeil", "En veille");
+  const IC_LUNE = `<svg class="wic lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.2a8.6 8.6 0 1 0 7.3 13.1A7.2 7.2 0 0 1 13.5 3.2z" fill="currentColor"/><path d="M16 4.5h3.6l-3.6 4h3.6M20.2 9.6h2.4l-2.4 2.7h2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const dortTxt = s => { const d = s.slice(0,10), h = +s.slice(11,13), mn = s.slice(14,16), hh = h+" h"+(mn!=="00" ? " "+mn : ""), n = daysTo(d);
+    return n<=0 ? (h>=17 ? "ce soir " : "aujourd'hui ")+hh : n===1 ? "demain "+hh : n<=6 ? JOURS[(parse(d).getDay()+6)%7]+" "+hh : fmtShort(d)+" "+hh; };
+  const sleepChip = i => isSleep(i) ? `<span class="wchip slc" title="${esc(sleepL())}">${IC_LUNE}<span>jusqu'à ${esc(dortTxt(i.dort))}</span></span>`
+    : isWoke(i) ? `<span class="wchip wkc" title="Revenue de « Plus tard »">${IC_LUNE}<span>${esc(TT("Réveillée","Sortie de veille"))}</span></span>` : "";
+  const recB = i => i.rec && isOpen(i) && (REC.find(x=>x.id===i.rec)||{}).c ? `<span class="recb" title="${esc(TT("Revient","Mission récurrente")+" : "+(REC.find(x=>x.id===i.rec).l).toLowerCase())}">↻ ${esc(REC.find(x=>x.id===i.rec).c)}</span>` : "";
+  function sleepSec(sl){
+    const nx = sl.map(i=>i.dort).sort()[0];
+    return `<button type="button" class="wsec ssec" data-ssec aria-expanded="${sleepOpen}">${IC_LUNE}<span class="wl">${esc(sleepL())}</span><span class="wn">${sl.length}</span>${!sleepOpen ? `<span class="wr" title="Prochain réveil"><span class="lg">prochaine </span>${esc(dortTxt(nx))}</span>` : ""}<span class="wch" aria-hidden="true">${sleepOpen?"▾":"▸"}</span></button>` + (sleepOpen ? sl.map(row).join("") : "");
+  }
+  // Toutes les 30 s : une chronique qui se réveille (ou s'endort) remet la liste à jour
+  { let sig = ""; const tick = () => { if(!ready) return; const s2 = items.filter(i=>i.dort).map(i=>i.id+(isSleep(i)?1:isWoke(i)?2:0)).join(); if(s2!==sig){ const first = !sig; sig = s2; if(!first) render(); } };
+    setInterval(tick, 30000); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) tick(); }); }
   function waitSec(wl){
     const nx = wl.map(i=>i.relance).filter(Boolean).sort()[0];
     return `<button type="button" class="wsec" data-wsec aria-expanded="${waitOpen}">${waitIc()}<span class="wl">${esc(waitL())}</span><span class="wn">${wl.length}</span>${!waitOpen && nx ? `<span class="wr" title="Prochaine relance"><span class="lg">relance </span>⟳ ${esc(relTxt(nx))}</span>` : ""}<span class="wch" aria-hidden="true">${waitOpen?"▾":"▸"}</span></button>` + (waitOpen ? wl.map(row).join("") : "");
@@ -2572,10 +2663,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const gainH = (i, st) => st==="termine" ? `<span class="gn got" title="${esc(cap(tr("unites")))} gagnées"><span class="coin or" aria-hidden="true"></span>+${gainOf(i)}</span>` : st==="annule" || !RW[i.recompense] ? "" : `<span class="gn" title="Valeur : ${calcGain(i)} ${esc(tr("unites"))} (${esc(lbl(REW,i.recompense))}, ${esc(lbl(DIF,i.difficulte))})"><span class="coin or" aria-hidden="true"></span><b>${calcGain(i)}</b></span>`;
   function row(i){
     const st = stOf(i), c = catOf(i.cat), n = NEXT[st];
-    return `<div class="rowwrap${waitHid(i) ? " wt" : ""}${(mselOn && msel.has(i.id)) || mpreId===i.id ? " mon" : ""}${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR"></div><div class="hintL"></div>
+    return `<div class="rowwrap${waitHid(i) || isSleep(i) ? " wt" : ""}${(mselOn && msel.has(i.id)) || mpreId===i.id ? " mon" : ""}${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR"></div><div class="hintL"></div>
       <div class="row${isOpen(i)?"":" done"}${st==="annule"?" ab":""}" data-id="${esc(i.id)}" role="button" tabindex="0" style="--cc:${c.c}" aria-label="${esc(i.titre)} (${esc(c.l)})">${st==="annule"?'<i class="web w1" aria-hidden="true"></i><i class="web w2" aria-hidden="true"></i><i class="web w3" aria-hidden="true"></i><i class="web w4" aria-hidden="true"></i><i class="web w5" aria-hidden="true"></i><i class="web w6" aria-hidden="true"></i>':""}
-      <i class="nail" aria-hidden="true"></i><span class="mck" aria-hidden="true">✓</span><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span>${subLine(i)}${waitChip(i)}</span><span class="rd">${gainH(i, st)}</span>
-      <span class="c-w">${dateCell(i)}</span>
+      <i class="nail" aria-hidden="true"></i><span class="mck" aria-hidden="true">✓</span><span class="ti">${st==="termine"?`<span class="seal">${sealOf(metalOf(i.recompense))}</span>`:""}<span>${esc(i.titre)}</span>${subLine(i)}${waitChip(i)}${sleepChip(i)}</span><span class="rd">${gainH(i, st)}</span>
+      <span class="c-w">${dateCell(i)}${recB(i)}</span>
       <span class="c-a"><button type="button" class="act ${n.c}" data-move="${n.to}" title="${esc(n.l)}" aria-label="${esc(n.l)}">${actIc(n.to) ? actIc(n.to)+`<span class="alab" aria-hidden="true">${esc(n.l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(n.l)}</button></span></div>${sqOpen.has(i.id) && (sqOf(i).length || sqForce.has(i.id)) ? sqDrop(i) : ""}</div>`;
   }
   // ---------- Sous-quêtes (champ « etapes » : [{id, t, ok}]) ----------
@@ -2702,6 +2793,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Message, pièces volantes ----------
   let undo = null, toastTimer = null;
   function toast(msg, undoItem){
+    if(recNote && Date.now()-recNote.t < 2500){ msg += recNote.txt; recNote = null; }
     $("#toastMsg").textContent = msg;
     undo = undoItem ? (Array.isArray(undoItem) ? undoItem.map(x=>Object.assign({}, x)) : Object.assign({}, undoItem)) : null;
     $("#toastUndo").hidden = !undo;
@@ -3904,12 +3996,21 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const on = pop.querySelector('.pill[aria-pressed="true"]') || pop.querySelector(".pill"); if(on) on.focus();
   }));
   document.addEventListener("click", e=>{ if(!e.target.closest(".dd")) closePops(); });
+  $("#p_rec").innerHTML = pillsH(REC,"rec"); $("#p_recde").innerHTML = pillsH(RECDE,"recde");
+  function syncRec(){
+    const r = getPill("p_rec"), d = $("#e_d").value; $("#recDe").hidden = !r || !d;
+    const nx = $("#recNx"); nx.hidden = !r; if(!r) return;
+    const n = recNextDate({rec:r, recDe:getPill("p_recde")||"ech", echeance:d});
+    nx.textContent = `Accomplie aujourd'hui, elle ${TT("revient à l'affiche","revient sur le radar")} pour le ${fmt(n)}.`;
+  }
+  $("#p_rec").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill("p_rec", b.dataset.v); if(!getPill("p_recde")) setPill("p_recde","ech"); syncRec(); edgeFade($("#p_rec")); });
+  $("#p_recde").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill("p_recde", b.dataset.v); syncRec(); });
   $("#p_date").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return;
     const k = b.dataset.v, d = $("#e_d");
     if(k==="precise"){ datePrecise = true; if(!d.value) d.value = today(); syncDateChips(); d.focus(); try{ d.showPicker(); }catch(err){} return; }
-    datePrecise = false; d.value = dateFor(k); syncDateChips(); });
-  $("#e_d").addEventListener("input", syncDateChips);
-  $("#e_d").addEventListener("change", syncDateChips);
+    datePrecise = false; d.value = dateFor(k); syncDateChips(); syncRec(); });
+  $("#e_d").addEventListener("input", ()=>{ syncDateChips(); syncRec(); });
+  $("#e_d").addEventListener("change", ()=>{ syncDateChips(); syncRec(); });
 
   // Parchemin des notes
   function notesPrev(){
@@ -4019,6 +4120,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     $("#e_t").value = it.titre||"";
     rwTiles(); $("#p_dif").innerHTML = pillsH(DIF.filter(o=>o.id),"dif"); setPill("p_rw", it.recompense||"cuivre"); setPill("p_dif", it.difficulte||"facile"); setPill("p_st", stOf(it)); setPill("p_cat", catOf(it.cat).id); catFold(true);
     $("#e_d").value = it.echeance||""; datePrecise = false; syncDateChips();
+    setPill("p_rec", it.rec||""); setPill("p_recde", it.recDe||"ech"); syncRec();
     wAt = isOpen(it) ? it.attente||"" : ""; $("#e_qui").value = wAt ? it.attQui||"" : ""; $("#e_rel").value = wAt ? it.relance||"" : ""; relPrecise = false; syncWait();
     $("#w_rw").classList.remove("missing"); $("#w_dif").classList.remove("missing"); $("#e_err").hidden = true;
     draft = {}; FKEYS.forEach(k=>{ draft[k] = it[k]||""; }); renderFields(catOf(it.cat).id);
@@ -4474,11 +4576,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#e_det").addEventListener("click", ()=>setFold($("#e_det").getAttribute("aria-expanded")==="true"));
   // Rangées défilantes : le fondu à droite disparaît quand on arrive au bout
   function edgeFade(el){ el.classList.toggle("end", el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); }
-  ["p_cat","p_dif","p_date","p_rw"].forEach(id => { const el = $("#"+id); el.addEventListener("scroll", ()=>edgeFade(el), {passive:true}); });
-  const fades = () => requestAnimationFrame(()=>["p_cat","p_dif","p_date","p_rw"].forEach(id=>edgeFade($("#"+id))));
+  ["p_cat","p_dif","p_date","p_rw","p_rec"].forEach(id => { const el = $("#"+id); el.addEventListener("scroll", ()=>edgeFade(el), {passive:true}); });
+  const fades = () => requestAnimationFrame(()=>["p_cat","p_dif","p_date","p_rw","p_rec"].forEach(id=>edgeFade($("#"+id))));
   // Fermer sans enregistrer : on prévient si quelque chose a changé
   let sig0 = "";
-  function formSig(){ readFields(); return JSON.stringify([$("#e_t").value.trim(), getPill("p_rw"), getPill("p_dif"), getPill("p_st"), getPill("p_cat"), $("#e_d").value, $("#e_n").value, draft, sqDraft.filter(e=>e.t.trim()), $("#sq_new").value.trim()]); }
+  function formSig(){ readFields(); return JSON.stringify([$("#e_t").value.trim(), getPill("p_rw"), getPill("p_dif"), getPill("p_st"), getPill("p_cat"), $("#e_d").value, getPill("p_rec"), getPill("p_recde"), $("#e_n").value, draft, sqDraft.filter(e=>e.t.trim()), $("#sq_new").value.trim()]); }
   // Sous-quêtes dans la fiche
   let sqDraft = [], sqFinNo = false;
   function renderSq(keepFocus){
@@ -4533,8 +4635,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       titre:$("#e_t").value.trim() || cur.titre, echeance:$("#e_d").value||"", statut:st, notes:$("#e_n").value, ...fields,
       etapes: sqDraft.map(e=>({id:e.id, t:e.t.trim(), ok:!!e.ok})).filter(e=>e.t), ...wOut(cur),
       fini: CLOSED.includes(st) ? (stOf(cur)===st && cur.fini ? cur.fini : today()) : ""
-    }); setGain(out, cur); return out;
+    }); recOut(out); setGain(out, cur); return out;
   }
+  function recOut(out){ const r = getPill("p_rec"); if(r){ out.rec = r; out.recDe = getPill("p_recde")||"ech"; } else { delete out.rec; delete out.recDe; } }
   const liveSig = o => JSON.stringify(Object.assign({}, o, {gain:0}));
   function liveSync(){ const c = $("#e_close"), sv = $("#e_saved");
     if(!editing || editing.isNew){ c.textContent = "Annuler"; c.disabled = false; return; }
@@ -4576,7 +4679,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       ...fields,
       etapes: sqDraft.map(e=>({id:e.id, t:e.t.trim(), ok:!!e.ok})).concat($("#sq_new").value.trim() ? [{id:uid(), t:$("#sq_new").value.trim(), ok:false}] : []).filter(e=>e.t), ...wOut(isNew ? null : it),
       fini: CLOSED.includes(st) ? (stOf(it)===st && it.fini && !isNew ? it.fini : today()) : ""
-    }); setGain(out, isNew ? null : it);
+    }); recOut(out); setGain(out, isNew ? null : it);
     const accomplished = st==="termine" && (isNew || stOf(it)!=="termine"); lastAct = Date.now();
     const r0 = lvlIdx(xpInfo().tot);
     const sh = $("#editForm"), doFold = isNew && !accomplished && view==="list" && motion();
@@ -4844,8 +4947,89 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Interactions ----------
   $("#addForm").addEventListener("submit", e=>{
     e.preventDefault();
-    openSheet({id:uid(), titre:$("#newTitle").value.trim(), statut: tab==="encours" ? "encours" : "backlog", cat: fcat || DEF_CAT, recompense:"cuivre", difficulte:"facile", cree:today()}, true, e.submitter || $("#addForm .btn"));
+    const mg = mgParse($("#newTitle").value), v = mg.v;
+    const it = {id:uid(), titre:mg.titre, statut: tab==="encours" ? "encours" : "backlog", cat: v.c || fcat || DEF_CAT, recompense: v.r || "cuivre", difficulte: v.f || "facile", cree:today()};
+    if(v.d) it.echeance = v.d;
+    mgHide(); mgIgn.clear();
+    openSheet(it, true, e.submitter || $("#addForm .btn"));
   });
+  // ---------- Saisie magique : les derniers mots du titre (date, récompense, difficulté, #catégorie) remplissent la fiche ----------
+  const MG_R = {cuivre:"cuivre", argent:"argent", or:"or", platine:"platine"};
+  const MG_F = {facile:"facile", moyen:"moyen", difficile:"difficile", inhumain:"combattant", combattant:"combattant", peinard:"facile", turbulences:"moyen", "!":"facile", "!!":"moyen", "!!!":"difficile", "!!!!":"combattant"};
+  const MG_C = {achat:"achats", course:"achats", courses:"achats", papier:"demarches", papiers:"demarches", admin:"demarches", livre:"lire", livres:"lire", lecture:"lire", film:"regarder", films:"regarder", serie:"regarder", series:"regarder", sortie:"sorties", projet:"sorties", projets:"sorties", autre:"divers", travaux:"maison"};
+  const MG_J = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  const mgIgn = new Set();
+  function mgCat(w){ const t = fold(w.slice(1)).replace(/[^a-z]/g,""); if(t.length<2) return "";
+    if(MG_C[t]) return MG_C[t]; const c = CATS.find(c=>fold(c.id).startsWith(t) || fold(c.l).startsWith(t)); return c ? c.id : ""; }
+  // date reconnue sur les k derniers mots (k = 3, 2 puis 1) ; renvoie [k, AAAA-MM-JJ] ou null
+  function mgDate(ws){
+    const t = new Date(), L = ws.length, w = k => ws.slice(L-k).join(" ");
+    if(L>=3){ const m = /^dans (\d{1,3}) (j|jours?|sem|sem\.|semaines?|mois|ans?)$/.exec(w(3)); if(m){ const n = +m[1], u = m[2][0]; return [3, u==="j" ? ymd(addDays(t,n)) : u==="s" ? ymd(addDays(t,7*n)) : recAdd(ymd(t), n+(u==="m"?"m":"a"))]; } }
+    if(L>=2){ const x = w(2);
+      if(x==="semaine prochaine") return [2, ymd(addDays(t, ((8-t.getDay())%7)||7))];
+      if(x==="ce week-end" || x==="ce weekend") return [2, dateFor("weekend")];
+      if(x==="fin mois" || x==="ce mois") return [2, dateFor("month")];
+      const m = /^le (\d{1,2})$/.exec(x); if(m && +m[1]>=1 && +m[1]<=31){ let d = new Date(t.getFullYear(), t.getMonth(), +m[1]); if(ymd(d) < today() || d.getDate()!==+m[1]) d = new Date(t.getFullYear(), t.getMonth()+1, +m[1]); return [2, ymd(d)]; }
+      const j = /^(\S+) prochain$/.exec(x); if(j && MG_J.includes(j[1])){ const g = MG_J.indexOf(j[1]); return [2, ymd(addDays(t, ((g - t.getDay() + 7) % 7) || 7))]; } }
+    const x = w(1);
+    if(x==="aujourd'hui" || x==="aujourd’hui" || x==="auj" || x==="aujourdhui") return [1, today()];
+    if(x==="demain") return [1, ymd(addDays(t,1))];
+    if(x==="apres-demain") return [1, ymd(addDays(t,2))];
+    if(x==="week-end" || x==="weekend") return [1, dateFor("weekend")];
+    if(MG_J.includes(x)){ const g = MG_J.indexOf(x); return [1, ymd(addDays(t, ((g - t.getDay() + 7) % 7) || 7))]; }
+    const m = /^(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?$/.exec(x);
+    if(m){ const dd = +m[1], mm = +m[2]-1; let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : t.getFullYear();
+      let d = new Date(y, mm, dd); if(d.getMonth()!==mm || d.getDate()!==dd) return null;
+      if(!m[3] && ymd(d) < today()) d = new Date(y+1, mm, dd); return [1, ymd(d)]; }
+    return null;
+  }
+  // analyse depuis la fin : chaque type une seule fois, au moins un mot reste pour le titre
+  function mgParse(txt){
+    const toks = [...txt.matchAll(/\S+/g)].map(m=>({w:m[0], f:fold(m[0]), i:m.index})), v = {}, sp = [];
+    let L = toks.length;
+    while(L > 1){
+      const last = toks[L-1], ws = toks.slice(0, L).map(t=>t.f); let hit = null;
+      if(!v.c && !mgIgn.has("c") && /^#\S/.test(last.w)){ const c = mgCat(last.w); if(c) hit = ["c", c, 1]; }
+      if(!hit && !v.r && !mgIgn.has("r") && MG_R[last.f]) hit = ["r", MG_R[last.f], 1];
+      if(!hit && !v.f && !mgIgn.has("f") && MG_F[last.f]) hit = ["f", MG_F[last.f], 1];
+      if(!hit && !v.d && !mgIgn.has("d")){ const d = mgDate(ws); if(d && d[0] < L) hit = ["d", d[1], d[0]]; }
+      if(!hit) break;
+      v[hit[0]] = hit[1]; const a = toks[L-hit[2]]; sp.push({k:hit[0], s:a.i, e:last.i+last.w.length}); L -= hit[2];
+    }
+    const titre = L < toks.length ? txt.slice(0, toks[L].i).trim() : txt.trim();
+    return {titre, v, sp};
+  }
+  const mgPanel = document.createElement("div"); mgPanel.id = "mg"; mgPanel.hidden = true; mgPanel.setAttribute("role","status");
+  const mgBk = document.createElement("div"); mgBk.className = "mgbk"; mgBk.setAttribute("aria-hidden","true"); mgBk.hidden = true;
+  $("#addForm").append(mgBk); document.body.appendChild(mgPanel);
+  function mgHide(){ mgPanel.hidden = true; mgBk.hidden = true; }
+  function mgShow(){
+    const inp = $("#newTitle"), txt = inp.value, r = mgParse(txt), v = r.v;
+    if(!r.sp.length || document.activeElement!==inp){ mgHide(); return; }
+    const jd = d => { const n = daysTo(d), x = parse(d); return (n===0 ? "Aujourd'hui · " : n===1 ? "Demain · " : "") + JOURS[(x.getDay()+6)%7]+" "+fmtShort(d); };
+    const P = (k, h) => `<button type="button" class="mgp" data-mgx="${k}" title="Ne pas tenir compte">${h}<span class="x" aria-label="Ignorer">✕</span></button>`;
+    const ch = [];
+    if(v.d) ch.push(P("d", `📅 ${esc(jd(v.d))}`));
+    if(v.r) ch.push(P("r", `${coinH(v.r)} ${esc(lbl(REW, v.r))} · ${REWV[v.r]}`));
+    if(v.f) ch.push(P("f", `${cransH(v.f)} ${esc(lbl(DIF, v.f))}`));
+    if(v.c) ch.push(P("c", `<span class="dot" style="background:${catOf(v.c).c}"></span>${esc(catOf(v.c).l)}`));
+    mgPanel.innerHTML = `<div class="mgt">${esc(TT("Compris :","Décodé :"))} « ${esc(r.titre)} »</div><div class="mgc">${ch.join("")}</div><div class="mgh">demain, lundi, 24/12, dans 3 jours · cuivre, argent, or, platine · ! à !!!! · #catégorie</div>`;
+    mgPanel.hidden = false; { const fr = $("#addForm").getBoundingClientRect(); Object.assign(mgPanel.style, {left:Math.max(8, fr.left)+"px", width:Math.min(innerWidth-16, fr.width)+"px", top:(fr.bottom+6)+"px"}); }
+    // surlignage des mots reconnus, calé sur le champ
+    const cs = getComputedStyle(inp);
+    Object.assign(mgBk.style, {left:inp.offsetLeft+"px", top:inp.offsetTop+"px", width:inp.offsetWidth+"px", height:inp.offsetHeight+"px", font:cs.font, letterSpacing:cs.letterSpacing, paddingLeft:cs.paddingLeft, paddingRight:cs.paddingRight, borderWidth:cs.borderTopWidth+" "+cs.borderRightWidth+" "+cs.borderBottomWidth+" "+cs.borderLeftWidth, lineHeight:(inp.clientHeight)+"px", borderRadius:cs.borderRadius});
+    let h = "", p = 0; r.sp.slice().sort((a,b)=>a.s-b.s).forEach(x=>{ h += esc(txt.slice(p, x.s)) + `<span class="mk ${x.k}">${esc(txt.slice(x.s, x.e))}</span>`; p = x.e; }); h += esc(txt.slice(p));
+    mgBk.innerHTML = `<span class="mgin" style="display:inline-block;transform:translateX(${-inp.scrollLeft}px)">${h}</span>`; mgBk.hidden = false;
+  }
+  $("#newTitle").addEventListener("input", ()=>{ if(!$("#newTitle").value.trim()) mgIgn.clear(); mgShow(); });
+  $("#newTitle").addEventListener("focus", mgShow);
+  $("#newTitle").addEventListener("scroll", mgShow);
+  window.addEventListener("scroll", e=>{ if(!mgPanel.hidden && e.target!==$("#newTitle")) mgShow(); }, {capture:true, passive:true});
+  $("#newTitle").addEventListener("keyup", e=>{ if(/^Arrow|Home|End/.test(e.key)) mgShow(); });
+  $("#newTitle").addEventListener("blur", ()=>setTimeout(()=>{ if(document.activeElement!==$("#newTitle")) mgHide(); }, 180));
+  mgPanel.addEventListener("pointerdown", e=>e.preventDefault());   // le champ garde le clavier
+  mgPanel.addEventListener("click", e=>{ const b = e.target.closest("[data-mgx]"); if(!b) return; mgIgn.add(b.dataset.mgx); snd("annuler"); $("#newTitle").focus(); mgShow(); });
+  window.addEventListener("resize", ()=>{ if(!mgPanel.hidden) mgShow(); });
   $("#tabs").addEventListener("click", e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; switchTab(b.dataset.tab); tutoEv("tab", {tab}); });
   // B2 : la liste coulisse dans le sens des statuts et le surlignage glisse jusqu'au nouvel onglet
   const TABS = ["backlog","encours","termine","annule"];
@@ -4940,6 +5124,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#cats").addEventListener("click", e=>{ const b=e.target.closest("[data-cat]"); if(!b) return; fcat = b.dataset.cat; renderCats(); render(); });
   $("#list").addEventListener("click", e=>{
     if(e.target.closest("[data-addvide]")){ $("#addForm").requestSubmit(); return; }
+    if(e.target.closest("[data-ssec]")){ sleepOpen = !sleepOpen; try { localStorage.setItem("pq-sopen", sleepOpen ? "1" : "0"); } catch(e){} snd("page"); return render(); }
     if(e.target.closest("[data-wsec]")){ waitOpen = !waitOpen; try { localStorage.setItem("pq-wopen", waitOpen ? "1" : "0"); } catch(e){} snd("page"); return render(); }
     if(e.target.closest("[data-clear]")){ q = ""; fcat = ""; $("#q").value = ""; renderCats(); return render(); }
     const s = e.target.closest("[data-sort]");
@@ -5099,6 +5284,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       h += `<button type="button" class="it" data-cx="ok"><i>${actIc("termine")||"✓"}</i>${esc(TT("Accomplir directement","Boucler directement"))}</button>`;
       if(stOf(it)==="encours") h += `<button type="button" class="it" data-cx="bk"><i>${actIc("backlog")||"↺"}</i>${esc(TT("Remettre à l'affiche","Remettre sur le radar"))}</button>`;
       h += `<button type="button" class="it" data-cx="wait"><i>${waitIc()}</i>${esc(isWait(it) ? TT("Retour reçu : sortir de l'attente","Signal reçu : sortir de l'attente") : TT("Mettre en attente","Attendre un signal"))}</button>`;
+      h += `<button type="button" class="it" data-cx="later" aria-haspopup="true"><i>${IC_LUNE}</i>Plus tard${isSleep(it) ? `<span class="v">${esc(dortTxt(it.dort))}</span>` : ""}${ch}</button>`;
       h += `<button type="button" class="it" data-cx="ab"><i>✗</i>${esc(TT("Abandonner","Larguer"))}</button>`;
     }
     if(!open) h += `<button type="button" class="it" data-cx="bk"><i>${actIc("backlog")||"↺"}</i>${esc(TT("Remettre à l'affiche","Remettre sur le radar"))}</button>`;
@@ -5141,10 +5327,25 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const p = document.createElement("div"); p.id = "cxp"; p.dataset.k = kind; let g;
     if(kind==="rew") g = `<div class="g">${REW.filter(x=>x.id).map(x=>`<button type="button" class="c${it.recompense===x.id?" on":""}" data-cxv="${x.id}">${coinH(x.id)}<span>${esc(x.l)}</span><small>+${REWV[x.id]}</small></button>`).join("")}</div>`;
     else if(kind==="dif") g = `<div class="g">${DIF.filter(x=>x.id).map(x=>`<button type="button" class="c${it.difficulte===x.id?" on":""}" data-cxv="${x.id}">${cransH(x.id)}<span>${esc(x.l)}</span></button>`).join("")}</div>`;
+    else if(kind==="later") g = `<div class="g cat lt">${laterOpts().map(([v,l,sub])=>`<button type="button" class="c" data-cxv="${v}"><span>${esc(l)}</span><small>${esc(sub)}</small></button>`).join("")}<button type="button" class="c" data-cxdate><span>Choisir une date…</span><input type="date" id="cxDate" min="${ymd(addDays(new Date(),1))}" aria-label="Date du réveil" tabindex="-1"></button>${isSleep(it) ? `<button type="button" class="c wk" data-cxv="wake"><span>Réveiller maintenant</span></button>` : ""}</div>`;
     else g = `<div class="g cat">${CATS.map(x=>`<button type="button" class="c${catOf(it.cat).id===x.id?" on":""}" data-cxv="${x.id}"><span class="dot" style="background:${x.c}"></span>${esc(x.l)}</button>`).join("")}</div>`;
-    p.innerHTML = `<div class="t">${esc(kind==="rew" ? TT("Récompense","Prime") : kind==="dif" ? TT("Difficulté","Danger") : "Catégorie")}</div>${g}`;
+    p.innerHTML = `<div class="t">${esc(kind==="rew" ? TT("Récompense","Prime") : kind==="dif" ? TT("Difficulté","Danger") : kind==="later" ? (isSleep(it) ? sleepL()+" jusqu'à "+dortTxt(it.dort) : TT("Elle revient en tête de liste…","Elle revient sur le radar…")) : "Catégorie")}</div>${g}`;
     p.style.width = Math.min(innerWidth - 16, kind==="cat" ? 340 : 360) + "px";
     cxm.appendChild(p); cxPlace(p, btn, false);
+  }
+  // Choix de « Plus tard » (comme le report de Gmail)
+  function laterOpts(){
+    const t = new Date(), h = t.getHours(), g = t.getDay(), o = [], jr = d => JOURS[(d.getDay()+6)%7];
+    if(h < 17) o.push([ymd(t)+"T19:00", "Ce soir", "19 h"]);
+    const dm = addDays(t, 1); o.push([ymd(dm)+"T08:00", "Demain matin", jr(dm)+" 8 h"]);
+    if(g>=1 && g<=4){ const sa = addDays(t, 6-g); o.push([ymd(sa)+"T09:00", "Ce week-end", "sam. 9 h"]); }
+    const lu = addDays(t, ((8-g)%7) || 7); o.push([ymd(lu)+"T08:00", "La semaine prochaine", "lun. "+lu.getDate()+" "+MOIS[lu.getMonth()]]);
+    return o;
+  }
+  function laterSet(it, v){
+    const out = Object.assign({}, it); if(v) out.dort = v; else delete out.dort;
+    snd(v ? "page" : "ouvrir"); vib(10); save(out);
+    toast(v ? `« ${it.titre} » ${sleepL().toLowerCase()} jusqu'à ${dortTxt(v)}` : `« ${it.titre} » ${TT("est réveillée","sort de veille")}`, it);
   }
   function cxConfirm(btn, label, go){
     const prev = btn.outerHTML, ic = btn.querySelector("i").outerHTML;
@@ -5167,6 +5368,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(e.target.closest("[data-cxx]")) return cxClose();
     const it = items.find(x=>x.id===cxId); if(!it) return cxClose();
     const v = e.target.closest("[data-cxv]");
+    if(e.target.closest("[data-cxdate]")){ const d = cxm.querySelector("#cxDate"); try { d.showPicker(); } catch(err){ d.focus(); } return; }
+    if(v && cxm.querySelector("#cxp").dataset.k==="later"){ const val = v.dataset.cxv; cxClose(); return laterSet(it, val==="wake" ? "" : val); }
     if(v){ const k = cxm.querySelector("#cxp").dataset.k, val = v.dataset.cxv;
       const key = k==="rew" ? "recompense" : k==="dif" ? "difficulte" : "cat";
       cxClose(); if((key==="cat" ? catOf(it.cat).id : it[key])===val) return;
@@ -5174,7 +5377,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       return toast(key==="cat" ? `Catégorie : ${catOf(val).l}` : key==="recompense" ? `${TT("Récompense","Prime")} : ${lbl(REW,val)}` : `${TT("Difficulté","Danger")} : ${lbl(DIF,val)}`, it); }
     const b = e.target.closest("[data-cx]"); if(!b) return;
     const k = b.dataset.cx;
-    if(k==="rew" || k==="dif" || k==="cat") return cxPop(k, b, it);
+    if(k==="rew" || k==="dif" || k==="cat" || k==="later") return cxPop(k, b, it);
     const p = cxm.querySelector("#cxp"); if(p){ p.remove(); cxm.querySelectorAll("#cx .sel").forEach(x=>x.classList.remove("sel")); }
     if(k==="bk") return cxMove(it.id, "backlog");
     if(k==="dup"){ cxClose();
@@ -5186,6 +5389,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(k==="ab") return cxConfirm(b, TT("Abandonner","Larguer"), ()=>cxMove(it.id, "annule"));
     if(k==="del") return cxConfirm(b, TT("Brûler","Pulvériser"), ()=>{ cxClose(); delAnim(it.id, ()=>{ remove(it.id); toast(`« ${it.titre} » ${tr("mv.suppr")}`, it); }); });
   });
+  cxm.addEventListener("change", e=>{ if(e.target.id!=="cxDate" || !e.target.value) return; const it = items.find(x=>x.id===cxId); if(!it) return cxClose(); const v = e.target.value; cxClose(); laterSet(it, v+"T08:00"); });
   window.addEventListener("pointerup", ()=>{ if(!cxArm) setTimeout(()=>{ cxArm = true; }, 80); }, true);
   document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !cxm.hidden){ e.stopPropagation(); const p = cxm.querySelector("#cxp"); if(p){ p.remove(); return; } cxClose(); } }, true);
   window.addEventListener("resize", cxClose);
@@ -5255,6 +5459,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   // ----- actions sur toute la sélection -----
   function saveMany(outs){
+    const rcA = [], rcD = []; outs.forEach(o=>{ const rc = recPre(o); rcA.push(...rc.add); rcD.push(...rc.del); });
+    if(rcD.length) removeMany(rcD); if(rcA.length) setTimeout(()=>saveMany(rcA), 0);
     outs.forEach(o=>{ delete o.horizon; const i = items.findIndex(x=>x.id===o.id); if(i>=0) items[i] = o; else items.push(o); });
     render();
     if(local || !col){ try { localStorage.setItem(LS, JSON.stringify(items)); } catch(e){} return; }
