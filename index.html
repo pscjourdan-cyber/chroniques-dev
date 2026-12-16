@@ -1830,6 +1830,27 @@ html[data-theme="fl"] .lul li,html[data-theme="fl"] .ladd{border-top-color:#9a92
 html[data-theme="fl"] .lul .lck{border-color:rgba(30,26,22,.6)}
 html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
 /* Lignes plus denses (choix de Pascal, maquette A) : titre sur toute la largeur, en dessous valeur en pièces, date et bouton compact */
+/* Sous-quêtes dépliées sous la ligne (v195) : suite de la carte (même fond, même liseré de catégorie), case alignée sous le titre, lignes compactes, poignée ≡ à droite */
+.board .sqdrop{background:linear-gradient(170deg,var(--parch-2),var(--parch));border-left:6px solid var(--cc,var(--c-autre));border-top:0;padding:0 8px 6px 14px;box-shadow:inset 0 7px 6px -6px rgba(60,40,20,.35)}
+.board .sqdrop .squl{margin-left:0}
+.board .sqdrop .sqli{gap:9px;min-height:34px;border-bottom:0;background-image:linear-gradient(90deg,rgba(106,86,64,.28),rgba(106,86,64,.28));background-size:calc(100% - 31px) 1px;background-position:31px 100%;background-repeat:no-repeat}
+.board .sqdrop .sqli:last-child{background-image:none}
+.board .sqdrop .sqck{width:22px;height:22px;font-size:12px;border-width:1.5px}
+.board .sqdrop .sqtx{font:15px/1.3 var(--fb);padding:6px 0}
+.board .sqdrop .sqx{width:30px;height:30px;font-size:17px;opacity:.4;margin-right:-4px}
+.board .sqdrop .sqgrip{order:9;width:30px;margin:0 -4px 0 0;opacity:.45}
+.board .sqdrop .sqgrip i{width:14px}
+.board .sqdrop .sqadd{min-height:34px;gap:9px}
+.board .sqdrop .sqadd .sqplus{width:22px;height:22px;font-size:20px;text-align:center}
+.board .sqdrop .sqadd input{font-size:14.5px;border-bottom:1px dashed rgba(106,86,64,.3);margin-right:56px;padding:4px 0}
+.board .sqdrop .sqfin{margin:4px 0 2px}
+.board .sqdrop .sqli.sqlift{background:linear-gradient(170deg,#fffaf0,#f3e3bd)}
+html[data-theme="fl"] .board .sqdrop{background:linear-gradient(170deg,var(--parch-2),#b7b0a1);box-shadow:inset 0 7px 6px -6px rgba(0,0,0,.45)}
+html[data-theme="fl"] .board .sqdrop .sqli{background-image:linear-gradient(90deg,rgba(30,26,22,.22),rgba(30,26,22,.22))}
+html[data-theme="fl"] .board .sqdrop .sqli:last-child{background-image:none}
+html[data-theme="fl"] .board .sqdrop .sqli.sqlift{background:linear-gradient(170deg,#f1eee6,#d8d2c4)}
+html[data-theme="fl"] .board .sqdrop .sqck{border-width:1.5px}
+html[data-theme="fl"] .board .sqdrop .sqadd input{border-bottom-color:rgba(30,26,22,.3)}
 .board .row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ti ti ti" "rd w a";row-gap:0;column-gap:12px;padding:5px 8px 2px 14px;min-height:0}
 .board .row .ti{grid-area:ti;line-height:1.25}
 .board .row>.rd{grid-area:rd;display:inline-flex;align-items:center;gap:5px;margin:0;white-space:nowrap}
@@ -2753,10 +2774,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const ex = nt ? `<span class="nex"><i class="nic" aria-hidden="true"></i>${esc(nt)}</span>` : "";
     return `<span class="sub">${pill}${ex}</span>`;
   }
-  const sqItemH = (e, list) => `<li class="sqli${e.ok?" ok":""}" data-e="${esc(e.id)}"><span class="sqgrip" title="Glisser pour reclasser" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" class="sqck" ${list?"data-sqck":"data-ck"} role="checkbox" aria-checked="${!!e.ok}" aria-label="${esc(e.t)}">✓</button>${list ? `<span class="sqtx">${esc(e.t)}</span>` : `<input class="sqtx" value="${esc(e.t)}" maxlength="140" aria-label="${esc(tr("sq.nom"))}">`}<button type="button" class="sqx" ${list?"data-sqdel":"data-del"} aria-label="Retirer « ${esc(e.t)} »">×</button></li>`;
+  // dans la liste : case alignée sous le titre, poignée ≡ tout à droite ; dans la fiche : poignée à gauche
+  const sqItemH = (e, list) => { const gr = `<span class="sqgrip" title="Glisser pour reclasser" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    return `<li class="sqli${e.ok?" ok":""}" data-e="${esc(e.id)}">${list?"":gr}<button type="button" class="sqck" ${list?"data-sqck":"data-ck"} role="checkbox" aria-checked="${!!e.ok}" aria-label="${esc(e.t)}">✓</button>${list ? `<span class="sqtx">${esc(e.t)}</span>` : `<input class="sqtx" value="${esc(e.t)}" maxlength="140" aria-label="${esc(tr("sq.nom"))}">`}<button type="button" class="sqx" ${list?"data-sqdel":"data-del"} aria-label="Retirer « ${esc(e.t)} »">×</button>${list?gr:""}</li>`; };
   function sqDrop(i){
     const l = sqOf(i), fin = sqAllDone(l) && isOpen(i) && !sqLater.has(i.id);
-    return `<div class="sqdrop" data-id="${esc(i.id)}"><ul class="squl">${l.map(e=>sqItemH(e, true)).join("")}</ul><div class="sqadd"><span class="sqplus" aria-hidden="true">+</span><input data-sqnew placeholder="${esc(tr("sq.add"))}" maxlength="140" enterkeyhint="done" aria-label="${esc(tr("sq.add"))}"></div>${fin ? `<div class="sqfin"><span>${esc(tr("sq.fin"))}</span><button type="button" class="btn" data-sqfin="ok">${esc(NEXT.encours.l)}</button><button type="button" class="ghost" data-sqfin="no">Plus tard</button></div>` : ""}</div>`;
+    return `<div class="sqdrop" data-id="${esc(i.id)}" style="--cc:${catOf(i.cat).c}"><ul class="squl">${l.map(e=>sqItemH(e, true)).join("")}</ul><div class="sqadd"><span class="sqplus" aria-hidden="true">+</span><input data-sqnew placeholder="${esc(tr("sq.add"))}" maxlength="140" enterkeyhint="done" aria-label="${esc(tr("sq.add"))}"></div>${fin ? `<div class="sqfin"><span>${esc(tr("sq.fin"))}</span><button type="button" class="btn" data-sqfin="ok">${esc(NEXT.encours.l)}</button><button type="button" class="ghost" data-sqfin="no">Plus tard</button></div>` : ""}</div>`;
   }
   // ---------- Reclasser les sous-quêtes : glisser la poignée ⠿ (doigt ou souris) ----------
   // l'élément saisi se soulève et suit le doigt, les autres s'écartent ; au lâcher il se pose à sa place
@@ -6392,7 +6415,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   var lab=ind.querySelector('span'),y0=null,d=0,SEUIL=80;
   function fl(){return document.documentElement.getAttribute('data-theme')==='fl'&&!document.body.classList.contains('lock')}
   function show(v){ind.style.opacity=v?Math.min(1,v/40):0;ind.style.transform=v?'translate(-50%,'+(Math.min(v,SEUIL+30)*.55-10)+'px)':''}
-  w.addEventListener('touchstart',function(e){y0=(fl()&&w.scrollTop<=0&&e.touches.length===1)?e.touches[0].clientY:null;d=0},{passive:true});
+  w.addEventListener('touchstart',function(e){y0=(fl()&&w.scrollTop<=0&&e.touches.length===1&&!(e.target.closest&&e.target.closest('.sqgrip,.sqlift')))?e.touches[0].clientY:null;d=0},{passive:true});
   w.addEventListener('touchmove',function(e){
     if(y0==null)return;
     if(w.scrollTop>0){y0=null;show(0);return}
