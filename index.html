@@ -1775,6 +1775,13 @@ html[data-theme="fl"] .waitbtn.flip .wic{animation:wPing .6s ease-out}
 .lbt.del{margin-left:auto;color:#9e2a1f;border-color:transparent}
 .lbt.y{background:#9e2a1f;color:#fff;border-color:#9e2a1f}
 .lq{font-size:14px;font-weight:700}
+.lchip[data-lch],.lul li{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lul input.ledit{font:inherit;font-size:16px;color:inherit;background:rgba(255,255,255,.45);border:0;border-bottom:1.5px solid currentColor;border-radius:4px 4px 0 0;padding:6px 6px;outline:none}
+.lchip.lpon,.lul li.lpon{position:relative;z-index:2001;transform:scale(1.03);box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .14s,box-shadow .14s}
+.lul li.lpon{background:rgba(255,255,255,.55);border-radius:6px;padding-left:6px;padding-right:6px}
+#cxm .cxbg.ls{background:rgba(12,6,2,.18);-webkit-backdrop-filter:none;backdrop-filter:none}
+#cx .it:disabled{opacity:.4;cursor:default}
+#cxp .c .lic{font-size:16px}
 html[data-theme="fl"] .lchip{font-family:Barlow,sans-serif;background:#2a241e;color:#e8d9a8;border-color:#5a4a3a}
 html[data-theme="fl"] .lchip.on{background:#e8b923;color:#1e1a16;border-color:#e8b923}
 html[data-theme="fl"] .lcard{background:#d8d2c4;color:#1e1a16;border-color:#5a4a3a;font-family:Barlow,sans-serif;border-radius:4px}
@@ -2796,7 +2803,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function toast(msg, undoItem){
     if(recNote && Date.now()-recNote.t < 2500){ msg += recNote.txt; recNote = null; }
     $("#toastMsg").textContent = msg;
-    undo = undoItem ? (Array.isArray(undoItem) ? undoItem.map(x=>Object.assign({}, x)) : Object.assign({}, undoItem)) : null;
+    undo = typeof undoItem==="function" ? undoItem : undoItem ? (Array.isArray(undoItem) ? undoItem.map(x=>Object.assign({}, x)) : Object.assign({}, undoItem)) : null;
     $("#toastUndo").hidden = !undo;
     const t = $("#toast"); t.hidden = false; t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
     // Le délai d'annulation ne court pas tant qu'un grand écran (rang, citation) couvre le message
@@ -2805,7 +2812,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     toastTimer = setTimeout(tick, 300);
   }
   $("#toastUndo").addEventListener("click", ()=>{ snd("annuler");
-    if(undo){ const us = Array.isArray(undo) ? undo : [undo];
+    if(typeof undo==="function"){ undo(); undo = null; }
+    else if(undo){ const us = Array.isArray(undo) ? undo : [undo];
       // annuler une chronique accomplie : sa capsule (pas encore ouverte) repart, ou sa citation ne vient pas
       us.forEach(u=>{ const cur = items.find(x=>x.id===u.id); if(cur && stOf(cur)==="termine" && stOf(u)!=="termine"){ if(quotePend.has(u.id)) quoteCancel.add(u.id); else CAPS.cancel(u.id); } });
       if(us.length>1) saveMany(us); else save(us[0]); undo = null; }
@@ -5268,7 +5276,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   window.addEventListener("scroll", ()=>{ if(swOpen && !sw) swClose(); }, {capture:true, passive:true});
 
   // ---------- Appui long / clic droit sur une ligne : petite liste d'actions ----------
-  let lpT = null, cxAt = 0, cxId = null, cxArm = true; // cxArm : le doigt qui a ouvert la liste est relevé
+  let lpT = null, cxAt = 0, cxId = null, cxArm = true, cxLs = null; // cxLs : menu ouvert sur une petite liste ({l} pastille ou {l, e} article) // cxArm : le doigt qui a ouvert la liste est relevé
   const cxm = document.createElement("div"); cxm.id = "cxm"; cxm.hidden = true; document.body.appendChild(cxm);
   // bouton de la ligne (même dessin que sur la ligne), pour y jouer la vraie animation
   const lpAct = (to, l, c) => `<button type="button" class="act ${c}" data-move="${to}" title="${esc(l)}" aria-label="${esc(l)}">${actIc(to) ? actIc(to)+`<span class="alab" aria-hidden="true">${esc(l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(l)}</button>`;
@@ -5321,7 +5329,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ligne cochée par l'appui long, en attente d'une 2e ligne (le menu peut s'être refermé au défilement)
   function mpreSet(id){ mpreClear(); mpreId = id; const w = document.querySelector(`#list .rowwrap[data-id="${CSS.escape(id)}"]`); if(w) w.classList.add("mon"); document.body.classList.add("mpre"); }
   function mpreClear(){ if(!mpreId) return; const w = document.querySelector(`#list .rowwrap[data-id="${CSS.escape(mpreId)}"]`); if(w && !mselOn) w.classList.remove("mon"); mpreId = null; document.body.classList.remove("mpre"); }
-  function cxClose(keep){ if(!keep) mpreClear(); if(cxm.hidden) return; cxm.hidden = true; cxm.innerHTML = ""; cxId = null; if($("#m").hidden) document.body.classList.remove("lock"); }
+  function cxClose(keep){ if(!keep) mpreClear(); if(cxLs){ cxLs = null; document.querySelectorAll(".lpon").forEach(x=>x.classList.remove("lpon")); } if(cxm.hidden) return; cxm.hidden = true; cxm.innerHTML = ""; cxId = null; if($("#m").hidden) document.body.classList.remove("lock"); }
   function cxPop(kind, btn, it){
     const old = cxm.querySelector("#cxp"); if(old){ const same = old.dataset.k===kind; old.remove(); cxm.querySelectorAll("#cx .sel").forEach(x=>x.classList.remove("sel")); if(same) return; }
     btn.classList.add("sel");
@@ -5367,6 +5375,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   cxm.addEventListener("click", e=>{
     if(!cxArm || Date.now()-cxAt < 300){ e.preventDefault(); e.stopPropagation(); return; } // pas de clic fantôme quand on relève le doigt
     if(e.target.closest("[data-cxx]")) return cxClose();
+    if(cxLs) return lsCxClick(e);
     const it = items.find(x=>x.id===cxId); if(!it) return cxClose();
     const v = e.target.closest("[data-cxv]");
     if(e.target.closest("[data-cxdate]")){ const d = cxm.querySelector("#cxDate"); try { d.showPicker(); } catch(err){ d.focus(); } return; }
@@ -5406,6 +5415,97 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   ["pointerup","pointercancel"].forEach(t=>$("#list").addEventListener(t, lpCancel));
   window.addEventListener("scroll", lpCancel, {capture:true, passive:true});
   $("#list").addEventListener("contextmenu", e=>{ const r = e.target.closest(".row,.ev"); if(!r) return; e.preventDefault(); if(lpT || r.dataset.swiped || !cxm.hidden) return; lpCancel(); cxOpen(r.dataset.id, r, e.pointerType==="mouse" || (!e.pointerType && e.button===2)); });
+
+  // ---------- Petites listes : appui long / clic droit sur une pastille ou un article (même menu que les chroniques) ----------
+  let lsLp = null;
+  const lsSnap = () => JSON.parse(JSON.stringify(lists));
+  const lsBack = (s, o) => () => { lists = s; lsOpen = o; try { localStorage.setItem("pq-lsopen", lsOpen); } catch(e){} saveLists(); renderLists(true); };
+  const lsName = l => (l.ic||"📝")+" "+(l.nom||"Liste");
+  function lsCxItems(){
+    const {l, e} = cxLs, el = l.el||[], nok = el.filter(x=>x.ok).length, ch = `<span class="ch" aria-hidden="true">›</span>`;
+    if(e){ const others = lists.filter(x=>x!==l);
+      return `<button type="button" class="it" data-lcx="edit"><i>✎</i>Modifier</button>`
+        + `<button type="button" class="it" data-lcx="dup"><i>⧉</i>Dupliquer</button>`
+        + `<button type="button" class="it" data-lcx="mv" aria-haspopup="true"${others.length?"":" disabled"}><i>⇄</i>Déplacer vers…${others.length ? ch : `<span class="v">aucune autre liste</span>`}</button>`
+        + `<button type="button" class="it" data-lcx="chr"><i>↗</i>${esc(TT("Passer en chronique","Passer en mission"))}</button>`
+        + `<button type="button" class="it red" data-lcx="del"><i>×</i>Supprimer</button>`; }
+    return `<button type="button" class="it" data-lcx="ren"><i>✎</i>Renommer</button>`
+      + `<button type="button" class="it" data-lcx="clr"${nok?"":" disabled"}><i>✓</i>Retirer les cochés${nok ? `<span class="v">${nok}</span>` : ""}</button>`
+      + `<button type="button" class="it" data-lcx="un"${nok?"":" disabled"}><i>☐</i>Tout décocher</button>`
+      + `<button type="button" class="it" data-lcx="txt"${el.length?"":" disabled"}><i>⎘</i>Copier en texte</button>`
+      + `<button type="button" class="it red" data-lcx="rm"><i>${delIc()}</i>Supprimer la liste</button>`;
+  }
+  function lsCxOpen(node, armed){
+    const lid = node.dataset.lch || lsOpen, l = lists.find(x=>x.id===lid); if(!l || hold) return;
+    const e = node.dataset.le ? (l.el||[]).find(x=>x.id===node.dataset.le) : null; if(node.dataset.le && !e) return;
+    cxClose(); cxLs = {l, e}; cxAt = Date.now(); cxArm = !!armed; vib(15);
+    node.classList.add("lpon");
+    cxm.classList.remove("cxfree"); cxm.innerHTML = `<div class="cxbg ls" data-cxx></div>`;
+    const m = document.createElement("div"); m.id = "cx"; m.setAttribute("role","menu"); m.setAttribute("aria-label", `Actions pour « ${e ? e.t : l.nom||"Liste"} »`);
+    m.innerHTML = lsCxItems(); cxm.appendChild(m);
+    cxm.hidden = false; document.body.classList.add("lock");
+    cxPlace(m, node, !!e);
+    const f = m.querySelector(".it:not(:disabled)"); if(f) f.focus({preventScroll:true});
+  }
+  function lsEdit(id){
+    const li = document.querySelector(`#lists li[data-le="${CSS.escape(id)}"]`), L = lsCur(), x = L && (L.el||[]).find(y=>y.id===id); if(!li || !x) return;
+    const sp = li.querySelector(".ltx"), inp = document.createElement("input");
+    inp.className = "ltx ledit"; inp.value = x.t; inp.maxLength = 120; inp.setAttribute("enterkeyhint","done"); inp.setAttribute("aria-label","Modifier l'article");
+    sp.replaceWith(inp); inp.focus(); inp.select();
+    let done = false; const end = ok => { if(done) return; done = true; const v = inp.value.trim(); if(ok && v && v!==x.t){ x.t = v; snd("enregistrer"); saveLists(); } renderLists(true); };
+    inp.addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); ev.stopPropagation(); end(true); } else if(ev.key==="Escape"){ ev.preventDefault(); ev.stopPropagation(); end(false); } });
+    inp.addEventListener("blur", ()=>end(true));
+  }
+  async function lsCopy(txt){
+    try { await navigator.clipboard.writeText(txt); return true; } catch(e){}
+    try { const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly",""); ta.style.cssText = "position:fixed;opacity:0;left:0;top:0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch(e){ return false; }
+  }
+  function lsCxClick(ev){
+    const {l, e} = cxLs, s0 = lsSnap(), o0 = lsOpen;
+    if(!lists.includes(l)) return cxClose();
+    const v = ev.target.closest("[data-cxv]");
+    if(v && e){ const to = lists.find(x=>x.id===v.dataset.cxv); cxClose(); if(!to) return;
+      l.el = (l.el||[]).filter(y=>y!==e); (to.el = to.el||[]).push(e); snd("page"); saveLists(); renderLists(true);
+      return toast(`« ${e.t} » déplacé vers ${lsName(to)}`, lsBack(s0, o0)); }
+    const b = ev.target.closest("[data-lcx]"); if(!b || b.disabled) return;
+    const k = b.dataset.lcx;
+    if(k==="mv"){
+      const old = cxm.querySelector("#cxp"); if(old){ old.remove(); b.classList.remove("sel"); return; }
+      b.classList.add("sel");
+      const p = document.createElement("div"); p.id = "cxp"; p.dataset.k = "mv";
+      p.innerHTML = `<div class="t">Déplacer vers</div><div class="g cat">${lists.filter(x=>x!==l).map(x=>`<button type="button" class="c" data-cxv="${esc(x.id)}"><span class="lic">${esc(x.ic||"📝")}</span>${esc(x.nom||"Liste")}</button>`).join("")}</div>`;
+      p.style.width = Math.min(innerWidth - 16, 340) + "px"; cxm.appendChild(p); cxPlace(p, b, false); return; }
+    const p = cxm.querySelector("#cxp"); if(p){ p.remove(); cxm.querySelectorAll("#cx .sel").forEach(x=>x.classList.remove("sel")); }
+    if(k==="rm") return cxConfirm(b, `Supprimer « ${l.nom||"Liste"} »`, ()=>{ cxClose(); lists = lists.filter(x=>x!==l); if(lsOpen===l.id) lsOpen = ""; try { localStorage.setItem("pq-lsopen", lsOpen); } catch(err){} lsConf = false; snd("supprimer"); saveLists(); renderLists(true); toast(`Liste « ${l.nom||"Liste"} » supprimée`, lsBack(s0, o0)); });
+    cxClose();
+    const el = l.el = l.el||[];
+    if(k==="edit") return lsEdit(e.id);
+    if(k==="dup"){ el.splice(el.indexOf(e)+1, 0, {id:uid(), t:e.t, ok:false}); snd("enregistrer"); saveLists(); renderLists(true); return toast(`« ${e.t} » dupliqué`, lsBack(s0, o0)); }
+    if(k==="del"){ l.el = el.filter(y=>y!==e); snd("annuler"); saveLists(); renderLists(true); return toast(`« ${e.t} » retiré`, lsBack(s0, o0)); }
+    if(k==="chr"){
+      const it = {id:uid(), titre:e.t, statut:"backlog", cat: l.ic==="🛒" ? "achats" : (fcat || DEF_CAT), recompense:"cuivre", difficulte:"facile", cree:today()};
+      l.el = el.filter(y=>y!==e); saveLists(); renderLists(true);
+      tab = "backlog"; savePrefs(); justAdded = view==="list" ? it.id : null; snd("enregistrer"); save(it);
+      const back = lsBack(s0, o0);
+      return toast(`« ${e.t} » ${TT("devient une chronique","devient une mission")}`, ()=>{ back(); remove(it.id); }); }
+    if(k==="ren"){ lsOpen = l.id; lsAdd = false; lsConf = false; try { localStorage.setItem("pq-lsopen", lsOpen); } catch(err){} renderLists(true); const f = $("#lists [data-lnom]"); if(f){ f.focus(); f.select(); } return; }
+    if(k==="clr"){ l.el = el.filter(y=>!y.ok); snd("annuler"); saveLists(); renderLists(true); return toast(`Cochés retirés de « ${l.nom||"Liste"} »`, lsBack(s0, o0)); }
+    if(k==="un"){ el.forEach(y=>{ y.ok = false; }); saveLists(); renderLists(true); return toast(`« ${l.nom||"Liste"} » : tout est décoché`, lsBack(s0, o0)); }
+    if(k==="txt"){ const t = lsName(l) + "\n" + el.map(y=>(y.ok ? "☑ " : "☐ ") + y.t).join("\n");
+      lsCopy(t).then(ok=>toast(ok ? `« ${l.nom||"Liste"} » copiée dans le presse-papiers` : "Copie impossible sur cet appareil")); return; }
+  }
+  const lsLpCancel = () => { if(lsLp){ clearTimeout(lsLp.t); lsLp = null; } };
+  const lsTarget = t => t.closest("input,.lck,.lx,.lchip.add,[data-lpre]") ? null : t.closest("#lists .lchip[data-lch], #lists li[data-le]");
+  $("#lists").addEventListener("pointerdown", e=>{
+    lsLpCancel(); if(e.button>0) return; const n = lsTarget(e.target); if(!n) return;
+    lsLp = {x:e.clientX, y:e.clientY, t:setTimeout(()=>{ lsLp = null; n.dataset.lp = "1"; setTimeout(()=>{ delete n.dataset.lp; }, 900); lsCxOpen(n, false); }, 480)};
+  });
+  $("#lists").addEventListener("pointermove", e=>{ if(lsLp && Math.hypot(e.clientX-lsLp.x, e.clientY-lsLp.y) > 10) lsLpCancel(); });
+  ["pointerup","pointercancel"].forEach(t=>$("#lists").addEventListener(t, lsLpCancel));
+  window.addEventListener("scroll", lsLpCancel, {capture:true, passive:true});
+  $("#lists").addEventListener("contextmenu", e=>{ const n = lsTarget(e.target); if(!n) return; e.preventDefault(); if(lsLp || n.dataset.lp || !cxm.hidden) return; lsCxOpen(n, e.pointerType==="mouse" || (!e.pointerType && e.button===2)); });
+  // le doigt relevé après l'appui long ne doit pas ouvrir/fermer la pastille
+  $("#lists").addEventListener("click", e=>{ const n = e.target.closest("[data-lp]"); if(n){ e.preventDefault(); e.stopImmediatePropagation(); delete n.dataset.lp; } }, true);
 
   // ---------- Sélection multiple : l'appui long ouvre le menu (ligne déjà cochée), toucher une autre ligne passe en sélection ----------
   // en sélection : un toucher coche/décoche, appui long puis glisser coche une plage ; ✕, retour, Échap ou dernière case décochée = sortie
