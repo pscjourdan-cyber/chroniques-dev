@@ -1840,7 +1840,8 @@ html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
 .board .sqdrop .sqx{width:30px;height:30px;font-size:17px;opacity:.4;margin-right:-4px}
 .board .sqdrop .sqgrip{order:9;width:30px;margin:0 -4px 0 0;opacity:.45}
 .board .sqdrop .sqgrip i{width:14px}
-.sqgrip{position:relative}.sqgrip::after{content:"";position:absolute;inset:-4px -8px}/* poignée plus facile à attraper au doigt */
+html.sqgel,html.sqgel body{overflow:hidden!important;overscroll-behavior:none}html.sqgel .wrap{overflow-y:hidden!important}
+.sqgrip{position:relative;-webkit-touch-callout:none}.sqgrip::after{content:"";position:absolute;inset:-4px -8px}/* poignée plus facile à attraper au doigt */
 .board .sqdrop .sqadd{min-height:34px;gap:9px}
 .board .sqdrop .sqadd .sqplus{width:22px;height:22px;font-size:20px;text-align:center}
 .board .sqdrop .sqadd input{font-size:14.5px;border-bottom:1px dashed rgba(106,86,64,.3);margin-right:56px;padding:4px 0}
@@ -2812,7 +2813,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       // pendant le déplacement, plus rien ne défile (fiche, liste, page) : seul l'élément saisi bouge (demande de Pascal)
       const stopT = ev => { if(ev.cancelable) ev.preventDefault(); };
       document.addEventListener("touchmove", stopT, {passive:false, capture:true});
-      const frz = sp && sp!==document.scrollingElement ? sp : null, ov = frz && frz.style.overflowY; if(frz) frz.style.overflowY = "hidden";
+      const frz = sp && sp!==document.scrollingElement ? sp : null, ov = frz && frz.style.overflowY; if(frz) frz.style.overflowY = "hidden"; const tch = e.pointerType!=="mouse"; if(tch) document.documentElement.classList.add("sqgel"); // au doigt : la page entière est figée aussi (élan d'un défilement en cours compris)
       const sx = frz ? frz.scrollTop : scrollY; // si le navigateur a quand même bougé l'écran, on le remet
       const hold = () => { if(frz){ if(frz.scrollTop!==sx) frz.scrollTop = sx; } else if(scrollY!==sx) scrollTo(scrollX, sx); };
       const pid = e.pointerId, mine = ev => ev.pointerId===pid;
@@ -2823,7 +2824,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true);
         g.removeEventListener("lostpointercapture", up); window.removeEventListener("blur", up); document.removeEventListener("visibilitychange", up); window.removeEventListener("scroll", hold, true);
         cancelAnimationFrame(raf);
-        document.removeEventListener("touchmove", stopT, {capture:true}); if(frz) frz.style.overflowY = ov || "";
+        document.removeEventListener("touchmove", stopT, {capture:true}); if(frz) frz.style.overflowY = ov || ""; document.documentElement.classList.remove("sqgel");
         setTimeout(()=>{ sqDragOn = false; }, 60);
         // l'élément glisse jusqu'à sa nouvelle place, puis la liste est réécrite dans le nouvel ordre
         let fy = 0; if(to>from) for(let i=from+1;i<=to;i++) fy += hs[i]; else for(let i=to;i<from;i++) fy -= hs[i];
@@ -6392,7 +6393,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     sp.style.setProperty("--spt", minT+"ms");
     if(minT>1800) setTimeout(()=>{ if(done) return; const k=document.createElement("div"); k.className="skip"; k.textContent="Toucher pour passer ›"; sp.appendChild(k); }, 1500);
     // la version de l'appli change (nouveau service worker) : la prochaine ouverture rejoue le chargement complet
-    try { caches.keys().then(ks=>{ const v=ks.filter(k=>/^chroniques-v\d+$/.test(k)).sort((a,b)=>parseInt(a.slice(12))-parseInt(b.slice(12))).pop(); if(!v) return; if(localStorage.getItem("pq-splv")!==v){ if(localStorage.getItem("pq-splv")) localStorage.removeItem("pq-splday"); localStorage.setItem("pq-splv",v); } }).catch(()=>{}); } catch(e){}   // Mercenaire : Bloub va jusqu'au scotch final et aux étincelles (7 s) ; un toucher passe
+    try { caches.keys().then(ks=>{ const v=ks.filter(k=>/^chroniques-v\d+$/.test(k)).sort((a,b)=>parseInt(a.slice(12))-parseInt(b.slice(12))).pop(); if(!v) return; if(/chroniques-dev|localhost/.test(location.href)) document.querySelectorAll(".pver").forEach(p=>{ if(!p.dataset.v){ p.dataset.v=1; p.textContent += " · dev "+v.slice(11); } }); if(localStorage.getItem("pq-splv")!==v){ if(localStorage.getItem("pq-splv")) localStorage.removeItem("pq-splday"); localStorage.setItem("pq-splv",v); } }).catch(()=>{}); } catch(e){}   // Mercenaire : Bloub va jusqu'au scotch final et aux étincelles (7 s) ; un toucher passe
     const hide=()=>{ if(done) return; done=true;
       // Mercenaire : le cycle CSS de 7,2 s reboucle sur sa 1re image pendant le fondu de sortie (Bloub réapparaissait) ; on fige la scène de fin, comme le toucher pour passer
       if(H.dataset.theme==="fl" && minT>1800 && sp.getAnimations) sp.getAnimations({subtree:true}).forEach(a=>{ const d=a.effect&&a.effect.getTiming().duration; if(d===7200){ try{ a.currentTime=7080; a.pause(); }catch(e){} } });
