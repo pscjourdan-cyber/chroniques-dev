@@ -1594,8 +1594,13 @@ html[data-theme="fl"] #cxm .cxlift{border-radius:2px}
 #editForm.live #sqSec .sqadd{display:none}
 #editForm.live #sqSec .sqadd.on{display:flex}
 #editForm.live #sq_ul .sqx{display:none}
-#sq_add2{display:none;margin-left:auto;width:34px;height:34px;border-radius:50%;border:1.5px dashed currentColor;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.85}
-#editForm.live #sq_add2{display:inline-grid;place-items:center}
+#sqSec .sqadd{display:none!important}
+/* Fiche épurée : difficulté en icônes seules, sablier à côté des notes */
+#p_dif .pill{min-height:46px!important}
+#p_dif .crans{height:26px;zoom:1.5}
+.notes-row{flex-wrap:nowrap}
+.notes-row .waitbtn{position:static;transform:none;flex:none}
+#sq_add2{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border-radius:50%;border:1.5px dashed currentColor;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.85}
 #editForm.live #sqSec .sqh{display:flex;align-items:center}
 #e_saved{display:none;font-size:13px;opacity:.65;margin-right:8px;white-space:nowrap;transition:opacity .3s}
 #editForm.live #e_saved{display:inline}
@@ -1924,12 +1929,11 @@ html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
         <div><label class="fl" for="e_t">Titre</label><input class="fi" id="e_t" maxlength="140"></div>
         <div id="w_rw"><span class="fl">Récompense <span class="req" aria-hidden="true">*</span></span><div class="pills rwt" id="p_rw" role="group" aria-label="Récompense (obligatoire)"></div></div>
         <div id="w_dif"><span class="fl">Difficulté <span class="req" aria-hidden="true">*</span></span><div class="pills" id="p_dif" role="group" aria-label="Difficulté (obligatoire)"></div></div>
-        <div class="gainrow"><p class="gain" id="e_gain"></p><button type="button" class="waitbtn" id="e_wait" aria-pressed="false"></button></div>
         <div class="waitbox" id="waitBox" hidden><p class="wsub" id="w_sub"></p><div class="wf"><label class="fl" for="e_qui">Qui ou quoi</label><input class="fi" id="e_qui" maxlength="80" placeholder="facultatif" autocomplete="off"></div><div class="wf"><span class="fl">Relancer</span><div class="pills sm" id="p_rel" role="group" aria-label="Relancer"></div></div><input class="fi" type="date" id="e_rel" aria-label="Date de relance" hidden></div>
         <p class="err" id="e_err" role="alert" hidden></p>
-        <div class="notes-row"><span class="fl">Notes</span><button type="button" class="scroll-btn" id="e_nb" aria-haspopup="dialog" aria-controls="np"><span class="scroll-ic" aria-hidden="true"></span><span id="e_nprev"><span class="np-t">Dérouler le parchemin</span><span class="np-more" hidden></span></span></button></div>
+        <div class="notes-row"><button type="button" class="scroll-btn" id="e_nb" aria-haspopup="dialog" aria-controls="np" aria-label="Notes"><span class="scroll-ic" aria-hidden="true"></span><span id="e_nprev"><span class="np-t">Dérouler le parchemin</span><span class="np-more" hidden></span></span></button><button type="button" class="waitbtn" id="e_wait" aria-pressed="false"></button></div>
       </section>
-      <section class="sec sq" id="sqSec"><div class="sqh"><span class="fl" id="sq_l">Sous-quêtes</span><span class="sqn" id="sq_n"></span><span class="sqbar" aria-hidden="true"><i id="sq_bar"></i></span><button type="button" id="sq_add2" aria-label="Ajouter">+</button></div><ul class="squl" id="sq_ul"></ul><div class="sqadd"><button type="button" class="sqplus" id="sq_plus" aria-label="Ajouter">+</button><input id="sq_new" maxlength="140" enterkeyhint="done" autocomplete="off"></div><div class="sqfin" id="sq_fin" hidden><span id="sq_fint"></span><button type="button" class="btn" id="sq_finok"></button><button type="button" class="ghost" id="sq_finno">Plus tard</button></div></section>
+      <section class="sec sq" id="sqSec"><div class="sqh"><span class="fl" id="sq_l">Sous-quêtes</span><button type="button" id="sq_add2" aria-label="Ajouter">+</button><span class="sqn" id="sq_n"></span><span class="sqbar" aria-hidden="true"><i id="sq_bar"></i></span></div><ul class="squl" id="sq_ul"></ul><div class="sqadd" hidden><button type="button" class="sqplus" id="sq_plus" aria-label="Ajouter">+</button><input id="sq_new" maxlength="140" enterkeyhint="done" autocomplete="off"></div><div class="sqfin" id="sq_fin" hidden><span id="sq_fint"></span><button type="button" class="btn" id="sq_finok"></button><button type="button" class="ghost" id="sq_finno">Plus tard</button></div></section>
       <section class="sec">
         <div><span class="fl">Date prévue</span><div class="pills sm" id="p_date"></div><input class="fi" type="date" id="e_d" aria-label="Date précise" hidden style="margin-top:6px"></div>
         <div class="recrow"><span class="fl">↻ Revient</span><div class="pills sm" id="p_rec" role="group" aria-label="Revient"></div>
@@ -3940,7 +3944,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
 
   // ---------- Fiche ----------
-  const pillsH = (arr, kind) => arr.map(o=>`<button type="button" class="pill" data-v="${o.id}" aria-pressed="false">${kind==="rw"?coinH(o.id):kind==="dif"?cransH(o.id):kind==="cat"?`<span class="dot" style="background:${o.c}"></span>`:""}${esc(o.l)}</button>`).join("");
+  const pillsH = (arr, kind) => arr.map(o=>kind==="dif" ? `<button type="button" class="pill" data-v="${o.id}" aria-pressed="false" aria-label="${esc(o.l)}" title="${esc(o.l)}">${cransH(o.id)}</button>` : `<button type="button" class="pill" data-v="${o.id}" aria-pressed="false">${kind==="rw"?coinH(o.id):kind==="dif"?cransH(o.id):kind==="cat"?`<span class="dot" style="background:${o.c}"></span>`:""}${esc(o.l)}</button>`).join("");
   const rwTiles = () => { const v = getPill("p_rw"); $("#p_rw").innerHTML = REW.filter(o=>o.id).map(o=>`<button type="button" class="pill rwt-t" data-v="${o.id}" aria-pressed="${o.id===v}" aria-label="${esc(o.l)}, ${plural(REWV[o.id])}">${coinH(o.id)}<span class="rwt-n">${esc(o.l)}</span><span class="rwt-v">+${REWV[o.id]}</span></button>`).join(""); };
   $("#p_dif").innerHTML = pillsH(DIF.filter(o=>o.id),"dif");
   $("#p_st").innerHTML = pillsH(STAT,"st"); $("#p_cat").innerHTML = pillsH(CATS,"cat");
@@ -3988,12 +3992,6 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function updGain(){
     sheetRw();
     if(!editing) return;
-    if(!getPill("p_rw") || !getPill("p_dif")){ $("#e_gain").innerHTML = ""; return; }
-    const was = stOf(editing.it)==="termine" && !editing.isNew;
-    const r = getPill("p_rw"), d = getPill("p_dif");
-    const g = setGain({statut:"termine", recompense:r, difficulte:d}, was ? editing.it : null).gain ?? gainOf(editing.it);
-    const eg = $("#e_gain"); eg.classList.add("calc");
-    eg.innerHTML = `<span class="gx" title="${esc(lbl(REW,r))} × ${esc(lbl(DIF,d))}">${coinH(r)}<span class="op">×</span>${cransH(d)}<span class="op">=</span><b>${plural(g)}</b></span>`;
   }
   ["p_rw","p_dif","p_st","p_cat"].forEach(id => $("#"+id).addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return; setPill(id, b.dataset.v); updGain(); if(id==="p_st"){ closePops(true); if(editing && !editing.isNew){ const to = b.dataset.v; setPill(id, stOf(items.find(x=>x.id===editing.it.id)||editing.it)); return liveMove(to); } syncNext(); } if(id==="p_rw"||id==="p_dif") clearMissing(); }));
   function clearMissing(){ ["w_rw","w_dif"].forEach(w=>{ if(getPill(w==="w_rw"?"p_rw":"p_dif")) $("#"+w).classList.remove("missing"); }); if(getPill("p_rw") && getPill("p_dif")) $("#e_err").hidden = true; }
@@ -4593,18 +4591,18 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Sous-quêtes dans la fiche
   let sqDraft = [], sqFinNo = false;
   function renderSq(keepFocus){
-    const l = sqDraft, n = sqDone(l);
+    const l = sqDraft.filter(e=>e.t.trim()), n = sqDone(l);
     $("#sq_l").textContent = tr("sq.nom"); $("#sq_new").placeholder = tr("sq.add"); $("#sq_new").setAttribute("aria-label", tr("sq.add"));
     $("#sq_n").textContent = l.length ? `${n}/${l.length}` : ""; $("#sq_bar").parentElement.hidden = !l.length; $("#sq_bar").style.width = l.length ? Math.round(n/l.length*100)+"%" : "0";
-    if(!keepFocus) $("#sq_ul").innerHTML = l.map(e=>sqItemH(e, false)).join("");
+    if(!keepFocus) $("#sq_ul").innerHTML = sqDraft.map(e=>sqItemH(e, false)).join("");
     const st = getPill("p_st")||"backlog", fin = sqAllDone(l) && !sqFinNo && editing && !editing.isNew && (st==="backlog"||st==="encours");
     $("#sq_fin").hidden = !fin; $("#sq_fint").textContent = tr("sq.fin"); $("#sq_finok").textContent = NEXT.encours.l;
   }
   function sqAddDraft(){ const i = $("#sq_new"), t = i.value.trim(); if(!t) return i.focus(); sqDraft.push({id:uid(), t, ok:false}); i.value = ""; sqFinNo = false; renderSq(); i.focus(); liveSave(true); }
   $("#sq_plus").addEventListener("click", sqAddDraft);
   $("#sq_new").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); sqAddDraft(); } });
-  $("#sq_ul").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.matches("input.sqtx")){ e.preventDefault(); e.target.blur(); } });
-  $("#sq_ul").addEventListener("input", e=>{ const li = e.target.closest(".sqli"); if(!li || !e.target.matches("input.sqtx")) return; const x = sqDraft.find(q=>q.id===li.dataset.e); if(x) x.t = e.target.value; });
+  $("#sq_ul").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.matches("input.sqtx")){ e.preventDefault(); const li = e.target.closest(".sqli"); if(e.target.value.trim() && li) sqAddLine(li.dataset.e); else e.target.blur(); } });
+  $("#sq_ul").addEventListener("input", e=>{ const li = e.target.closest(".sqli"); if(!li || !e.target.matches("input.sqtx")) return; const x = sqDraft.find(q=>q.id===li.dataset.e); if(x) x.t = e.target.value; renderSq(true); });
   $("#sq_ul").addEventListener("click", e=>{
     const li = e.target.closest(".sqli"); if(!li) return; const id = li.dataset.e;
     if(e.target.closest("[data-del]")){ sqDraft = sqDraft.filter(x=>x.id!==id); return renderSq(); }
@@ -4666,7 +4664,13 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function liveMove(to){ if(!editing) return; liveSave(true); const id = editing.it.id; snd("fermer"); closeSheet(true); setTimeout(()=>cxMove(id, to), 260); }
   ["input","change"].forEach(t=>$("#editForm").addEventListener(t, e=>{ if(editing && !editing.isNew && !e.target.closest("#sq_new")) liveSave(t==="change"); }));
   $("#editForm").addEventListener("click", e=>{ if(editing && !editing.isNew && e.target.closest(".pill,.sqck,#np_x,.np-close")) setTimeout(()=>liveSave(true), 0); });
-  $("#sq_add2").addEventListener("click", ()=>{ const a = $("#sqSec .sqadd"); a.classList.add("on"); $("#sq_new").focus(); });
+  function sqAddLine(after){ const e = {id:uid(), t:"", ok:false}, k = after ? sqDraft.findIndex(q=>q.id===after) : -1;
+    if(k>=0) sqDraft.splice(k+1, 0, e); else sqDraft.push(e); sqFinNo = false; renderSq();
+    const i = $("#sq_ul").querySelector(`.sqli[data-e="${CSS.escape(e.id)}"] input.sqtx`); if(i) i.focus(); }
+  $("#sq_add2").addEventListener("click", ()=>sqAddLine());
+  $("#sq_ul").addEventListener("focusout", e=>{ if(!e.target.matches("input.sqtx")) return; const li = e.target.closest(".sqli"); if(!li) return; const id = li.dataset.e;
+    setTimeout(()=>{ const x = sqDraft.find(q=>q.id===id); if(!x || x.t.trim()) return; if(document.activeElement && document.activeElement.closest && document.activeElement.closest(`.sqli[data-e="${CSS.escape(id)}"]`)) return;
+      sqDraft = sqDraft.filter(q=>q.id!==id); renderSq(); }, 120); });
   $("#sq_new").addEventListener("blur", ()=>{ setTimeout(()=>{ if(document.activeElement!==$("#sq_new") && !$("#sq_new").value.trim()) $("#sqSec .sqadd").classList.remove("on"); }, 150); });
 
   $("#editForm").addEventListener("submit", e=>{
