@@ -1490,6 +1490,12 @@ svg.ic-sas .hatch{transform-origin:16px 14px}
 #cx .it[data-cx="del"]:hover svg.ic-sas .hatch,#e_del:hover svg.ic-sas .hatch{transform:rotate(45deg);transition:transform .35s}
 @media (prefers-reduced-motion:reduce){svg.ic-chem .flm{animation:none}}
 #cx .it.sel{background:var(--cxS)}
+#cx .it.msl{min-height:54px;background:var(--cxS);color:var(--cxA);border-bottom:2px solid var(--cxL)}
+#cx .it.msl + .it{border-top:0}
+#cx .it.msl .tx{display:flex;flex-direction:column;line-height:1.15}
+#cx .it.msl small{font-size:12px;font-weight:400;opacity:.75}
+#cx .it.msl .mk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--cxA);color:#f3e6c4;box-shadow:0 0 0 2px rgba(201,162,90,.9)}
+html[data-theme="fl"] #cx .it.msl .mk{color:#1b0d02;box-shadow:0 0 8px rgba(255,138,30,.8)}
 #cx .it.conf{flex-wrap:wrap;padding:8px 10px;background:var(--cxS);cursor:default}
 #cx .yn{display:flex;gap:6px;margin-left:auto}
 #cx .yn button{padding:7px 14px;border-radius:7px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -5085,10 +5091,12 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   const cxm = document.createElement("div"); cxm.id = "cxm"; cxm.hidden = true; document.body.appendChild(cxm);
   // bouton de la ligne (même dessin que sur la ligne), pour y jouer la vraie animation
   const lpAct = (to, l, c) => `<button type="button" class="act ${c}" data-move="${to}" title="${esc(l)}" aria-label="${esc(l)}">${actIc(to) ? actIc(to)+`<span class="alab" aria-hidden="true">${esc(l.replace(/\s*[▶✓↺]$/,""))}</span>` : esc(l)}</button>`;
-  function cxItems(it){
+  function cxItems(it, multi){
     const open = isOpen(it), c = catOf(it.cat), dl = DL[it.difficulte];
     const ch = `<span class="ch" aria-hidden="true">›</span>`;
     let h = "";
+    // en tête : la sélection multiple, pour qu'on sache qu'elle existe
+    if(multi) h += `<button type="button" class="it msl" data-cx="msel"><i><span class="mk" aria-hidden="true">✓</span></i><span class="tx">Sélectionner plusieurs<small>ou ${matchMedia("(pointer:coarse)").matches ? "touche" : "clique sur"} une autre ligne</small></span>${ch}</button>`;
     if(open){
       h += `<button type="button" class="it" data-cx="rew" aria-haspopup="true"><i>${coinH(it.recompense) || "○"}</i>${esc(TT("Récompense","Prime"))}<span class="v">${esc(lbl(REW,it.recompense))}</span>${ch}</button>`;
       h += `<button type="button" class="it" data-cx="dif" aria-haspopup="true"><i>${dl ? cransH(it.difficulte) : "○"}</i>${esc(TT("Difficulté","Danger"))}<span class="v">${esc(lbl(DIF,it.difficulte))}</span>${ch}</button>`;
@@ -5125,7 +5133,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       cl.classList.add("cxlift"); cl.classList.remove("pin","pinfold","land"); cl.removeAttribute("data-id"); cl.querySelectorAll("[data-id]").forEach(x=>x.removeAttribute("data-id")); cl.querySelectorAll(".sqdrop").forEach(x=>x.remove());
       cl.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`; cl.setAttribute("aria-hidden","true"); cxm.appendChild(cl); }
     const m = document.createElement("div"); m.id = "cx"; m.setAttribute("role","menu"); m.setAttribute("aria-label", `Actions pour « ${it.titre} »`);
-    m.innerHTML = cxItems(it); cxm.appendChild(m);
+    m.innerHTML = cxItems(it, free); cxm.appendChild(m);
     cxm.hidden = false; if(!free) document.body.classList.add("lock");
     cxPlace(m, w || anchorEl, true);
     const f = m.querySelector(".it"); if(f) f.focus({preventScroll:true});
@@ -5173,6 +5181,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       return toast(key==="cat" ? `Catégorie : ${catOf(val).l}` : key==="recompense" ? `${TT("Récompense","Prime")} : ${lbl(REW,val)}` : `${TT("Difficulté","Danger")} : ${lbl(DIF,val)}`, it); }
     const b = e.target.closest("[data-cx]"); if(!b) return;
     const k = b.dataset.cx;
+    if(k==="msel") return mselStart([it.id]);
     if(k==="rew" || k==="dif" || k==="cat") return cxPop(k, b, it);
     const p = cxm.querySelector("#cxp"); if(p){ p.remove(); cxm.querySelectorAll("#cx .sel").forEach(x=>x.classList.remove("sel")); }
     if(k==="bk") return cxMove(it.id, "backlog");
