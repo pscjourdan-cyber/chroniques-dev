@@ -1840,6 +1840,7 @@ html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
 .board .sqdrop .sqx{width:30px;height:30px;font-size:17px;opacity:.4;margin-right:-4px}
 .board .sqdrop .sqgrip{order:9;width:30px;margin:0 -4px 0 0;opacity:.45}
 .board .sqdrop .sqgrip i{width:14px}
+.sqgrip{position:relative}.sqgrip::after{content:"";position:absolute;inset:-4px -8px}/* poignée plus facile à attraper au doigt */
 .board .sqdrop .sqadd{min-height:34px;gap:9px}
 .board .sqdrop .sqadd .sqplus{width:22px;height:22px;font-size:20px;text-align:center}
 .board .sqdrop .sqadd input{font-size:14.5px;border-bottom:1px dashed rgba(106,86,64,.3);margin-right:56px;padding:4px 0}
@@ -2783,11 +2784,16 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   // ---------- Reclasser les sous-quêtes : glisser la poignée ⠿ (doigt ou souris) ----------
   // l'élément saisi se soulève et suit le doigt, les autres s'écartent ; au lâcher il se pose à sa place
+  // Glisser en cours : rien d'autre ne défile ni ne rafraîchit (liste, fiche, page, tirer-pour-rafraîchir Mercenaire)
+  let sqDragOn = false; window.sqDragging = () => sqDragOn;
   function sqDragInit(root, done){
+    // écouteurs non passifs posés d'avance : le navigateur sait qu'un toucher sur la poignée ne doit jamais faire défiler
+    root.addEventListener("touchstart", e=>{ if(e.target.closest && e.target.closest(".sqgrip") && e.cancelable) e.preventDefault(); }, {passive:false});
+    root.addEventListener("touchmove", e=>{ if(sqDragOn && e.cancelable) e.preventDefault(); }, {passive:false});
     root.addEventListener("pointerdown", e=>{
       const g = e.target.closest(".sqgrip"); if(!g || e.button>0) return;
       const li = g.closest(".sqli"), ul = li && li.parentElement; if(!ul) return;
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault(); e.stopPropagation(); if(sqDragOn) return; sqDragOn = true;
       const lis = [...ul.children], from = lis.indexOf(li), u0 = ul.getBoundingClientRect().top;
       const tops = lis.map(x => x.getBoundingClientRect().top - u0), hs = lis.map(x => x.offsetHeight), h = hs[from];
       const sp = (()=>{ for(let p = ul.parentElement; p; p = p.parentElement){ const o = getComputedStyle(p).overflowY; if((o==="auto"||o==="scroll") && p.scrollHeight > p.clientHeight) return p; } return document.scrollingElement; })();
@@ -2807,17 +2813,27 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       const stopT = ev => { if(ev.cancelable) ev.preventDefault(); };
       document.addEventListener("touchmove", stopT, {passive:false, capture:true});
       const frz = sp && sp!==document.scrollingElement ? sp : null, ov = frz && frz.style.overflowY; if(frz) frz.style.overflowY = "hidden";
-      const mv = ev => { py = ev.clientY; paint(); };
-      const up = () => {
-        g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); cancelAnimationFrame(raf);
+      const sx = frz ? frz.scrollTop : scrollY; // si le navigateur a quand même bougé l'écran, on le remet
+      const hold = () => { if(frz){ if(frz.scrollTop!==sx) frz.scrollTop = sx; } else if(scrollY!==sx) scrollTo(scrollX, sx); };
+      const pid = e.pointerId, mine = ev => ev.pointerId===pid;
+      const mv = ev => { if(!mine(ev)) return; if(ev.cancelable) ev.preventDefault(); py = ev.clientY; hold(); paint(); };
+      let ended = false;
+      const up = ev => {
+        if(ended || (ev && ev.pointerId!=null && !mine(ev))) return; ended = true;
+        window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", up, true);
+        g.removeEventListener("lostpointercapture", up); window.removeEventListener("blur", up); document.removeEventListener("visibilitychange", up); window.removeEventListener("scroll", hold, true);
+        cancelAnimationFrame(raf);
         document.removeEventListener("touchmove", stopT, {capture:true}); if(frz) frz.style.overflowY = ov || "";
+        setTimeout(()=>{ sqDragOn = false; }, 60);
         // l'élément glisse jusqu'à sa nouvelle place, puis la liste est réécrite dans le nouvel ordre
         let fy = 0; if(to>from) for(let i=from+1;i<=to;i++) fy += hs[i]; else for(let i=to;i<from;i++) fy -= hs[i];
         li.style.transition = "transform .16s ease-out"; li.style.transform = `translateY(${fy}px)`;
         setTimeout(()=>{ lis.forEach(x => { x.style.transition = ""; x.style.transform = ""; }); li.classList.remove("sqlift"); ul.classList.remove("sqdragging");
           if(to!==from && moved){ const ids = lis.map(x=>x.dataset.e); ids.splice(to, 0, ids.splice(from, 1)[0]); if(soundOn && themeId!=="fl") pencil(); done(ids, ul); } }, 170);
       };
-      g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+      // suivi sur toute la fenêtre : le doigt peut sortir de la poignée, de la liste ou de l'écran, ou la liste être réécrite
+      window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true);
+      g.addEventListener("lostpointercapture", up); window.addEventListener("blur", up); document.addEventListener("visibilitychange", up); window.addEventListener("scroll", hold, true);
     });
     // clavier : Alt + ↑ / ↓ déplace la sous-quête qui a le focus
     root.addEventListener("keydown", e=>{
@@ -6413,11 +6429,24 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 (function(){
   var w=document.querySelector('.wrap'),ind=document.getElementById('ptr');if(!w||!ind)return;
   var lab=ind.querySelector('span'),y0=null,d=0,SEUIL=80;
+  /* En Mercenaire la page elle-même ne défile jamais (overflow hidden) : si le navigateur l'a quand même décalée
+     (position restaurée au rechargement, clavier, barre d'adresse, scrollIntoView), l'en-tête restait hors de l'écran
+     sans moyen d'y revenir. On la remet toujours en haut, sauf pendant une saisie (le clavier a besoin de ce décalage). */
+  try{history.scrollRestoration='manual'}catch(e){}
+  function saisie(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)}
+  function top0(){if(document.documentElement.getAttribute('data-theme')!=='fl')return;var se=document.scrollingElement||document.documentElement;if(se.scrollTop||se.scrollLeft)se.scrollTop=se.scrollLeft=0;if(document.body.scrollTop)document.body.scrollTop=0;if(window.scrollY||window.scrollX)window.scrollTo(0,0)}
+  function garde(){if(!saisie())top0()}
+  window.addEventListener('scroll',function(e){if(e.target===document||e.target===document.documentElement||e.target===document.body)garde()},true);
+  window.addEventListener('pageshow',top0);window.addEventListener('load',top0);window.addEventListener('resize',garde);
+  document.addEventListener('focusout',function(){setTimeout(garde,350)});
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){setTimeout(garde,100)});
+  top0();
   function fl(){return document.documentElement.getAttribute('data-theme')==='fl'&&!document.body.classList.contains('lock')}
   function show(v){ind.style.opacity=v?Math.min(1,v/40):0;ind.style.transform=v?'translate(-50%,'+(Math.min(v,SEUIL+30)*.55-10)+'px)':''}
   w.addEventListener('touchstart',function(e){y0=(fl()&&w.scrollTop<=0&&e.touches.length===1&&!(e.target.closest&&e.target.closest('.sqgrip,.sqlift')))?e.touches[0].clientY:null;d=0},{passive:true});
   w.addEventListener('touchmove',function(e){
     if(y0==null)return;
+    if(window.sqDragging&&window.sqDragging()){y0=null;show(0);return}
     if(w.scrollTop>0){y0=null;show(0);return}
     d=e.touches[0].clientY-y0;
     if(d<=0){show(0);return}
@@ -6425,7 +6454,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   },{passive:true});
   function fin(){
     if(y0==null)return;y0=null;
-    if(d>=SEUIL){ind.classList.remove('ok');ind.classList.add('go');lab.textContent='Rafraîchissement…';show(SEUIL);setTimeout(function(){location.reload()},250)}
+    if(d>=SEUIL){ind.classList.remove('ok');ind.classList.add('go');lab.textContent='Rafraîchissement…';show(SEUIL);setTimeout(function(){top0();w.scrollTop=0;location.reload()},250)}
     else{ind.classList.remove('ok');show(0)}
   }
   w.addEventListener('touchend',fin,{passive:true});w.addEventListener('touchcancel',function(){y0=null;show(0)},{passive:true});
