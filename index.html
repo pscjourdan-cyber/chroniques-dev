@@ -751,14 +751,14 @@ html[data-theme="fl"] .sqfin{background:rgba(232,185,35,.16);border-color:rgba(1
 .np textarea{width:100%;box-sizing:border-box;min-height:200px;max-height:50vh;resize:vertical;background:rgba(255,251,238,.72);border:none;border-radius:6px;padding:10px 12px;font:17.5px/1.6 var(--fb);color:#2a1d12;outline:none;box-shadow:inset 0 1px 4px rgba(90,60,20,.22);overflow-wrap:anywhere;tab-size:4;scroll-padding:12px}
 .np textarea::placeholder{color:rgba(106,86,64,.6);font-style:italic}
 .np-foot{align-items:center;gap:8px}
-.np-tools{display:flex;gap:6px;margin-right:auto;flex:none}
 .np-foot .btn{min-width:0;flex:0 1 auto}
-.np-tools button{white-space:nowrap;cursor:pointer;min-width:40px;min-height:38px;padding:4px 10px;border:1px solid rgba(106,86,64,.45);border-radius:8px;background:rgba(255,251,238,.6);color:var(--ink);font:700 15px var(--fb)}
-.np-tools button:active{transform:scale(.94)}
 .np-cnt{font:12.5px var(--fb);color:var(--soft);white-space:nowrap}
-html[data-theme="fl"] .np-tools button{border-radius:3px;border-color:#5a5046;background:#e6e1d6;font-family:"Barlow Condensed",var(--fb)}
 .np textarea:focus-visible{box-shadow:0 0 0 2px rgba(124,33,23,.35)}
 .np-foot{display:flex;justify-content:flex-end}
+/* Téléphone : le parchemin des notes prend tout l'écran visible (clavier compris) */
+.np.vv{inset:auto;position:absolute;border-radius:12px;background:rgba(20,12,6,.7)}
+.np.vv .np-scroll{width:100%;height:100%}
+.np.vv .np-rod{margin:0 -4px}
 
 /* Couleurs des crans (après les règles de pastilles, pour rester visibles) */
 .crans.l1{--sk:#d4a10f}
@@ -1997,7 +1997,7 @@ html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
         <div class="np-paper">
           <div class="np-head"><h3 id="np_t">Notes</h3><button type="button" class="x" id="np_x" aria-label="Fermer les notes">×</button></div>
           <textarea id="e_n" aria-labelledby="np_t" placeholder="Idées, auteur, réalisateur, matériel à prévoir…"></textarea>
-          <div class="np-foot"><span class="np-tools"><button type="button" id="np_li" title="Met une case à cocher (☐) au début des lignes ; Entrée ajoute la case suivante ; touche une case pour la cocher" aria-label="Liste à cocher">☐ Cases à cocher</button></span><button class="btn" type="button" id="np_ok" data-t="notes.fermer">Refermer le parchemin</button></div>
+          <div class="np-foot"><button class="btn" type="button" id="np_ok" data-t="notes.fermer">Refermer le parchemin</button></div>
         </div>
         <div class="np-rod" aria-hidden="true"></div>
       </div>
@@ -4124,7 +4124,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     return npAnim.finished.catch(()=>{}).then(()=>{ paper.classList.remove("rolling"); rods.forEach(r=>r.classList.remove("spin")); npAnim = null; });
   }
   let npClosing = false;
-  function openNotes(){ $("#np").hidden = false; npClosing = false; scroll(true); setTimeout(()=>{ const t=$("#e_n"); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length,t.value.length); }, 60); }
+  // Notes visibles dès l'ouverture (demande de Pascal) : sur téléphone le parchemin couvre tout l'écran visible ;
+  // s'il y a déjà du texte, pas de clavier (on lit d'abord, un toucher dans le texte pour écrire), sinon curseur prêt à écrire
+  function openNotes(){ $("#np").hidden = false; npClosing = false; npFit(); const t=$("#e_n"); t.scrollTop = 0; scroll(true);
+    if(!(touchUI() && t.value.trim())) setTimeout(()=>{ t.focus({preventScroll:true}); t.setSelectionRange(t.value.length,t.value.length); }, 60); }
   async function closeNotes(){ if(!npOpen() || npClosing) return; npClosing = true; notesPrev(); await scroll(false); npClosing = false; $("#np").hidden = true; $("#e_nb").focus(); }
   $("#e_nb").addEventListener("click", e=>{
     const c = e.target.closest(".nck");
@@ -4143,16 +4146,6 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     let mk = m[2]; if(/^\d/.test(mk)) mk = (parseInt(mk)+1)+mk.replace(/^\d+/,""); if(mk==="☑") mk = "☐";
     const ins = "\n"+m[1]+mk+" "; npSet(t, v.slice(0,p)+ins+v.slice(p), p+ins.length);
   });
-  // bouton « ☐ Liste à cocher » : ajoute ou retire la case des lignes sélectionnées (une puce « • » existante devient une case)
-  const NCK = /^(\s*)[☐☑•]\s?/;
-  $("#np_li").addEventListener("pointerdown", e=>e.preventDefault()); // garde le clavier ouvert
-  $("#np_li").addEventListener("click", ()=>{
-    const t = $("#e_n"), v = t.value, a = t.selectionStart, b = t.selectionEnd;
-    const ls = v.lastIndexOf("\n", a-1)+1, le0 = v.indexOf("\n", b), le = le0<0 ? v.length : le0;
-    const lines = v.slice(ls, le).split("\n"), all = lines.some(l => l.trim()) && lines.every(l => /^\s*[☐☑]\s?/.test(l) || !l.trim());
-    const out = lines.map(l => all ? l.replace(/^(\s*)[☐☑]\s?/, "$1") : (/^\s*[☐☑]/.test(l) ? l : l.replace(NCK, "$1").replace(/^(\s*)/, "$1☐ "))).join("\n");
-    const end = ls+out.length; npSet(t, v.slice(0, ls)+out+v.slice(le), a===b ? end : ls, end);
-  });
   // cocher / décocher la ligne n (dans le texte des notes)
   function npTick(v, n){ const L = v.split("\n"); if(L[n]==null) return v; L[n] = L[n].replace(/^(\s*)([☐☑])/, (m, sp, c) => sp+(c==="☐" ? "☑" : "☐")); return L.join("\n"); }
   // dans le journal ouvert : un toucher sur la case (début de ligne) la coche
@@ -4164,10 +4157,18 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     npSet(t, npTick(v, n), le); vib(8); if(soundOn && themeId!=="fl") pencil();
   });
   // Téléphone : quand le clavier s'ouvre, le parchemin se raccourcit pour que le texte reste visible
-  function npFit(){ const sc = document.querySelector(".np-scroll"); if(!sc) return; sc.style.height = "";
-    if(!npOpen() || !window.visualViewport) return;
-    const vv = visualViewport, r = $("#np").getBoundingClientRect(), avail = vv.height + vv.offsetTop - r.top - 10;
+  const touchUI = () => matchMedia("(pointer:coarse)").matches || innerWidth < 600;
+  function npFit(){ const np = $("#np"), sc = document.querySelector(".np-scroll"); if(!sc) return; sc.style.height = "";
+    np.classList.remove("vv"); np.style.top = np.style.left = np.style.width = np.style.height = "";
+    if(!npOpen()) return;
+    const vv = window.visualViewport, vt = vv ? vv.offsetTop : 0, vh = vv ? vv.height : innerHeight;
+    if(innerWidth < 600){ // téléphone : tout l'écran visible, au-dessus du clavier, même si la fiche commence plus bas
+      const s = np.parentElement.getBoundingClientRect();
+      np.classList.add("vv"); np.style.top = (vt - s.top + 8)+"px"; np.style.left = (8 - s.left)+"px";
+      np.style.width = (innerWidth - 16)+"px"; np.style.height = Math.max(160, vh - 16)+"px"; return; }
+    const r = np.getBoundingClientRect(), avail = vh + vt - r.top - 10;
     if(avail < r.height*.9) sc.style.height = Math.max(150, avail)+"px"; }
+  addEventListener("resize", npFit);
   if(window.visualViewport){ visualViewport.addEventListener("resize", npFit); visualViewport.addEventListener("scroll", npFit); }
   $("#e_n").addEventListener("focus", ()=>setTimeout(npFit, 350));
   $("#np_x").addEventListener("click", closeNotes);
