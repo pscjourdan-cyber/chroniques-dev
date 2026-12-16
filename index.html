@@ -1845,6 +1845,16 @@ html[data-theme="fl"] .lul li.ok .lck{background:#8fae4a;border-color:#8fae4a}
 .board{gap:6px}
 @media(min-width:601px){.thead{display:flex;gap:14px;padding:0 14px 0 20px}.thead>span:last-child{display:none}}
 .board .row .nail{top:3px;left:3px}
+/* Pastille au métal sur les lignes (maquette C) : valeur + crânes/jauge, fond couleur de la récompense */
+.board .row .gn.mp{gap:5px;padding:1px 8px 1px 8px;border-radius:999px;min-height:21px;border:1px solid rgba(0,0,0,.2);opacity:1;font-size:13.5px}
+.board .row .gn.mp b{font-weight:800}
+.board .row .gn.mp .crans{--hole:rgba(255,255,255,.75)}
+.board .row .gn.mp.cuivre{background:linear-gradient(#e7a879,#b96a3a);color:#2a1508}
+.board .row .gn.mp.argent{background:linear-gradient(#f2f4f6,#aeb5bc);color:#1e1e22}
+.board .row .gn.mp.or{background:linear-gradient(#ffe48f,#d5a019);color:#3a2700}
+.board .row .gn.mp.platine{background:linear-gradient(#f6fbff,#a9c3e0);color:#14243a;box-shadow:0 0 6px rgba(170,215,255,.8)}
+.board .row .gn.mp.got{opacity:.55;filter:saturate(.6)}
+.board .row .gn.nom{opacity:.85}
 /* En-tête resserré (maquette C) : « + Liste » rejoint la barre d'outils, onglets, saisie et vues moins hauts */
 .tools .lchip{padding:4px 12px;min-height:34px;font-size:14.5px}
 .lists:empty{display:none}
@@ -2717,7 +2727,11 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     return `<span class="due ${c}" title="${esc(fmt(i.echeance))}">${esc(t)}</span>`;
   }
   // Gain en pièces sur la ligne : à venir (pièce + montant au barème actuel) ou obtenu (+N)
-  const gainH = (i, st) => st==="termine" ? `<span class="gn got" title="${esc(cap(tr("unites")))} gagnées"><span class="coin or" aria-hidden="true"></span>+${gainOf(i)}</span>` : st==="annule" || !RW[i.recompense] ? "" : `<span class="gn" title="Valeur : ${calcGain(i)} ${esc(tr("unites"))} (${esc(lbl(REW,i.recompense))}, ${esc(lbl(DIF,i.difficulte))})"><span class="coin or" aria-hidden="true"></span><b>${calcGain(i)}</b></span>`;
+  // Pastille au métal (choix de Pascal, maquette C) : valeur + difficulté sur un fond couleur du métal ; pâlie si accomplie, rien si abandonnée
+  const gainH = (i, st) => { if(st==="annule") return ""; const m = RW[i.recompense] ? i.recompense : "", d = cransH(i.difficulte), got = st==="termine";
+    if(!m && !got) return d ? `<span class="gn nom">${d}</span>` : "";
+    const v = got ? "+"+gainOf(i) : calcGain(i), t = got ? `${gainOf(i)} ${cap(tr("unites"))} gagnées` : `Valeur : ${calcGain(i)} ${tr("unites")} (${lbl(REW,i.recompense)}, ${lbl(DIF,i.difficulte)})`;
+    return `<span class="gn mp ${m||"or"}${got?" got":""}" title="${esc(t)}"><b>${v}</b>${d}</span>`; };
   function row(i){
     const st = stOf(i), c = catOf(i.cat), n = NEXT[st];
     return `<div class="rowwrap${waitHid(i) || isSleep(i) ? " wt" : ""}${(mselOn && msel.has(i.id)) || mpreId===i.id ? " mon" : ""}${i.id===justAdded && motion() ? " pin" : ""}${pinF && i.id===pinF.id ? " pinfold"+(pinF.land?" land":"") : ""}" data-id="${esc(i.id)}"><div class="hintR"></div><div class="hintL"></div>
