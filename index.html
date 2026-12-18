@@ -2988,6 +2988,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // ---------- Sous-quêtes (champ « etapes » : [{id, t, ok}]) ----------
   const sqOf = i => Array.isArray(i.etapes) ? i.etapes.filter(e=>e && e.t) : [];
   const sqOpen = new Set(), sqLater = new Set(), sqForce = new Set(); // sqForce : ouverte depuis l'appui long, liste vide
+  // repliées par défaut (choix de Pascal) : tout se replie en changeant d'onglet et en quittant l'appli (sauf saisie en cours)
+  const sqFold = () => { sqOpen.clear(); sqForce.clear(); };
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden && sqOpen.size && !document.activeElement?.closest?.(".sqdrop")){ sqFold(); render(); } });
   const sqDone = l => l.filter(e=>e.ok).length;
   const sqAllDone = l => l.length > 0 && l.every(e=>e.ok);
   function subLine(i){
@@ -5410,7 +5413,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const b = document.querySelector(`.tab[data-tab="${t}"]`);
     if(t===tab){ render(); if(b) b.scrollIntoView({block:"nearest", inline:"nearest"}); return; }
     const d = TABS.indexOf(t) - TABS.indexOf(tab), ob = document.querySelector(`.tab[data-tab="${tab}"]`);
-    tab = t; savePrefs(); render();
+    tab = t; sqFold(); savePrefs(); render();
     if(b) b.scrollIntoView({block:"nearest", inline:"nearest"});
     if(!motion() || view!=="list") return;
     $("#list").animate([{transform:`translateX(${d>0?40:-40}px)`, opacity:0},{transform:"none", opacity:1}], {duration:260, easing:"cubic-bezier(.2,.8,.3,1)"});
