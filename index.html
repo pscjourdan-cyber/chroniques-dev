@@ -1212,6 +1212,21 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 .qit:hover,.qit:focus-visible{background:rgba(201,160,74,.18)}
 .qit q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic}
 .qit small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+/* Pouces des répliques : vert = elle plaît, rouge = à écrémer ; vide tant que pas choisi, plein une fois choisi */
+.rv{display:inline-flex;gap:2px;pointer-events:auto;font-style:normal}
+.rv button{width:36px;height:34px;padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.rv svg,.qf svg{width:21px;height:21px;fill:none;stroke-width:1.8;stroke-linejoin:round}
+.rv .up svg,.qf-up svg{stroke:#2f9b47}.rv .dn svg,.qf-dn svg{stroke:#cf3a2c;transform:rotate(180deg)}
+.rv .up[aria-pressed=true] svg{fill:#3cb557}.rv .dn[aria-pressed=true] svg{fill:#e0483a}
+.rv button[aria-pressed=true]{background:rgba(0,0,0,.07)}
+.rv button:focus-visible{outline:2px solid var(--gold,#c9a04a)}
+.bubble .rv{display:flex;justify-content:center;margin:2px auto -3px}
+.qr{display:flex;align-items:center;gap:6px}.qr q{flex:1;min-width:0}.qr .rv{flex:none}
+.qflt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.qflt[hidden]{display:none}
+.qf{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.35);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.qf svg{width:17px;height:17px}.qf small{color:var(--soft);font-size:12px}
+.qf[aria-pressed=true]{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}.qf[aria-pressed=true] small{color:inherit;opacity:.8}
+.qf-rm{margin-left:auto;color:#b3261e;border-color:#b3261e}
 .qnone{padding:12px;text-align:center;color:var(--soft);font-size:14px}
 .qedit{display:flex;flex-direction:column;gap:6px;border:1px solid var(--brass);border-radius:8px;padding:10px;background:rgba(255,255,255,.4)}
 .qedit[hidden],#qe_more[hidden]{display:none}
@@ -2238,6 +2253,7 @@ html[data-theme="nt"] .stbtn[data-v="backlog"]{background:#8c7b67}html[data-them
   <details class="qmore qman" id="qm_man"><summary id="qm_ms">Gérer les citations</summary>
   <p class="qhelp" id="qm_n"></p>
   <div class="qtools"><input type="search" class="fi" id="qm_q" placeholder="Chercher une citation, un auteur…" aria-label="Chercher une citation"><button type="button" class="btn" id="qm_new">Ajouter</button></div>
+  <div class="qflt" id="qm_f" hidden role="group" aria-label="Filtrer par note"></div>
   <div class="qlist" id="qm_list" role="list"></div>
   <form class="qedit" id="qm_edit" hidden autocomplete="off">
     <label class="fl" for="qe_t">Citation</label><textarea class="fi" id="qe_t" rows="3" required></textarea>
@@ -2728,6 +2744,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         clearTimeout(skelT);
         const wasReady = ready; synced = true; ready = true; banner(""); lastIds = snap.docs.map(d=>d.id);
         const vd = snap.docs.find(d => d.id===VDOC); if(vd) setVu(vd.data());
+        const xd = snap.docs.find(d => d.id===XDOC); if(xd) setRepN(xd.data());
         const nd = snap.docs.find(d => d.id===NDOC); if(nd) setNV(nd.data());
         const pd = snap.docs.find(d => d.id===PDOC); setReserve(pd ? pd.data().liste : null);
         const qd = snap.docs.find(d => d.id===QDOC); setQuotes(qd ? qd.data().liste : null); setOff(qd ? qd.data().off : null); keepReserve(); if(!$("#qm").hidden && qk==="cit") qmTypes();
@@ -2738,7 +2755,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
         const sd = snap.docs.find(d => d.id===SDOC); setSurprises(sd ? sd.data().liste : null, "med");
         const sdf = snap.docs.find(d => d.id===SDOC_FL); setSurprises(sdf ? sdf.data().liste : null, "fl");
         const ldc = snap.docs.find(d => d.id===LDOC); if(ldc || !snap.metadata || !snap.metadata.fromCache) setLists(ldc ? ldc.data().listes : null);
-        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC && d.id!==VDOC && d.id!==TDOC && d.id!==RDOC_FL && d.id!==SDOC && d.id!==SDOC_FL && d.id!==NDOC && d.id!==LDOC).map(d => Object.assign({id:d.id}, d.data())));
+        const next = norm(snap.docs.filter(d => d.id!==QDOC && d.id!==BDOC && d.id!==RDOC && d.id!==PDOC && d.id!==VDOC && d.id!==TDOC && d.id!==RDOC_FL && d.id!==SDOC && d.id!==SDOC_FL && d.id!==NDOC && d.id!==LDOC && d.id!==XDOC).map(d => Object.assign({id:d.id}, d.data())));
         try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch(e){}
         const changed = !wasReady || sig(next)!==sig(items);
         items = next;
@@ -3365,6 +3382,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function setVu(d){ vu = {cit: Array.isArray(d&&d.cit) ? d.cit : [], ane: Array.isArray(d&&d.ane) ? d.ane : [], sur: Array.isArray(d&&d.sur) ? d.sur : []}; try { localStorage.setItem(VCACHE, JSON.stringify(vu)); } catch(e){} }
   try { setVu(JSON.parse(localStorage.getItem(VCACHE)||"null")); } catch(e){ setVu(null); }
   function draw(kind, pool){
+    if(kind!=="cit"){ const ok = pool.filter(x => repNote(kind, qText(x))!==-1); if(ok.length) pool = ok; } // pouce rouge : la réplique n'est plus tirée
     const seen = new Set(vu[kind]); let left = pool.filter(x => !seen.has(qText(x)));
     if(!left.length){ const last = vu[kind][vu[kind].length-1]; vu[kind] = []; left = pool.filter(x => qText(x)!==last); if(!left.length) left = pool; }
     const x = left[Math.floor(Math.random()*left.length)];
@@ -3372,6 +3390,23 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(col && !local){ Promise.resolve().then(()=>col.doc(VDOC).set(vu)).catch(()=>{}); }
     return x;
   }
+  // ---------- Pouces des répliques du comparse : 👍 / 👎 par réplique (document _notes_rep), pour les écrémer dans le Profil ----------
+  const XDOC = "_notes_rep", XCACHE = DEMO ? "pq-essai-notes-rep" : "pq-notes-rep";
+  let repN = {}; // clé « thème|ane ou sur|texte » → 1 (vert) ou -1 (rouge)
+  function setRepN(d){ repN = {}; (d && Array.isArray(d.liste) ? d.liste : []).forEach(o => { if(o && typeof o.c==="string" && (o.v===1 || o.v===-1)) repN[o.c] = o.v; }); try { localStorage.setItem(XCACHE, JSON.stringify({liste:Object.entries(repN).map(([c,v])=>({c,v}))})); } catch(e){} }
+  try { setRepN(JSON.parse(localStorage.getItem(XCACHE)||"null")); } catch(e){ setRepN(null); }
+  const repKey = (kind, t, th) => (th||cth())+"|"+kind+"|"+t;
+  const repNote = (kind, t, th) => repN[repKey(kind, t, th)] || 0;
+  function setRepNote(kind, t, v, th){ const k = repKey(kind, t, th); if(v===1 || v===-1) repN[k] = v; else delete repN[k];
+    const d = {liste:Object.entries(repN).map(([c,v])=>({c,v})), maj:today()}; setRepN(d);
+    if(col && !local){ Promise.resolve().then(()=>col.doc(XDOC).set(d)).catch(()=>{}); } }
+  const THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h4v11H2zM8 21V10l4.5-7.5c.6-1 2.6-.7 2.6 1V9h5.2c1.3 0 2.2 1.2 1.9 2.4l-2.1 7.9c-.3 1-1.1 1.7-2.1 1.7z"/></svg>';
+  // Les deux pouces (vert, rouge) ; data-v porte la note, aria-pressed l'état
+  const repThumbs = (kind, t) => { const n = repNote(kind, t); return `<span class="rv" data-kind="${kind}"><button type="button" class="up" data-v="1" aria-pressed="${n===1}" aria-label="Elle me plaît">${THUMB}</button><button type="button" class="dn" data-v="-1" aria-pressed="${n===-1}" aria-label="Elle ne me plaît pas">${THUMB}</button></span>`; };
+  function repVote(btn, t){ const r = btn.closest(".rv"), kind = r.dataset.kind, v = +btn.dataset.v, nv = repNote(kind, t)===v ? 0 : v;
+    setRepNote(kind, t, nv); r.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v===nv)));
+    if(nv && motion()) btn.animate([{transform:"scale(1)"},{transform:"scale(1.35) rotate(-8deg)"},{transform:"scale(1)"}], {duration:320, easing:"ease-out"});
+    try { sfx(peekPop); } catch(e){} return nv; }
   // ---------- Barème des pièces (Profil) ----------
   const BDOC = "_bareme", BCACHE = DEMO ? "pq-essai-bareme" : "pq-bareme";
   const okNum = (v, ch) => typeof v==="number" && ch.includes(v);
@@ -3672,7 +3707,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(!add.length){ toast("Les citations de Pérusse sont déjà toutes dans ta liste."); return; }
     await saveQuotes(quotes.concat(add)); toast(`${add.length} citation${add.length>1?"s":""} de Pérusse ajoutée${add.length>1?"s":""}.`); });
   const qmCount = () => { const n = curL().length; $("#qm_n").textContent = SUR() ? (n ? `${n} ${W(n)}. ${TT("L'âne en lâche une quand il passe la tête (ou une remarque sur ton carnet).","Bloub en lâche une quand il passe la tête (ou une remarque sur ton carnet).")}` : TT("Aucune réplique surprise : l'âne ne fera que des remarques sur ton carnet.","Aucune réplique surprise : Bloub ne fera que des remarques sur ton carnet.")) : ANE() ? (n ? `${n} ${W(n)}. ${TT("L'âne en dit une au hasard quand il part en route.","Bloub en dit une au hasard quand il décolle.")}` : TT("Aucune réplique : l'âne part en silence.","Aucune réplique : Bloub décolle en silence.")) : n ? `${n} citations en réserve. Une s'affiche au hasard à chaque chronique accomplie.` : "Aucune citation pour l'instant."; };
-  function qmOpen(k){ qk = k; const a = ANE();
+  function qmOpen(k){ qk = k; const a = ANE(); qmF = "all";
     $("#qm_t").textContent = SUR() ? tr("surprises") : a ? tr("repliques") : "Citations";
     $("#qm_q").placeholder = a ? "Chercher une réplique…" : "Chercher une citation, un auteur…"; $("#qm_q").setAttribute("aria-label", a ? "Chercher une réplique" : "Chercher une citation");
     $("label[for=qe_t]").textContent = a ? "Réplique" : "Citation"; $("#qe_more").hidden = a;
@@ -3698,11 +3733,26 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   $("#btnSur").addEventListener("click", ()=>qmOpen("sur"));
   // Liste des citations : chercher, corriger, ajouter, supprimer
   let qeIdx = -1;
+  // Répliques : filtre par pouce (toutes / vertes / rouges / pas notées) et « Retirer les rouges »
+  let qmF = "all"; const qKind = () => SUR() ? "sur" : "ane";
+  function qmFilters(){ const el = $("#qm_f"); el.hidden = !ANE() || !curL().length; if(el.hidden) return;
+    const k = qKind(), c = {all:0, up:0, dn:0, no:0}; curL().forEach(x => { const n = repNote(k, qText(x)); c.all++; c[n===1 ? "up" : n===-1 ? "dn" : "no"]++; });
+    const lab = {all:"Toutes", up:THUMB, dn:THUMB, no:"Pas notées"};
+    el.innerHTML = ["all","up","dn","no"].map(f => `<button type="button" class="qf qf-${f}" data-f="${f}" aria-pressed="${qmF===f}"${f==="up"?' aria-label="Vertes"':f==="dn"?' aria-label="Rouges"':""}>${lab[f]}<small>${c[f]}</small></button>`).join("")
+      + (qmF==="dn" && c.dn ? `<button type="button" class="ghost qf-rm" id="qm_rm">${c.dn>1 ? `Retirer les ${c.dn} rouges` : "Retirer la rouge"}</button>` : ""); }
   function qmList(){ if(!ANE() && !$("#qm").hidden) qmTypes();
-    const f = fold($("#qm_q").value.trim()), el = $("#qm_list"), quotes = curL(), a = ANE();
-    const rows = quotes.map((x,i)=>[x,i]).filter(([x]) => !f || fold(a ? qText(x) : [qText(x), qAuthor(x), qSrc(x)].join(" ")).includes(f));
-    el.innerHTML = !quotes.length ? "" : rows.length ? rows.map(([x,i]) => `<button type="button" class="qit" role="listitem" data-i="${i}"><q>${esc(qText(x))}</q>${a ? "" : `<small>${esc(qAuthor(x))}${qSrc(x) ? " · "+esc(qSrc(x)) : ""}</small>`}</button>`).join("") : `<div class="qnone">Aucune ${W(1)} ne correspond.</div>`;
+    const f = fold($("#qm_q").value.trim()), el = $("#qm_list"), quotes = curL(), a = ANE(), k = qKind();
+    if(a) qmFilters();
+    const rows = quotes.map((x,i)=>[x,i]).filter(([x]) => (!f || fold(a ? qText(x) : [qText(x), qAuthor(x), qSrc(x)].join(" ")).includes(f)) && (!a || qmF==="all" || ({up:1, dn:-1, no:0})[qmF]===repNote(k, qText(x))));
+    el.innerHTML = !quotes.length ? "" : rows.length ? rows.map(([x,i]) => a
+      ? `<div class="qit qr" role="listitem" data-i="${i}" tabindex="0"><q>${esc(qText(x))}</q>${repThumbs(k, qText(x))}</div>`
+      : `<button type="button" class="qit" role="listitem" data-i="${i}"><q>${esc(qText(x))}</q><small>${esc(qAuthor(x))}${qSrc(x) ? " · "+esc(qSrc(x)) : ""}</small></button>`).join("") : `<div class="qnone">${a && qmF!=="all" && !f ? ({up:"Aucune réplique en vert.", dn:"Aucune réplique en rouge.", no:"Toutes les répliques sont notées."})[qmF] : `Aucune ${W(1)} ne correspond.`}</div>`;
   }
+  $("#qm_f").addEventListener("click", async e=>{ const b = e.target.closest("button"); if(!b) return;
+    if(b.id==="qm_rm"){ if(!b.dataset.c){ b.dataset.c = "1"; b.textContent = "Confirmer : les retirer"; return; }
+      const k = qKind(), rm = curL().filter(x => repNote(k, qText(x))===-1), l = curL().filter(x => repNote(k, qText(x))!==-1);
+      await saveCur(l); rm.forEach(x => setRepNote(k, qText(x), 0)); qmF = "all"; $("#qm_msg").textContent = `${rm.length} ${rm.length>1 ? "répliques retirées" : "réplique retirée"}.`; qmCount(); qmList(); return; }
+    qmF = b.dataset.f; qmList(); });
   function qeOpen(i){
     qeIdx = i; const x = i>=0 ? curL()[i] : null, o = x && typeof x==="object" ? x : {};
     $("#qe_t").value = x ? qText(x) : ""; $("#qe_a").value = o.a||""; $("#qe_o").value = o.o||""; $("#qe_p").value = o.p||""; $("#qe_k").innerHTML = `<option value="">${x ? "Auto ("+esc((QTYPES.find(t=>t[0]===qType(Object.assign({}, o, {k:""})))||[,""])[1])+")" : "Auto"}</option>` + QTYPES.map(([k,l]) => `<option value="${k}">${esc(l)}</option>`).join(""); $("#qe_k").value = o.k||"";
@@ -3712,7 +3762,9 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   function qeClose(){ qeIdx = -1; $("#qm_edit").hidden = true; $("#qm_list").hidden = false; }
   $("#qm_q").addEventListener("input", qmList);
   $("#qm_new").addEventListener("click", ()=>qeOpen(-1));
-  $("#qm_list").addEventListener("click", e=>{ const b = e.target.closest(".qit"); if(b) qeOpen(+b.dataset.i); });
+  $("#qm_list").addEventListener("click", e=>{ const p = e.target.closest(".rv button"); if(p){ const it = p.closest(".qit"); repVote(p, qText(curL()[+it.dataset.i])); qmFilters(); return; }
+    const b = e.target.closest(".qit"); if(b) qeOpen(+b.dataset.i); });
+  $("#qm_list").addEventListener("keydown", e=>{ if((e.key==="Enter" || e.key===" ") && e.target.matches(".qr")){ e.preventDefault(); qeOpen(+e.target.dataset.i); } });
   $("#qe_x").addEventListener("click", qeClose);
   $("#qm_edit").addEventListener("submit", async e=>{ e.preventDefault();
     const t = cleanQ($("#qe_t").value); if(!t){ $("#qe_t").focus(); return; }
@@ -3721,6 +3773,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     else if(!y.a && !(qeIdx>=0 && isPer(curL()[qeIdx]))) y.a = "Anonyme"; /* sans auteur : anonyme (un texte seul serait signé Pérusse) */
     const item = Object.keys(y).length>1 ? y : t, l = curL().slice(), Wd = ANE() ? "Réplique" : "Citation";
     if(l.some((x,j) => j!==qeIdx && qText(x)===t)){ $("#qm_msg").textContent = `Cette ${W(1)} est déjà dans ta liste.`; return; }
+    if(qeIdx>=0 && ANE()){ const o = qText(l[qeIdx]), n = repNote(qKind(), o); if(o!==t && n){ setRepNote(qKind(), o, 0); setRepNote(qKind(), t, n); } }
     if(qeIdx>=0) l[qeIdx] = item; else l.unshift(item);
     await saveCur(l); $("#qm_msg").textContent = qeIdx>=0 ? Wd+" corrigée." : Wd+" ajoutée."; qeClose(); qmCount(); qmList(); });
   $("#qe_del").addEventListener("click", async e=>{ const b = e.currentTarget; if(qeIdx<0) return;
@@ -4072,7 +4125,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
       {transform:`translateX(${X(1)})`}
     ], {duration:dur, easing:"linear"}).onfinish = () => h.remove();
     const at = (f, fn) => setTimeout(()=>{ if(h.isConnected) fn(); }, f*dur);
-    const say = (txt, ms) => { const b = document.createElement("div"); b.className = "bubble"; b.textContent = txt; b._vu = Date.now(); const hr = h.getBoundingClientRect(); b.style.left = Math.min(vw-110, hr.left+hr.width*.7)+"px"; b.style.top = (hr.top-26)+"px"; document.body.appendChild(b); b.style.left = Math.max(6, Math.min(vw-b.offsetWidth-8, hr.left+hr.width*.7))+"px"; b.style.top = (hr.top+4-b.offsetHeight)+"px";
+    const say = (txt, ms, kind) => { const b = document.createElement("div"); b.className = "bubble"; b.textContent = txt; b._vu = Date.now();
+      if(kind){ b.insertAdjacentHTML("beforeend", repThumbs(kind, txt)); b.querySelector(".rv").addEventListener("click", e=>{ const t = e.target.closest("button"); if(t) repVote(t, txt); }); } const hr = h.getBoundingClientRect(); b.style.left = Math.min(vw-110, hr.left+hr.width*.7)+"px"; b.style.top = (hr.top-26)+"px"; document.body.appendChild(b); b.style.left = Math.max(6, Math.min(vw-b.offsetWidth-8, hr.left+hr.width*.7))+"px"; b.style.top = (hr.top+4-b.offsetHeight)+"px";
       b.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.08)",offset:.2},{opacity:1,transform:"none",offset:.85},{opacity:0}], {duration:ms, easing:"ease-out"}).onfinish = () => b.remove();
       // la bulle suit la monture pendant qu'elle avance
       const dx = parseFloat(b.style.left) - hr.left, follow = () => { if(!b.isConnected || !h.isConnected) return; b.style.left = Math.max(6, Math.min(vw-b.offsetWidth-8, h.getBoundingClientRect().left+dx))+"px"; requestAnimationFrame(follow); }; requestAnimationFrame(follow); };
@@ -4086,6 +4140,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     // un toucher ou un clic n'importe où (ou Échap) fait disparaître la monture, son et bulle compris
     const ac0 = sfxCtx(), bus = ac0 ? ac0.createGain() : null; if(bus) bus.connect(ac0.destination);
     const bye = e => { if(!h.isConnected) return off(); if(e && e.type==="keydown" && e.key!=="Escape") return;
+      if(e && e.target && e.target.closest && e.target.closest(".bubble .rv")) return; // un pouce : on note, la monture continue
       // une réplique vient d'apparaître : elle reste lisible 1 s, ce toucher-là ne fait rien
       if(e && e.type==="pointerdown" && [...document.querySelectorAll(".bubble:not(.pkb)")].some(x=>tropTot(x._vu))){ e.stopPropagation(); const eat = ev => { ev.stopPropagation(); if(ev.type==="click") ev.preventDefault(); };
         ["pointerup","click"].forEach(t=>window.addEventListener(t, eat, {capture:true, once:true})); setTimeout(()=>["pointerup","click"].forEach(t=>window.removeEventListener(t, eat, true)), 700); return; }
@@ -4110,7 +4165,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     at(.22, ()=>{ h.style.setProperty("--lt",".42s"); h.classList.add("p2"); sweat(2); });
     at(.40, ()=>{ h.style.setProperty("--lt",".7s"); h.classList.add("p3"); sweat(3); });
     at(.56, ()=>{ h.style.setProperty("--lt","1.4s"); sweat(4); });
-    if(repliques.length) at(.22, ()=>say(qText(draw("ane", repliques)), 2200)); // réplique au hasard dès le premier jalon (quand il ralentit)
+    if(repliques.length) at(.22, ()=>say(qText(draw("ane", repliques)), 3400, "ane")); // réplique au hasard dès le premier jalon (quand il ralentit)
     at(.64, ()=>{ h.classList.add("trip"); for(let i=0;i<4;i++) dust(); });
     at(.75, ()=>{ h.classList.remove("trip"); h.style.setProperty("--lt",".55s"); sweat(2); });
   }
@@ -5192,9 +5247,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const l = R.filter(r => r[0]!==peekCtxLast); if(!l.length) return null;
     const r = pick(l); peekCtxLast = r[0]; return r[1];
   }
+  let peekFromList = false; // la réplique vient de la liste « surprises » (notable), pas d'une remarque sur le carnet
   function peekLine(){
     const pool = surStore[cth()] || [], c = Math.random() < 1/3 || !pool.length ? peekCtx() : null;
-    if(c) return c; if(!pool.length) return null; return qText(draw("sur", pool));
+    peekFromList = false; if(c) return c; if(!pool.length) return null; peekFromList = true; return qText(draw("sur", pool));
   }
   // Une fenêtre, un menu, un champ de saisie ou une autre animation : le comparse attend
   function peekModal(){
@@ -5220,7 +5276,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const line = peekLine(); if(!line) return true;
     const fl = themeId==="fl", vw = innerWidth, vh = innerHeight, S = vw>=900 ? 140 : 110, H = Math.round(S*(fl ? 90/108 : 76/80));
     const svg = (fl ? BLOUB : HORSE).replace(/viewBox="[^"]*"/, `viewBox="${fl ? "86 2 108 90" : "110 -4 80 76"}"`);
-    const b = document.createElement("div"); b.className = "bubble pkb"; b.setAttribute("role","status"); b.textContent = line; b.style.visibility = "hidden"; b.style.left = "0px"; b.style.top = "0px"; document.body.appendChild(b);
+    const b = document.createElement("div"); b.className = "bubble pkb"; b.setAttribute("role","status"); b.textContent = line;
+    if(peekFromList){ b.insertAdjacentHTML("beforeend", repThumbs("sur", line)); b.querySelector(".rv").addEventListener("click", e=>{ const t = e.target.closest("button"); if(!t || !peekEl) return; repVote(t, line); clearTimeout(peekEl.t); peekEl.t = setTimeout(peekHide, 900); }); } b.style.visibility = "hidden"; b.style.left = "0px"; b.style.top = "0px"; document.body.appendChild(b);
     const bw = b.offsetWidth, bh = b.offsetHeight, obs = peekObstacles(vw, vh), M = 4;
     const hit = (x, y, w, h) => obs.some(r => x < r.right+M && x+w > r.left-M && y < r.bottom+M && y+h > r.top-M);
     const ok = [];
@@ -5260,7 +5317,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t+.006); g.gain.exponentialRampToValueAtTime(.001, t+.12);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t+.14);
   }
-  const peekTouch = e => { peekInput = Date.now(); peekIdle = true; if(peekEl && !tropTot(peekEl.at)) peekHide(); };
+  const peekTouch = e => { peekInput = Date.now(); peekIdle = true; if(e.target && e.target.closest && e.target.closest(".pkb .rv")) return; if(peekEl && !tropTot(peekEl.at)) peekHide(); };
   ["pointerdown","keydown","wheel","touchmove"].forEach(ev => window.addEventListener(ev, peekTouch, {capture:true, passive:true}));
   window.addEventListener("scroll", ()=>{ peekInput = Date.now(); if(peekEl && !tropTot(peekEl.at)) peekHide(); }, {capture:true, passive:true});
   document.addEventListener("visibilitychange", ()=>{ if(document.hidden && peekEl) peekHide(); });
