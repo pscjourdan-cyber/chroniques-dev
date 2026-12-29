@@ -2094,6 +2094,77 @@ html[data-theme="nt"] #p_dif .pill{min-height:44px!important;justify-content:cen
 html[data-theme="nt"] #p_dif .pill .dw{font-size:12px;padding:2px 7px;white-space:normal;text-align:center;line-height:1.25}
 html[data-theme="nt"] #p_dif .pill[aria-pressed="true"]{background:#f7e3d6;border:2px solid #c4643b;color:var(--ink)}
 html[data-theme="nt"] .stbtn[data-v="backlog"]{background:#8c7b67}html[data-theme="nt"] .stbtn[data-v="encours"]{background:#4a7fb5}html[data-theme="nt"] .stbtn[data-v="termine"]{background:#5f7d4e}
+/* ==================== Audit téléphone : lisibilité, zones de toucher, petits écrans ==================== */
+/* Carnet : barre collante, bouton +, cases, notes et petites listes gardaient les couleurs de l'Aventurier */
+html[data-theme="nt"]{--soft:#756550}
+html[data-theme="nt"] .bar.stuck{background:#f6efe3;box-shadow:0 6px 10px -7px rgba(80,50,20,.45)}
+html[data-theme="nt"] .fab{border:none;background:#c4643b;color:#fff;box-shadow:0 6px 16px rgba(80,50,20,.35)}
+html[data-theme="nt"] .due.soon{color:#94590c}
+html[data-theme="nt"] .lchip{background:#fbf7f0;color:var(--ink);border-color:var(--line)}
+html[data-theme="nt"] .lchip.on{background:var(--ink);color:#f6efe3;border-color:var(--ink)}
+html[data-theme="nt"] .tools .lchip{background:transparent;border-color:transparent;padding:4px 8px;flex:none}
+html[data-theme="nt"] .tools .lchip.on{background:#ece2d1;color:var(--ink)}
+html[data-theme="nt"] .sqck{border-color:#bba88d;background:#fff;border-radius:5px;transform:none}
+html[data-theme="nt"] .sqli.ok .sqck{border-radius:5px;background:#c4643b;color:#fff;box-shadow:none}
+html[data-theme="nt"] .board .sqdrop{background:#f9f4ea;border-left-width:3px;box-shadow:none;border-top:1px solid var(--line)}
+html[data-theme="nt"] .np-rod{visibility:hidden}
+html[data-theme="nt"] .np-paper{background:#fbf7f0;box-shadow:0 10px 30px rgba(51,41,31,.25);border-radius:12px}
+/* La barre collante laissait lire les lignes au travers */
+html:not([data-theme="nt"]) .bar.stuck{background:#1a110a}
+html[data-theme="fl"] .bar.stuck{background:#0e0a08}
+html[data-theme="nt"] .swb .ic-play{color:#c4643b}
+html[data-theme="nt"] .rowwrap .swb.del{color:#fff8e6}
+html[data-theme="fl"] #e_saved{color:#e8d9a8;opacity:.8}
+/* Mercenaire : le scotch cachait la première lettre du titre, « ANNULÉ » barrait le titre */
+html[data-theme="fl"] .board .row .ti{position:relative;z-index:2}
+html[data-theme="fl"] .board .row.ab::before{left:70px;top:auto;bottom:6px;transform:rotate(-2deg);padding:1px 16px}
+@media (max-width:600px){
+  .filters{background:rgba(16,10,6,.8)}
+  /* iPhone : un champ sous 16 px fait zoomer toute la page */
+  .board .sqdrop .sqadd input,.board .sqdrop input.sqtx,.qmodal input,.qmodal select,.qmodal textarea,.fi{font-size:16px}
+  /* Zones de toucher agrandies sans changer le dessin */
+  .board .row .act,.board .sqdrop .sqck,.board .sqdrop .sqx,.sqli .sqck,.board .sqpill,.rank,.tab,.views button,.tools .icon,.tools .lchip,#sq_add2,#p_date .pill{position:relative}
+  .board .row .act::after,.sqli .sqck::before,.board .sqpill::after,.board .sqdrop .sqx::after,.rank::after,.tab::after,.views button::after,.tools .icon::before,.tools .lchip::after,#sq_add2::after,#p_date .pill::after{content:"";position:absolute;inset:-4px 0}
+  .board .row .act::after{inset:-6px -8px -4px -10px}
+  .sqli .sqck::before{inset:-9px -8px -9px -12px}
+  .board .sqdrop .sqx::after{inset:-4px 0 -4px -8px}
+  html[data-theme="fl"] .board .row .act{z-index:3}
+  .rank::after{inset:-6px -2px}
+  #sq_add2::after{inset:-5px}
+  .tabs,#p_date{padding-top:4px;padding-bottom:4px;margin-top:-4px;margin-bottom:-4px}
+  .views{overflow:visible}
+  .views button:first-child{border-radius:7px 0 0 7px}.views button:last-child{border-radius:0 7px 7px 0}
+  .ev{min-height:38px}
+  /* Mercenaire : le bouton + ne recouvre plus la dernière ligne */
+  html[data-theme="fl"] .wrap{padding-bottom:96px}
+  /* Tiroir du glisser : « Accomplir direct » tient en entier */
+  .swb{gap:2px;padding:2px}.swb .swi{width:32px;height:32px}.swb .swi svg{width:25px;height:21px}
+  /* Carnet : les quatre onglets tiennent, le bouton ne touche plus la date */
+  html[data-theme="nt"] .tab{font-size:clamp(11px,3.15vw,13.5px);padding:2px 5px;gap:3px}
+  html[data-theme="nt"] .tab .n{font-size:inherit}
+  html[data-theme="nt"] .count{font-size:13px}
+  html[data-theme="nt"] .board .row{column-gap:8px}
+  html[data-theme="nt"] body:is(.msel,.mpre) .board .row .act .alab{display:none}
+}
+@media (max-width:385px){
+  html:not([data-theme]) h1{font-size:20px;letter-spacing:.02em}html[data-theme="nt"] h1{font-size:25px}
+  .hero{gap:5px}
+  .count{font-size:12.5px}html[data-theme="nt"] .count{font-size:12px}
+  .count .cnt-day{margin-right:7px}
+  .xp,html[data-theme="fl"] .xp{width:52px}
+  .rank b{font-size:11.5px}
+  .tools,html[data-theme] .tools{gap:3px}
+  .tools .icon,.tools .sortw{width:32px}
+  .tools .lchip{padding:4px 8px;font-size:13.5px}
+  .views button,html[data-theme="nt"] .views button{padding:2px 7px;font-size:13px}
+  html[data-theme="fl"] .tab{padding:4px;font-size:11.5px}html[data-theme="fl"] .tab .n{font-size:12px}
+  html:not([data-theme]) .tab{padding:4px;font-size:11.5px}html:not([data-theme]) .tab .n{font-size:12px}
+  html[data-theme="nt"] .board .row{padding-left:10px;column-gap:4px}
+  html[data-theme="nt"] .board .row .act{padding:0;gap:3px}
+  html[data-theme="nt"] .board .row .act .alab{font-size:12px}
+  html[data-theme="nt"] .board .row .gn.mp{gap:4px}
+  .dw{padding:0 5px}
+}
 </style>
 </head>
 <body>
@@ -4365,6 +4436,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     if(!datePrecise && v && !hit) datePrecise = true;
     setPill("p_date", datePrecise ? "precise" : hit ? hit.id : "none");
     $("#e_d").hidden = !datePrecise;
+    requestAnimationFrame(()=>{ // rangée défilante : la date choisie reste visible en entier
+      const el = $("#p_date"), b = el.querySelector('.pill[aria-pressed="true"]'); if(!b || el.scrollWidth <= el.clientWidth) return;
+      const r = b.getBoundingClientRect(), R = el.getBoundingClientRect(), m = R.width*.14;
+      if(r.left < R.left) el.scrollLeft += r.left - R.left - 8; else if(r.right > R.right - m) el.scrollLeft += r.right - R.right + m; });
   }
   function sheetRw(){
     const r = metalOf(getPill("p_rw")), f = $("#editForm");
@@ -4402,7 +4477,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const one = rqN===1; $("#rq_tl").textContent = rqU==="s" ? "toutes les" : "tous les";
     $("#rq_u").querySelectorAll("div").forEach((d,i)=>{ d.textContent = RECU[RQU[i]][one ? 0 : 1]; });
     const d = $("#e_d").value; $("#rq_dep").hidden = !d;
-    $("#rq_fin").textContent = TT("l'accomplissement","le bouclage");
+    $("#rq_fin").textContent = TT("l'accomplissement","le bouclage","la fin");
     document.querySelectorAll("#rq_dep [data-de]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.de===rqDe));
     const r = rqN+rqU, L = recLbl(r); $("#rq_nx").innerHTML = `${esc(L.l)} · prochaine : <b>${esc(fmt(recNextDate({rec:r, recDe:rqDe, echeance:d})))}</b>`;
   }
@@ -5638,7 +5713,7 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
     const w = s.w; setTimeout(()=>{ if(swOpen && swOpen.w===w) return; w.querySelectorAll(".hintL,.hintR").forEach(h=>{ h.classList.remove("on","full"); h.innerHTML = ""; h.style.transition = ""; }); s.r.style.transition = ""; }, anim===0 ? 0 : 280);
   }
   $("#list").addEventListener("pointerdown", e=>{
-    if(e.pointerType!=="touch" || e.target.closest(".act,.sqpill,.sqdrop,.swb")) return;
+    if(e.pointerType!=="touch" || e.target.closest(".sqpill,.sqdrop,.swb")) return; // on peut aussi glisser en partant du bouton Partir
     const r = e.target.closest(".row"); if(!r) return;
     const w = r.parentElement;
     if(swOpen && swOpen.w!==w) swClose();
@@ -5672,6 +5747,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   }
   $("#list").addEventListener("pointerup", endSwipe);
   $("#list").addEventListener("pointercancel", endSwipe);
+  // un glisser parti du bouton Partir / Accomplir ne le déclenche pas au lâcher
+  $("#list").addEventListener("click", e=>{ const a = e.target.closest(".row .act"); if(a && a.closest(".row").dataset.swiped){ e.stopPropagation(); e.preventDefault(); } }, true);
   // toucher un bouton du tiroir
   $("#list").addEventListener("click", e=>{
     const b = e.target.closest(".swb"); if(!b) return;
