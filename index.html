@@ -269,9 +269,24 @@ button{-webkit-tap-highlight-color:transparent}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;border-bottom:2px solid var(--brass);padding-bottom:8px}
 h1{font-family:var(--fd);font-weight:800;letter-spacing:.05em;margin:0;font-size:clamp(24px,5vw,32px);color:var(--brass);text-shadow:0 2px 0 #000;line-height:1.05}
 /* Le C du titre : un toucher = action du jour faite (il s'allume en vert jusqu'à minuit) */
-.dayc{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .45s ease,text-shadow .45s ease;--on:#7fd98a;--halo:rgba(110,220,130,.75)}
+.dayc{position:relative;z-index:0;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .45s ease,text-shadow .45s ease;--on:#7fd98a;--halo:rgba(110,220,130,.75)}
 .dayc::before{content:"";position:absolute;inset:-14px -6px -6px -16px}
 .dayc.on{color:var(--on);text-shadow:0 0 10px var(--halo),0 2px 0 #000}
+/* Aventurier : une torche dans le creux du C ; elle s'embrase au toucher et brûle jusqu'à minuit */
+.dayc .dfx{position:absolute;left:0;top:0;width:1em;height:1.05em;overflow:visible;pointer-events:none}.dayc .dfx.bk{z-index:-1}.dfx *{transform-box:view-box}html[data-theme] .dayc .dfx{display:none}
+html:not([data-theme]) .dayc.on{color:#ffcf70;text-shadow:0 0 .35em rgba(255,140,40,.75),0 2px 0 #000}
+.tcFl{opacity:0;transform:scale(.1);transform-origin:42px 46px;transition:transform .35s ease-in,opacity .35s ease-in}
+.dayc.on .tcFl{opacity:1;transform:none}.dayc.go .tcFl{animation:tcGo .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes tcGo{0%{opacity:0;transform:scale(.05)}18%{opacity:1;transform:scale(.35,.25)}45%{transform:scale(1.3,1.5)}65%{transform:scale(.9,.85)}82%{transform:scale(1.06,1.1)}100%{opacity:1;transform:none}}
+.dayc.on .tcA,.dayc.on .tcB,.dayc.on .tcC{transform-origin:42px 46px;animation:tcA 1.1s ease-in-out infinite}.dayc.on .tcB{animation:tcB .83s ease-in-out infinite}.dayc.on .tcC{animation:tcA .61s ease-in-out infinite reverse}
+@keyframes tcA{0%,100%{transform:none}25%{transform:skewX(5deg) scale(.95,1.08)}50%{transform:skewX(-3deg) scale(1.04,.93)}75%{transform:skewX(-6deg) scale(.97,1.05)}}
+@keyframes tcB{0%,100%{transform:skewX(-4deg)}35%{transform:skewX(5deg) scale(1.05,1.1)}70%{transform:skewX(1deg) scale(.93,.94)}}
+.tcH{opacity:0;transition:opacity .5s}.dayc.on .tcH{opacity:1;animation:tcH 1.7s ease-in-out infinite}@keyframes tcH{0%,100%{opacity:.95}30%{opacity:.7}55%{opacity:1}80%{opacity:.78}}
+.tcS{opacity:0}.dayc.on .tcS{animation:tcS 2.6s ease-out infinite}.dayc.on .tcS.s2{animation-duration:3.4s;animation-delay:1.1s}.dayc.on .tcS.s3{animation-duration:4.1s;animation-delay:2s}
+@keyframes tcS{0%{opacity:0;transform:none}8%{opacity:1}45%{opacity:0;transform:translate(var(--dx),-52px)}100%{opacity:0;transform:translate(var(--dx),-52px)}}
+.tcK{opacity:0}.dayc.go .tcK{animation:tcK .7s ease-out both}@keyframes tcK{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.tcM{opacity:0}.dayc.off .tcM{animation:tcM 1.5s ease-out both}.dayc.off .tcM.m2{animation-delay:.25s}@keyframes tcM{0%{opacity:0;transform:none}20%{opacity:.6}100%{opacity:0;transform:translate(var(--dx),-56px)}}
+html.still .dayc *{animation:none!important}@media(prefers-reduced-motion:reduce){.dayc *{animation:none!important}}
 html[data-theme="fl"] .dayc{--on:#9be15d;--halo:rgba(155,225,93,.8)}
 html[data-theme="nt"] .dayc{--on:#3f8a57}html[data-theme="nt"] .dayc.on{text-shadow:none}
 .count{margin:4px 0 0;color:#d9c79d;font-style:italic;font-size:15px}
@@ -2210,7 +2225,7 @@ html[data-theme="fl"] .board .row.ab::before{left:70px;top:auto;bottom:6px;trans
 <div class="ptr" id="ptr" aria-hidden="true"><b>↓</b><span>Tirer pour rafraîchir</span></div>
 <header>
   <div>
-    <h1 aria-label="Chroniques"><span class="dayc" id="dayC" role="button" tabindex="0" aria-pressed="false">C</span>hroniques</h1>
+    <h1 aria-label="Chroniques"><span class="dayc" id="dayC" role="button" tabindex="0" aria-pressed="false">C<svg class="dfx bk" viewBox="0 0 100 105" aria-hidden="true"><radialGradient id="tcg"><stop offset="0" stop-color="#ff9a2e" stop-opacity=".6"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient><circle class="tcH" cx="42" cy="22" r="62" fill="url(#tcg)"/></svg><svg class="dfx" viewBox="0 0 100 105" aria-hidden="true"><path d="M37.5 52h9l-2 46q-2.500 3-5 0z" fill="#8a5a2e" stroke="#1d120a" stroke-width="2"/><path d="M39.500 62l5 4M39.500 71l5 4" stroke="#d9a85c" stroke-width="2"/><path d="M33 42h18l-3 13H36z" fill="#5b5148" stroke="#1d120a" stroke-width="2"/><path d="M34 45h16" stroke="#a39683" stroke-width="2.500"/><g class="tcFl"><g class="tcA"><path d="M42 48C26 48 24 33 30 22c2 5 4 6 6 6C34 14 40 4 46-16c2 16 15 22 14 42 0 13-7 22-18 22z" fill="#e8501a"/></g><g class="tcB"><path d="M42 47c-11 0-12-11-8-18 2 4 3 4 5 4-1-11 3-17 6-29 2 11 10 17 9 28-1 9-5 15-12 15z" fill="#ff9d2a"/></g><g class="tcC"><path d="M42 46c-6 0-7-7-4-12l3 3c0-7 1-10 4-17 1 7 5 10 4 17-1 6-3 9-7 9z" fill="#ffe9a0"/></g></g><circle class="tcS " style="--dx:-9px" cx="39.5" cy="6" r="2.300" fill="#ffc65a"/><circle class="tcS s2" style="--dx:8px" cx="48" cy="6" r="2.300" fill="#ffc65a"/><circle class="tcS s3" style="--dx:-3px" cx="42.5" cy="6" r="2.300" fill="#ffc65a"/><circle class="tcK" style="--dx:-34px;--dy:-20px" cx="42" cy="40" r="3" fill="#ffe08a"/><circle class="tcK" style="--dx:-24px;--dy:-46px" cx="42" cy="40" r="3" fill="#ffe08a"/><circle class="tcK" style="--dx:4px;--dy:-60px" cx="42" cy="40" r="3" fill="#ffe08a"/><circle class="tcK" style="--dx:30px;--dy:-44px" cx="42" cy="40" r="3" fill="#ffe08a"/><circle class="tcK" style="--dx:38px;--dy:-14px" cx="42" cy="40" r="3" fill="#ffe08a"/><circle class="tcM" style="--dx:-8px" cx="42" cy="30" r="8" fill="#a79f97"/><circle class="tcM m2" style="--dx:9px" cx="44" cy="26" r="6" fill="#8d857d"/></svg></span>hroniques</h1>
     <p class="count" id="count">…</p>
   </div>
   <div class="hero">
@@ -3483,7 +3498,8 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
   // Avant la 1re réponse du compte, on attend : écrire tout de suite pourrait remettre un ancien thème
   function jourPush(){ if(!col || local) return; if(!synced){ jourPend = true; return; } jourPend = false; Promise.resolve().then(()=>col.doc(TDOC).set(prefsDoc())).catch(()=>{}); }
   function jourSync(d){ if(jourPend) jourPush(); else if(d && typeof d.jour==="string" && d.jour!==jour) setJour(d.jour); }
-  function jourTap(){ const on = jour!==today(); setJour(on ? today() : ""); if(on) vib(12); jourPush(); }
+  let jourT = 0;
+  function jourTap(){ const on = jour!==today(), c = $("#dayC"); setJour(on ? today() : ""); c.classList.remove("go","off"); void c.offsetWidth; c.classList.add(on ? "go" : "off"); clearTimeout(jourT); jourT = setTimeout(()=>c.classList.remove("go","off"), 1900); if(on) vib(12); jourPush(); }
   $("#dayC").addEventListener("click", jourTap);
   $("#dayC").addEventListener("keydown", e=>{ if(e.key==="Enter" || e.key===" "){ e.preventDefault(); if(!e.repeat) jourTap(); } });
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) jourShow(); }); setInterval(jourShow, 30000); jourShow();
